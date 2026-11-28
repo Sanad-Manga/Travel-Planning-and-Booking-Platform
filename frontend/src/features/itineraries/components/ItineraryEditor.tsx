@@ -30,7 +30,7 @@ import { dayDeletionMessage } from '../dayDeletionMessage';
 import { formatCalendarDate, formatDayCount } from '../format';
 import { useCityNames } from '../useCities';
 import { useCountries } from '../useCountries';
-import { DayCard, moveButtonId } from './DayCard';
+import { DayCard, editButtonId, moveButtonId } from './DayCard';
 import { DayForm } from './DayForm';
 import { ItineraryNotFound, isMissing } from './ItineraryNotFound';
 import { VisibilityBadge } from './VisibilityBadge';
@@ -63,10 +63,13 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
   const toast = useToast();
   const { data, error, isLoading, mutate } = useApi<Itinerary>(itineraryPath(id), { fallbackData: initial });
   // Only the currency name is needed here; the budget itself is the budget tab (SCRUM-183).
-  const { data: budget } = useApi<BudgetSummary>(data ? budgetSummaryPath(id) : null);
+  const { data: budget, error: budgetError, mutate: reloadBudget } = useApi<BudgetSummary>(data ? budgetSummaryPath(id) : null);
   const cityName = useCityNames();
   const { nameOf: countryName } = useCountries();
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Held here because a city group, and the form inside it, is rebuilt when its first day changes.
+  const [draft, setDraft] = useState<{ cityId: string; notes: string } | null>(null);
+  const closedEditorRef = useRef<string | null>(null);
   const [moving, setMoving] = useState(false);
   const movedRef = useRef<MovedDay | null>(null);
 
@@ -79,6 +82,24 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
     (same && !same.disabled ? same : other)?.focus();
     movedRef.current = null;
   }, [moving, data]);
+
+  // The editor that had the keyboard is gone: hand it back to the button that opened it.
+  useEffect(() => {
+    if (editingId !== null || !closedEditorRef.current) return;
+    document.getElementById(editButtonId(closedEditorRef.current))?.focus();
+    closedEditorRef.current = null;
+  }, [editingId]);
+
+  function openEditor(dayId: string) {
+    setDraft(null);
+    setEditingId(dayId);
+  }
+
+  function closeEditor(dayId: string) {
+    closedEditorRef.current = dayId;
+    setDraft(null);
+    setEditingId(null);
+  }
 
   // Even with a copy on screen: a 404 means it was deleted (or is no longer yours) since that copy was loaded.
   if (error && isMissing(error)) return <ItineraryNotFound />;
@@ -155,6 +176,12 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
         <VisibilityBadge visibility={data.visibility} isHidden={data.isHidden} />
       </p>
 
+      {budgetError ? (
+        <Alert variant="error" hint={toFriendlyError(budgetError).hint} onRetry={() => void reloadBudget()}>
+          Budget totals could not be loaded.
+        </Alert>
+      ) : null}
+
       {dayCount === 0 ? <EmptyState title="No days yet" description="Add your first day: choose the city where you will be." /> : null}
 
       {data.cityGroups.map((group) => {
@@ -178,13 +205,15 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
                       </h3>
                       <DayForm
                         label={`Edit day ${day.dayNumber}`}
-                        initial={{ cityId: day.cityId, notes: day.notes }}
+                        initial={draft ?? { cityId: day.cityId, notes: day.notes }}
+                        onDraftChange={setDraft}
+                        focusNotes
                         submitLabel="Save day"
-                        onCancel={() => setEditingId(null)}
+                        onCancel={() => closeEditor(day.id)}
                         onSave={async (body) => {
                           await updateDay(id, day.id, body);
                           await mutate();
-                          setEditingId(null);
+                          closeEditor(day.id);
                           toast.success('Day saved.');
                         }}
                       />
@@ -196,7 +225,7 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
                       isLast={day.dayNumber === dayCount}
                       moving={moving}
                       onMove={(direction) => void move(day, direction)}
-                      onEdit={() => setEditingId(day.id)}
+                      onEdit={() => openEditor(day.id)}
                       onDelete={() => void remove(day, data)}
                     />
                   )}

@@ -2,6 +2,7 @@ import type { ItineraryDay } from '../api';
 import { formatCalendarDate } from '../format';
 
 export const moveButtonId = (dayId: string, direction: 'up' | 'down') => `day-${dayId}-move-${direction}`;
+export const editButtonId = (dayId: string) => `day-${dayId}-edit`;
 
 interface DayCardProps {
   day: ItineraryDay;
@@ -30,7 +31,7 @@ export function DayCard({ day, isFirst, isLast, moving, onMove, onEdit, onDelete
         <button type="button" id={moveButtonId(day.id, 'down')} className="btn btn-sm" aria-label={`Move day ${n} down`} disabled={isLast || moving} onClick={() => onMove('down')}>
           Move down
         </button>
-        <button type="button" className="btn btn-sm" aria-label={`Edit day ${n}`} onClick={onEdit}>
+        <button type="button" id={editButtonId(day.id)} className="btn btn-sm" aria-label={`Edit day ${n}`} onClick={onEdit}>
           Edit
         </button>
         <button type="button" className="btn btn-sm btn-quiet-danger" aria-label={`Delete day ${n}`} onClick={onDelete}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert } from '@/components/Alert';
 import { CityPicker } from '@/components/pickers';
 import { ApiError } from '@/lib/api';
@@ -17,12 +17,17 @@ interface DayFormProps {
   onSave: (body: Required<DayBody>) => Promise<void>;
   /** Shows a Cancel button. */
   onCancel?: () => void;
+  /** Told about every keystroke and city pick, so the parent can keep an unsaved draft. */
+  onDraftChange?: (draft: { cityId: string; notes: string }) => void;
+  /** Put the keyboard in the notes box when the form appears (an editor the user just opened). */
+  focusNotes?: boolean;
 }
 
 const EMPTY = { cityId: '', notes: '' };
 
 /** ITN-05: a day's city (from the shared city list) and notes. Used to add a day and to edit one. */
-export function DayForm({ label, initial = EMPTY, submitLabel, onSave, onCancel }: DayFormProps) {
+export function DayForm({ label, initial = EMPTY, submitLabel, onSave, onCancel, onDraftChange, focusNotes }: DayFormProps) {
+  const notesRef = useRef<HTMLTextAreaElement>(null);
   const notesId = useId();
   const notesErrorId = useId();
   const [cityId, setCityId] = useState(initial.cityId);
@@ -30,6 +35,21 @@ export function DayForm({ label, initial = EMPTY, submitLabel, onSave, onCancel 
   const [errors, setErrors] = useState<{ cityId?: string; notes?: string }>({});
   const [banner, setBanner] = useState<FriendlyError | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    // The notes box, not the city picker: focusing the picker would open its list.
+    if (focusNotes) notesRef.current?.focus();
+  }, [focusNotes]);
+
+  function changeCity(next: string) {
+    setCityId(next);
+    onDraftChange?.({ cityId: next, notes });
+  }
+
+  function changeNotes(next: string) {
+    setNotes(next);
+    onDraftChange?.({ cityId, notes: next });
+  }
 
   async function submit() {
     if (saving) return;
@@ -68,18 +88,19 @@ export function DayForm({ label, initial = EMPTY, submitLabel, onSave, onCancel 
           {banner.message}
         </Alert>
       ) : null}
-      <CityPicker label="City" required value={cityId} onChange={setCityId} error={errors.cityId} />
+      <CityPicker label="City" required value={cityId} onChange={changeCity} error={errors.cityId} />
       <div className="field">
         <label className="field-label" htmlFor={notesId}>
           Notes
         </label>
         <textarea
+          ref={notesRef}
           id={notesId}
           className="field-input"
           rows={3}
           maxLength={NOTES_MAX_LENGTH}
           value={notes}
-          onChange={(event) => setNotes(event.target.value)}
+          onChange={(event) => changeNotes(event.target.value)}
           aria-invalid={errors.notes ? true : undefined}
           aria-describedby={errors.notes ? notesErrorId : undefined}
         />
@@ -94,7 +115,7 @@ export function DayForm({ label, initial = EMPTY, submitLabel, onSave, onCancel 
           {saving ? 'Saving…' : submitLabel}
         </button>
         {onCancel ? (
-          <button type="button" className="btn" onClick={onCancel}>
+          <button type="button" className="btn" disabled={saving} onClick={onCancel}>
             Cancel
           </button>
         ) : null}

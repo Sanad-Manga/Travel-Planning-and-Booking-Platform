@@ -3,6 +3,7 @@ import { RequireRole } from '@/components/RequireRole';
 import { itineraryPath, type Itinerary } from '@/features/itineraries/api';
 import { ItineraryEditor } from '@/features/itineraries/components/ItineraryEditor';
 import { ItineraryNotFound, isMissing } from '@/features/itineraries/components/ItineraryNotFound';
+import { ServerLoadedItinerary } from '@/features/itineraries/components/ServerLoadedItinerary';
 import { ApiError } from '@/lib/api';
 import { serverApi, type ServerResult } from '@/lib/serverApi';
 
@@ -25,7 +26,7 @@ export default async function ItineraryPage({ params }: { params: Promise<{ id: 
     if (!(error instanceof ApiError || error instanceof TypeError)) throw error;
   }
 
-  if (result?.ok) return <ItineraryEditor id={id} initial={result.data} />;
+  if (result?.ok) return <ServerLoadedItinerary initial={result.data} />;
   return (
     <RequireRole roles={['USER']}>
       <ItineraryEditor id={id} />

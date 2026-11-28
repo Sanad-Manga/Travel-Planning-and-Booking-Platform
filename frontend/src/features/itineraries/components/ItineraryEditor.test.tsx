@@ -150,6 +150,67 @@ describe('ItineraryEditor (ITN-05, ITN-07, ITN-08, ITN-09)', () => {
     expect(screen.queryByRole('form', { name: 'Edit day 1' })).toBeNull();
   });
 
+  it('keeps what was typed in an open day editor when its city group is rebuilt', async () => {
+    mount();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit day 2' }));
+    await userEvent.type(within(screen.getByRole('form', { name: 'Edit day 2' })).getByLabelText('Notes'), 'Half typed');
+    await userEvent.click(screen.getByRole('button', { name: 'Delete day 1' }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete day' }));
+    const rebuilt = await screen.findByRole('form', { name: 'Edit day 1' });
+    expect(within(rebuilt).getByLabelText('Notes')).toHaveValue('Half typed');
+  });
+
+  it('forgets a cancelled draft', async () => {
+    mount();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit day 1' }));
+    await userEvent.type(within(screen.getByRole('form', { name: 'Edit day 1' })).getByLabelText('Notes'), ' and more');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Edit day 1' }));
+    expect(within(screen.getByRole('form', { name: 'Edit day 1' })).getByLabelText('Notes')).toHaveValue('Pyramids');
+  });
+
+  it('moves keyboard focus into the day editor and back to its Edit button', async () => {
+    mount();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit day 1' }));
+    expect(within(screen.getByRole('form', { name: 'Edit day 1' })).getByLabelText('Notes')).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Edit day 1' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit day 1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save day' }));
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Edit day 1' })).toHaveFocus());
+  });
+
+  it('does not take focus when the page first opens', async () => {
+    mount();
+    await group(/Dubai/);
+    expect(document.body).toHaveFocus();
+  });
+
+  it('cannot be cancelled while a day is being saved', async () => {
+    writeError = null;
+    mount();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit day 1' }));
+    const answers = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => (init?.method === 'PATCH' ? new Promise<Response>(() => undefined) : answers(url, init)));
+    await userEvent.click(screen.getByRole('button', { name: 'Save day' }));
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  });
+
+  it('says when the budget totals cannot be loaded, and retries', async () => {
+    const answers = fetchMock.getMockImplementation()!;
+    let broken = true;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+      broken && url.endsWith('/budget-summary') ? Promise.resolve(apiError(500, 'Boom')) : answers(url, init),
+    );
+    mount();
+    expect(await screen.findByText('Budget totals could not be loaded.')).toBeInTheDocument();
+    expect(screen.queryByText(/Budget in/)).toBeNull();
+    broken = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findAllByText(/Budget in USD/)).toHaveLength(2);
+    expect(screen.queryByText('Budget totals could not be loaded.')).toBeNull();
+  });
+
   it('deletes a day only after confirmation', async () => {
     mount();
     await userEvent.click(await screen.findByRole('button', { name: 'Delete day 3' }));
