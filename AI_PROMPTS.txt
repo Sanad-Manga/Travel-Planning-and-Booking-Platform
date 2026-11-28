@@ -5723,6 +5723,14 @@ How the output was used:
 Tests written first (error page shows the friendly message and Try again calls retry, an API error keeps its own message, not-found has an h1 and a way home, loading announces itself). Added app/error.tsx (PageHeader, error Alert with Try again via Next 16 retry, Back to home), app/not-found.tsx (EmptyState with Back to home, 404 status), app/loading.tsx (Spinner) and app/global-error.tsx (own html and body, loads the theme stylesheet). Styles use theme tokens only. In serverApi.ts the cookie name is one constant with a comment pointing at ACCESS_TOKEN_COOKIE in the backend. Checked /no-such-page in the browser at 375 px in light and dark: 404, header and footer kept, no horizontal scroll. Not checked live: the error page and global error (no page throws on demand); covered by unit tests only.
 
 Date: 2026-11-28
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: FLT-11, FLT-12 (SCRUM-83), FLT-15 (SCRUM-30)
+Prompt:
+Frontend only, on a new branch from the latest develop. Build the /flights search page: a form that validates before sending, one-way and round-trip results with airport-local times and formatted prices, price-range filters and sorting, the whole search in the URL (shareable and Back-button friendly), pagination, and loading, empty and error states. Reuse the shared pickers, fields, Alert, EmptyState, Skeleton and Pagination, keep the search reusable for the itinerary flights tab, match the frontend conventions, and add focused Vitest coverage. Commit in small logical steps and push.
+How the output was used:
+Added api/flights.ts (typed GET /api/flights/search, the SWR key and a round-trip type guard) and features/flights/searchParams.ts (one place for form validation with the backend's rules, URL reading and writing, price dollars-to-cents, sort choices, duration and date formatting). Added components/SelectField.tsx in the TextField style, then SearchForm (shared AirportPicker, date, passenger and cabin fields; nothing is sent until the route, dates and passenger count pass), ResultsFilters (sort plus per-passenger min/max price, validated before applying), FlightResultCard (formatInZone for each airport's local time, formatMoney for each cabin fare and the passenger total, seats left, duration) and FlightSearchPanel (reusable, router-free; useApi, separate outbound and return sections, pagination, empty state from emptyMessages.flightSearch, error Alert with Try again). FlightSearch adds the URL sync with router.replace and the page wraps it in Suspense with breadcrumbs and a PageHeader; token-only styles were added for the form, filters, cards and a one-column phone layout. The placeholder-pages test no longer expects Flights to be "coming soon"; a page test replaces it.
+Verification: npm run typecheck, npm run lint and npm run build clean; npx vitest run 575/575 passed (24 more than before this branch, covering form validation, URL parsing, filters and sort, pagination, round trip, empty and error states, and the page itself). A throwaway same-origin iframe page plus a small mock API (both deleted afterwards) rendered the round-trip page at 375 px in a real browser: the form, filters and cards stack in one column, times show in each airport's zone (14:30 EET / 19:45 GMT-5), prices and passenger totals are formatted, both directions are listed, and document.scrollWidth (360) stays under the 375 px viewport with no horizontal overflow. Real-backend check through the Next proxy against the team's Atlas dev database: GET /api/flights/search for CAI to JFK on 2026-12-01 returned the seeded ZT100; the page showed its EET/GMT-5 times, the $450.00 economy fare and the $900.00 total for two passengers; applying a $500 minimum wrote minPrice=50000 to the URL and showed the empty state; the round-trip URL showed the outbound result and an empty return section because no return flight was seeded for 2026-12-08.
 Student: Mohamed Walid
 Tool: OpenAI Codex
 Related Requirement: GitHub #222 / #226 (GEN-05 / GEN-08)
@@ -5748,6 +5756,14 @@ Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest ru
 
 ================================================
 Date: 2026-11-28
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: FLT-11, FLT-12 (SCRUM-83), FLT-15 (SCRUM-30)
+Prompt:
+The frontend build fails in CI with "Parsing CSS source code failed ... Invalid dangling combinator in selector" at globals.css:1671, just before the CHECKOUT (PAY-01 / PAY-02) comment. Find out why and fix it.
+How the output was used:
+The merge commit bda416a ("Merge branch 'develop' into feature/FLT-11-12-15-flight-search") brought the checkout CSS from develop onto this branch but dropped three lines at the end of the flight search block: the closing brace of the @media (max-width: 40rem) query, the blank line after it, and the /* ==== opener of the CHECKOUT comment. PostCSS then read "CHECKOUT (PAY-01 / PAY-02): ..." as a selector and failed on the "/". Restored those lines in frontend/src/app/globals.css; nothing else from develop was missing (diffing the merged file against origin/develop showed no removed rules).
+Verification: npm run build clean again; npm run typecheck, npm run lint and npx vitest run 675/675 (76 files) pass. The "@stripe/stripe-js not found" error seen on the first local retry was only a stale node_modules after the merge; npm install fixed it, and the package-lock.json change npm made (devOptional -> dev on three entries) was reverted so the fix stays CSS-only.
 Student: Yassin Yahya
 Tool: Claude Code (Claude Sonnet 5.5)
 Related Requirement: ITN-01, ITN-03, ITN-20 (SCRUM-185) and GitHub issue #225
