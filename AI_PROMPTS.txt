@@ -5722,6 +5722,20 @@ We have issues on GitHub, solve them (the ones assigned to me: no error, not-fou
 How the output was used:
 Tests written first (error page shows the friendly message and Try again calls retry, an API error keeps its own message, not-found has an h1 and a way home, loading announces itself). Added app/error.tsx (PageHeader, error Alert with Try again via Next 16 retry, Back to home), app/not-found.tsx (EmptyState with Back to home, 404 status), app/loading.tsx (Spinner) and app/global-error.tsx (own html and body, loads the theme stylesheet). Styles use theme tokens only. In serverApi.ts the cookie name is one constant with a comment pointing at ACCESS_TOKEN_COOKIE in the backend. Checked /no-such-page in the browser at 375 px in light and dark: 404, header and footer kept, no horizontal scroll. Not checked live: the error page and global error (no page throws on demand); covered by unit tests only.
 
+Date: 2026-11-28
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: GitHub #222 / #226 (GEN-05 / GEN-08)
+Prompt:
+Synchronize Swagger and frontend types for the provider and airline flight lists from current develop.
+Centralize the four image upload and delete calls through the existing API client without changing ImageUploader.
+How the output was used:
+Generated Swagger on disposable MongoDB with email disabled. Added two GET operations and the provider DTO.
+Implemented typed upload and delete helpers, including activity image adaptation and airline deletion by airline ID.
+Kept the existing session refresh on 401 and documented usage and API regeneration in the frontend README.
+Verification:
+33 focused tests and 572 full-suite tests passed. ESLint, typecheck, build and repeat generation passed.
+Upload and deletion tests used synthetic HTTP responses. No live mutations were performed.
 Date: 2026-11-27
 Student: Abdelrahman ElGabarty
 Tool: Claude Code (Claude Sonnet 5.5)
