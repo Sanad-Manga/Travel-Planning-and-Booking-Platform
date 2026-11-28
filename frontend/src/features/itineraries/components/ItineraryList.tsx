@@ -25,7 +25,7 @@ export function ItineraryList() {
       id: 'title',
       header: 'Title',
       cell: (row) => (
-        <Link className="itinerary-title-link" href={`/itineraries/${row.id}/edit`}>
+        <Link className="itinerary-title-link" href={`/itineraries/${row.id}`}>
           {row.title}
         </Link>
       ),

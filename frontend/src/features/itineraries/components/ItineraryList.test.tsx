@@ -42,7 +42,7 @@ describe('ItineraryList (ITN-03)', () => {
   it('lists my itineraries with title, country names, start date, days and visibility, ten per page', async () => {
     mountWithProviders(<ItineraryList />);
     const link = await screen.findByRole('link', { name: 'Two weeks in Egypt' });
-    expect(link).toHaveAttribute('href', '/itineraries/a1/edit');
+    expect(link).toHaveAttribute('href', '/itineraries/a1');
     expect(await screen.findByText('Egypt, United Arab Emirates')).toBeInTheDocument();
     expect(screen.getByText('20 Dec 2026')).toBeInTheDocument();
     expect(screen.getByText('5 days')).toBeInTheDocument();

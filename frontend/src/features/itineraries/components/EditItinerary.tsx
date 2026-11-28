@@ -16,7 +16,12 @@ import { ItineraryForm } from './ItineraryForm';
 import { ItineraryNotFound, isMissing } from './ItineraryNotFound';
 import { VisibilityBadge } from './VisibilityBadge';
 
-const crumbs = (current: string) => [{ label: 'Home', href: '/' }, { label: 'Itineraries', href: '/itineraries' }, { label: current }];
+const crumbs = (id: string, title: string) => [
+  { label: 'Home', href: '/' },
+  { label: 'Itineraries', href: '/itineraries' },
+  { label: title, href: `/itineraries/${id}` },
+  { label: 'Edit' },
+];
 
 /** ITN-01 and ITN-20: edit the basics, share or unshare, and delete one itinerary. */
 export function EditItinerary({ id }: { id: string }) {
@@ -45,7 +50,7 @@ export function EditItinerary({ id }: { id: string }) {
 
   return (
     <>
-      <Breadcrumbs items={crumbs(data.title)} />
+      <Breadcrumbs items={crumbs(data.id, data.title)} />
       <PageHeader title="Edit itinerary" description="Change the basics, choose who can see it, or delete it." />
       <div className="itinerary-sections">
         <Card title="Basics">
@@ -56,7 +61,7 @@ export function EditItinerary({ id }: { id: string }) {
             defaultValues={{ title: data.title, countryCodes: data.countryCodes, startDate: data.startDate }}
             submitLabel="Save changes"
             submittingLabel="Saving…"
-            cancelHref="/itineraries"
+            cancelHref={`/itineraries/${data.id}`}
             startDateHint="Changing it moves the date of every day."
             onSave={async (values) => {
               const saved = await updateItinerary(id, values);

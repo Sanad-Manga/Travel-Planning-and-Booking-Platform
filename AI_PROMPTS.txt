@@ -5772,3 +5772,14 @@ Prompt:
 How the output was used:
 Tests written first and watched fail. Added features/itineraries (api.ts, a zod schema with the backend's CreateItineraryDto rules, list, new and edit screens, a multi-country picker built on the shared ReferencePicker, shared publish and delete actions through the confirm dialog) and the routes /itineraries, /itineraries/new and /itineraries/[id]/edit, all behind RequireRole USER (issue #225). Publishing and deleting ask for confirmation; making a trip private does not. Row titles open the edit page until SCRUM-186 adds /itineraries/[id]. Shared files: one ITINERARIES block in globals.css (theme tokens only) and removal of the Itineraries row from placeholderPages.test.tsx.
 Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway in-memory database (not Atlas) at 375 px and 1280 px: empty state, field errors, create, publish, delete; this found table headers breaking mid-word on desktop, which was fixed.
+
+================================================
+Date: 2026-11-28
+Student: Yassin Yahya
+Tool: Claude Code (Claude Sonnet 5.5)
+Related Requirement: ITN-05, ITN-07, ITN-08, ITN-09 (SCRUM-186)
+Prompt:
+Second ticket of the same request (see the SCRUM-185 entry): build the itinerary editor. Chosen when asked: build it locally and hold the PR until SCRUM-185 is merged, so no stacked PR appears.
+How the output was used:
+Tests written first and watched fail. Added /itineraries/[id], loaded on the server with the forwarded cookie and falling back to the browser behind the traveller guard on a 401 or a failed server call; city groups with day count, dates and budget subtotal; add, edit in place, delete after confirmation, and move up or down with keyboard focus kept on the moved day. Titles and "after create" now open this page, and the edit page links back to it. A later check added: a 404 on re-read replaces a server-loaded copy with "not found". The text of the delete-day dialog is left for the student to write (dayDeletionMessage.ts).
+Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway database at 375 px and 1280 px: add, move across city groups, open the inline editor, delete; the server HTML contains the days.

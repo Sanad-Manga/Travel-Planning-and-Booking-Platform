@@ -23,3 +23,30 @@ export function updateItinerary(id: string, body: UpdateItineraryBody): Promise<
 export function deleteItinerary(id: string): Promise<void> {
   return api<void>(itineraryPath(id), { method: 'DELETE' });
 }
+
+export type ItineraryDay = Itinerary['days'][number];
+export type CityGroup = Itinerary['cityGroups'][number];
+export type DayBody = BodyOf<'/api/itineraries/{id}/days', 'post'>;
+export type BudgetSummary = Schema<'BudgetSummaryDto'>;
+
+export const budgetSummaryPath = (id: string) => `${itineraryPath(id)}/budget-summary`;
+const dayPath = (id: string, dayId: string) => `${itineraryPath(id)}/days/${encodeURIComponent(dayId)}`;
+
+/** ITN-05: a new day goes at the end. Its number and date are derived by the backend. */
+export function addDay(id: string, body: DayBody): Promise<unknown> {
+  return api(`${itineraryPath(id)}/days`, { method: 'POST', body });
+}
+
+export function updateDay(id: string, dayId: string, body: DayBody): Promise<unknown> {
+  return api(dayPath(id, dayId), { method: 'PATCH', body });
+}
+
+/** ITN-07: the backend renumbers and re-dates the other days. */
+export function deleteDay(id: string, dayId: string): Promise<void> {
+  return api<void>(dayPath(id, dayId), { method: 'DELETE' });
+}
+
+/** ITN-08: `position` is the new day number (1 is the first day). Answers the whole itinerary. */
+export function moveDay(id: string, dayId: string, position: number): Promise<Itinerary> {
+  return api<Itinerary>(`${itineraryPath(id)}/days/reorder`, { method: 'PATCH', body: { dayId, position } });
+}
