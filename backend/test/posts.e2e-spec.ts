@@ -370,6 +370,51 @@ describe('BLG-01 create post (e2e)', () => {
     });
   });
 
+  describe('GET /api/posts/mine/:id (BLG-04, open my post to edit it)', () => {
+    let strangerCookie: string;
+    const create = async (over: Record<string, unknown> = {}) =>
+      (await http().post('/api/posts').set('Cookie', userCookie).send(validPost(over)).expect(201)).body as { id: string };
+
+    beforeAll(async () => {
+      await insertUser('mine-stranger@example.com', Role.USER);
+      strangerCookie = await loginCookie('mine-stranger@example.com');
+    });
+
+    it('rejects guests with 401', async () => {
+      await http().get(`/api/posts/mine/${new Types.ObjectId().toString()}`).expect(401);
+    });
+
+    it('returns the author their own draft in full, although GET /api/posts/:id hides it', async () => {
+      const draft = await create({ tags: ['cairo'] });
+      await http().get(`/api/posts/${draft.id}`).set('Cookie', userCookie).expect(404);
+      const res = await http().get(`/api/posts/mine/${draft.id}`).set('Cookie', userCookie).expect(200);
+      expect(res.body).toMatchObject({
+        id: draft.id, authorId: userId, title: validPost().title, body: 'We started at the pyramids.',
+        tags: ['cairo'], images: [], status: PostStatus.DRAFT, isHidden: false,
+      });
+    });
+
+    it('also returns the author their own hidden post', async () => {
+      const post = await create({ status: PostStatus.PUBLISHED });
+      await connection.collection('posts').updateOne({ _id: new Types.ObjectId(post.id) }, { $set: { isHidden: true } });
+      const res = await http().get(`/api/posts/mine/${post.id}`).set('Cookie', userCookie).expect(200);
+      expect(res.body).toMatchObject({ id: post.id, status: PostStatus.PUBLISHED, isHidden: true });
+    });
+
+    it("gives 404, never 403, for another user's post, also to an admin", async () => {
+      const draft = await create();
+      for (const cookie of [strangerCookie, adminCookie]) {
+        const res = await http().get(`/api/posts/mine/${draft.id}`).set('Cookie', cookie).expect(404);
+        expect(res.body).toMatchObject({ statusCode: 404, message: 'Post not found', path: `/api/posts/mine/${draft.id}` });
+      }
+    });
+
+    it('gives 404 for an unknown or malformed id', async () => {
+      await http().get(`/api/posts/mine/${new Types.ObjectId().toString()}`).set('Cookie', userCookie).expect(404);
+      await http().get('/api/posts/mine/not-an-id').set('Cookie', userCookie).expect(404);
+    });
+  });
+
   describe('PATCH and DELETE /api/posts/:id (BLG-04)', () => {
     let otherCookie: string;
     const posts = () => connection.collection('posts');
