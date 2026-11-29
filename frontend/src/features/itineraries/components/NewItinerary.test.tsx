@@ -57,11 +57,11 @@ describe('NewItinerary (ITN-01)', () => {
     expect(screen.queryByRole('button', { name: 'Remove Egypt' })).toBeNull();
   });
 
-  it('creates a private itinerary and goes back to the list', async () => {
+  it('creates a private itinerary and opens it, ready for its days', async () => {
     mountWithProviders(<NewItinerary />);
     await fill();
     await submit();
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/itineraries'));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/itineraries/new1'));
     expect(posts()[0][0]).toBe('/api/itineraries');
     expect(JSON.parse(String(posts()[0][1].body))).toEqual({ title: 'Egypt and the UAE', countryCodes: ['EG', 'AE'], startDate: '2026-12-20' });
     expect(toast.success).toHaveBeenCalledWith('Itinerary created. Only you can see it.');
@@ -84,7 +84,7 @@ describe('NewItinerary (ITN-01)', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
     post = () => Promise.resolve(json({ id: 'new1' }, 201));
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/itineraries'));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/itineraries/new1'));
   });
 
   it('cannot be sent twice while it is saving', async () => {

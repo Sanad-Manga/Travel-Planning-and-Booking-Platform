@@ -37,6 +37,7 @@ describe('EditItinerary (ITN-01, ITN-20)', () => {
     mount();
     expect(await screen.findByLabelText(/Title/)).toHaveValue('Two weeks in Egypt');
     expect(screen.getByLabelText(/Start date/)).toHaveValue('2026-12-20');
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/itineraries/a1');
     expect(await screen.findByRole('button', { name: 'Remove Egypt' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove United Arab Emirates' })).toBeInTheDocument();
   });

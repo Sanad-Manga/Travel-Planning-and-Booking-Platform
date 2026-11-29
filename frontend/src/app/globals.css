@@ -1685,6 +1685,49 @@ a.btn {
   gap: var(--space-6);
   max-width: 40rem;
 }
+.city-group {
+  margin-bottom: var(--space-8);
+}
+.city-group-title {
+  margin-bottom: var(--space-1);
+}
+.city-group-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+.day-list {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.day-card {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.day-card-title {
+  margin-bottom: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.day-card-notes {
+  max-width: 70ch;
+  margin: 0 0 var(--space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.add-day {
+  max-width: 40rem;
+}
+textarea.field-input {
+  resize: vertical;
+}
 .itinerary-title-link {
   font-weight: var(--font-weight-bold);
 }
