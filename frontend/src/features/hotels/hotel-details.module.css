@@ -1,0 +1,352 @@
+.details {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.section h2,
+.section h3,
+.section p {
+  margin: 0;
+}
+
+.overviewHeading,
+.sectionHeading,
+.reviewHeading,
+.roomHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.overviewHeading h2,
+.sectionHeading h2 {
+  margin: 0;
+}
+
+.location,
+.muted,
+.address,
+.formHint {
+  color: var(--muted);
+}
+
+.location,
+.muted {
+  font-size: var(--font-size-sm);
+}
+
+.description,
+.address,
+.reviewComment,
+.reviewReply p {
+  overflow-wrap: anywhere;
+}
+
+.hotelStars,
+.reviewStars {
+  margin: 0;
+  color: var(--warning-text);
+}
+
+.hotelStars {
+  display: grid;
+  justify-items: end;
+}
+
+.hotelStars span:first-child,
+.reviewStars {
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.hotelStars span:last-child {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  letter-spacing: normal;
+}
+
+.amenities,
+.policyList,
+.photos,
+.reviewList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.amenities li {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-size: var(--font-size-sm);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.photos li {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.policyTimes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.policyTimes dt,
+.roomPrices dt {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.policyTimes dd,
+.roomPrices dd {
+  margin: var(--space-1) 0 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.policyList {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.policyList li {
+  padding-inline-start: var(--space-4);
+}
+
+.dateForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.dateForm label,
+.occupants label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--foreground);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.dateForm button {
+  min-height: var(--touch-target);
+}
+
+.roomSelection,
+.roomGrid {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.roomGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.roomCard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.roomHeading h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.roomHeading p {
+  margin: var(--space-1) 0 0;
+}
+
+.roomCheckbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.roomCheckbox input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
+}
+
+.roomPrices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--border);
+}
+
+.roomPrices dd {
+  overflow-wrap: anywhere;
+}
+
+.occupants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.occupants select {
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.occupants select:focus-visible,
+.dateForm input:focus-visible,
+.roomCheckbox input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.bookingPanel {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.bookingPanel h3,
+.bookingPanel p {
+  margin: 0;
+}
+
+.bookingPanel button {
+  justify-self: start;
+  min-height: var(--touch-target);
+}
+
+.reviewList {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.review {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+.review:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.reviewHeading time {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.reviewStars {
+  width: fit-content;
+}
+
+.reviewReply {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-inline-start: var(--border-width) solid var(--primary);
+  background: var(--surface-2);
+}
+
+.reviewReply p {
+  margin: 0;
+}
+
+.backLink {
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .section {
+    padding: var(--space-6);
+  }
+
+  .photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dateForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dateForm button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .roomGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dateForm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dateForm button {
+    grid-column: auto;
+  }
+}
