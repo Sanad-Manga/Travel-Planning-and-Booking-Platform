@@ -97,6 +97,60 @@ export function isCabinClass(value: string): value is FlightCabinClass {
   return (CABIN_CLASSES as readonly string[]).includes(value);
 }
 
+/**
+ * FLT-12: the legs the traveller has picked. They live in the address bar next to the search, so a
+ * reload, a shared link and the Back button all restore the choice.
+ */
+export interface FlightSelection {
+  outboundId?: string;
+  outboundCabin?: FlightCabinClass;
+  returnId?: string;
+  returnCabin?: FlightCabinClass;
+}
+
+export const EMPTY_SELECTION: FlightSelection = {};
+
+/** Mongo ids are 24 hex characters; anything else in the URL is ignored rather than sent to the API. */
+const FLIGHT_ID = /^[a-f\d]{24}$/i;
+
+export function isFlightId(value: string): boolean {
+  return FLIGHT_ID.test(value);
+}
+
+/** The selection part of a /flights URL: only a flight whose cabin is also chosen, and only a return after an outbound. */
+export function selectionParams(selection: FlightSelection): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (!selection.outboundId || !selection.outboundCabin) return params;
+  params.outboundId = selection.outboundId;
+  params.outboundCabin = selection.outboundCabin;
+  if (selection.returnId && selection.returnCabin) {
+    params.returnId = selection.returnId;
+    params.returnCabin = selection.returnCabin;
+  }
+  return params;
+}
+
+/** Read the chosen legs from the URL; a cabin without its flight, or a return without an outbound, is dropped. */
+export function readFlightSelection(params: URLSearchParams): FlightSelection {
+  const outboundId = read(params, 'outboundId');
+  const outboundCabin = read(params, 'outboundCabin').toUpperCase();
+  const returnId = read(params, 'returnId');
+  const returnCabin = read(params, 'returnCabin').toUpperCase();
+  if (!isFlightId(outboundId) || !isCabinClass(outboundCabin)) return EMPTY_SELECTION;
+  const selection: FlightSelection = { outboundId, outboundCabin };
+  if (isFlightId(returnId) && isCabinClass(returnCabin)) {
+    selection.returnId = returnId;
+    selection.returnCabin = returnCabin;
+  }
+  return selection;
+}
+
+/** True when every leg the search needs is chosen, so the traveller can continue to the booking page. */
+export function isSelectionComplete(selection: FlightSelection, roundTrip: boolean): boolean {
+  if (!selection.outboundId || !selection.outboundCabin) return false;
+  return roundTrip ? Boolean(selection.returnId && selection.returnCabin) : true;
+}
+
 function isSortBy(value: string): value is FlightSortBy {
   return value === 'price' || value === 'duration' || value === 'departureTime';
 }
@@ -205,8 +259,12 @@ export function toFlightSearchQuery(values: SearchFormValues, filters: Partial<S
 }
 
 /** The /flights address that describes this search. */
-export function buildSearchHref(query: FlightSearchQuery): string {
-  return withQuery('/flights', query);
+export function buildSearchHref(query: FlightSearchQuery, selection: FlightSelection = EMPTY_SELECTION): string {
+  const base = withQuery('/flights', query);
+  const params = new URLSearchParams(base.includes('?') ? base.slice(base.indexOf('?') + 1) : '');
+  for (const [key, value] of Object.entries(selectionParams(selection))) params.set(key, value);
+  const text = params.toString();
+  return text ? `/flights?${text}` : '/flights';
 }
 
 /** FLT-15: a fresh search starts again at the first page and the default sort. */

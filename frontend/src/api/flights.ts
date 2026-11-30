@@ -13,12 +13,16 @@ export type FlightSearchPage = Schema<'FlightSearchPageDto'>;
 export type FlightSearchItem = Schema<'FlightSearchItemDto'>;
 export type FlightCabinOption = Schema<'CabinOptionDto'>;
 export type FlightRoundTripResponse = Schema<'FlightRoundTripSearchResponseDto'>;
+export type FlightDetails = Schema<'FlightDetailsResponseDto'>;
 export type FlightCabinClass = NonNullable<FlightSearchQuery['cabinClass']>;
 export type FlightSortBy = NonNullable<FlightSearchQuery['sort']>;
 export type FlightSortOrder = NonNullable<FlightSearchQuery['order']>;
 
 /** The SWR cache key and the exact request path, including the query string. */
 export const flightSearchKey = (query: FlightSearchQuery) => withQuery('/api/flights/search', query);
+
+/** FLT-12 selection: the public details of one chosen leg (cabins, local times and zone names). */
+export const flightDetailsKey = (id: string) => `/api/flights/${encodeURIComponent(id)}`;
 
 /** GET /api/flights/search (public; guests and registered users search the same way). */
 export function searchFlights(query: FlightSearchQuery, signal?: AbortSignal): Promise<FlightSearchResponse> {
