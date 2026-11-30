@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useId, useState } from 'react';
 import { hotelDetailsKey, type HotelDetails } from '@/api/hotels';
 import { useApi } from '@/api/useApi';
 import { Alert } from '@/components/Alert';
@@ -29,6 +30,8 @@ function amenityLabel(value: string): string {
 }
 
 export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: HotelDetailsClientProps) {
+  const dateId = useId();
+  const [bookingFieldErrors, setBookingFieldErrors] = useState<Record<string, string>>({});
   const dateError = stayDateError(checkIn, checkOut);
   const validStay = Boolean(checkIn && checkOut && !dateError);
   const detail = useApi<HotelDetails>(
@@ -161,21 +164,44 @@ export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: Hote
             <h2 id="hotel-availability-title">Rooms and dates</h2>
             <p className={styles.muted}>Choose your stay dates to see rooms free for the whole visit.</p>
             <form className={styles.dateForm} method="get" action={`/hotels/${encodeURIComponent(id)}`}>
-              <label>
-                Check-in
-                <input className="field-input" type="date" name="checkIn" required min={today} defaultValue={checkIn} />
-              </label>
-              <label>
-                Check-out
+              <div className={styles.dateField}>
+                <label htmlFor={`${dateId}-check-in`}>Check-in</label>
                 <input
+                  id={`${dateId}-check-in`}
+                  className="field-input"
+                  type="date"
+                  name="checkIn"
+                  required
+                  min={today}
+                  defaultValue={checkIn}
+                  aria-invalid={bookingFieldErrors.checkIn ? true : undefined}
+                  aria-describedby={bookingFieldErrors.checkIn ? `${dateId}-check-in-error` : undefined}
+                />
+                {bookingFieldErrors.checkIn ? (
+                  <p id={`${dateId}-check-in-error`} className="field-error">
+                    {bookingFieldErrors.checkIn}
+                  </p>
+                ) : null}
+              </div>
+              <div className={styles.dateField}>
+                <label htmlFor={`${dateId}-check-out`}>Check-out</label>
+                <input
+                  id={`${dateId}-check-out`}
                   className="field-input"
                   type="date"
                   name="checkOut"
                   required
                   min={minimumCheckOut}
                   defaultValue={checkOut}
+                  aria-invalid={bookingFieldErrors.checkOut ? true : undefined}
+                  aria-describedby={bookingFieldErrors.checkOut ? `${dateId}-check-out-error` : undefined}
                 />
-              </label>
+                {bookingFieldErrors.checkOut ? (
+                  <p id={`${dateId}-check-out-error`} className="field-error">
+                    {bookingFieldErrors.checkOut}
+                  </p>
+                ) : null}
+              </div>
               <button type="submit" className="btn btn-primary">Show available rooms</button>
             </form>
 
@@ -188,6 +214,7 @@ export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: Hote
                 checkIn={checkIn}
                 checkOut={checkOut}
                 initialRooms={hotel.rooms ?? undefined}
+                onFieldErrors={setBookingFieldErrors}
               />
             ) : (
               <EmptyState

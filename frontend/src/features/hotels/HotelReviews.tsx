@@ -19,8 +19,9 @@ export function HotelReviews({ hotelId, hotel }: { hotelId: string; hotel: Hotel
   const request = useApi<HotelReviewsResponse>(hotelReviewsKey(hotelId, { page, limit: REVIEW_PAGE_SIZE }));
   const { data, error, isLoading, mutate } = request;
   const friendly = error ? toFriendlyError(error) : null;
-  const averageRating = data?.averageRating ?? hotel.averageRating;
-  const reviewCount = data?.reviewCount ?? hotel.reviewCount;
+  // The review endpoint is the freshest summary; its null means "no ratings", so don't fall back then.
+  const averageRating = data ? data.averageRating : hotel.averageRating;
+  const reviewCount = data ? data.reviewCount : hotel.reviewCount;
 
   return (
     <section className={styles.section} aria-labelledby="hotel-reviews-title">

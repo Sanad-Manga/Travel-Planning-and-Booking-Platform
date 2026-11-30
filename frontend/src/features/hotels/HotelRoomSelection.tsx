@@ -23,11 +23,14 @@ export function HotelRoomSelection({
   checkIn,
   checkOut,
   initialRooms,
+  onFieldErrors,
 }: {
   hotelId: string;
   checkIn: string;
   checkOut: string;
   initialRooms?: Page<AvailableHotelRoom>;
+  /** Booking 400s name the field that failed; the page shows the date ones under the date inputs. */
+  onFieldErrors?: (errors: Record<string, string>) => void;
 }) {
   const router = useRouter();
   const list = usePaginated<AvailableHotelRoom>(
@@ -46,8 +49,13 @@ export function HotelRoomSelection({
     selectedAdults > 0 &&
     selectedRooms.every(([, occupants]) => occupants.adults + occupants.children > 0);
 
-  function toggleRoom(room: AvailableHotelRoom, checked: boolean) {
+  function clearBookingError() {
     setBookingError(undefined);
+    onFieldErrors?.({});
+  }
+
+  function toggleRoom(room: AvailableHotelRoom, checked: boolean) {
+    clearBookingError();
     setSelected((current) => {
       if (!checked) {
         const next = { ...current };
@@ -60,7 +68,7 @@ export function HotelRoomSelection({
 
   function setOccupants(room: AvailableHotelRoom, field: keyof RoomOccupants, value: number) {
     if (!Number.isInteger(value) || value < 0 || value > room.maxOccupancy) return;
-    setBookingError(undefined);
+    clearBookingError();
     setSelected((current) => {
       const currentOccupants = current[room.roomId];
       if (!currentOccupants) return current;
@@ -74,6 +82,7 @@ export function HotelRoomSelection({
     if (!canBook) return;
     setIsBooking(true);
     setBookingError(undefined);
+    onFieldErrors?.({});
     try {
       const booking = await createHotelBooking({
         checkIn,
@@ -84,6 +93,7 @@ export function HotelRoomSelection({
     } catch (error) {
       const friendly = toFriendlyError(error);
       setBookingError(friendly);
+      onFieldErrors?.(friendly.fieldErrors);
       if (friendly.status === 409) void list.revalidate();
     } finally {
       setIsBooking(false);
@@ -215,7 +225,10 @@ export function HotelRoomSelection({
             {selectedChildren === 1 ? 'child' : 'children'}
           </p>
           {!canBook ? <p className={styles.formHint}>Assign at least one guest to each room and include an adult.</p> : null}
-          {bookingError ? (
+          {bookingError?.fieldErrors.rooms ? (
+            <p className="field-error" role="alert">{bookingError.fieldErrors.rooms}</p>
+          ) : null}
+          {bookingError && Object.keys(bookingError.fieldErrors).length === 0 ? (
             <Alert
               variant="error"
               title="We couldn’t start your booking"

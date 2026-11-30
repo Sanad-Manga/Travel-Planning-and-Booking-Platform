@@ -165,6 +165,12 @@
   min-width: 0;
 }
 
+.dateField {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .dateForm label,
 .occupants label {
   display: grid;
