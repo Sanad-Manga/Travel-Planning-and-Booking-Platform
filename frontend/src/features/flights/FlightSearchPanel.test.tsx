@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FlightSearchItem, FlightSearchPage } from '@/api/flights';
 import { swrDefaults } from '@/api/useApi';
 import { FlightSearchPanel } from './FlightSearchPanel';
-import { toFlightSearchQuery, type SearchFormValues } from './searchParams';
+import { toFlightSearchQuery, type FlightSelection, type SearchFormValues } from './searchParams';
 
 const fetchMock = vi.fn();
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -79,6 +80,53 @@ function mount(query: ReturnType<typeof toFlightSearchQuery> | null, onQueryChan
     </SWRConfig>,
   );
   return onQueryChange;
+}
+
+/** FLT-12: the URL is the source of truth in the real page; here a small stateful wrapper plays that part. */
+function mountRoundTrip(initial: FlightSelection = {}) {
+  const changes: FlightSelection[] = [];
+  function Harness() {
+    const [selection, setSelection] = useState(initial);
+    return (
+      <FlightSearchPanel
+        query={toFlightSearchQuery({ ...form, returnDate: '2026-12-08' })}
+        onQueryChange={vi.fn()}
+        selection={selection}
+        onSelectionChange={(next) => {
+          changes.push(next);
+          setSelection(next);
+        }}
+      />
+    );
+  }
+  render(
+    <SWRConfig value={{ ...swrDefaults, provider: () => new Map(), dedupingInterval: 0 }}>
+      <Harness />
+    </SWRConfig>,
+  );
+  return changes;
+}
+
+const earlyReturn: FlightSearchItem = {
+  ...returnFlight,
+  id: 'f3',
+  flightNumber: 'MS999',
+  departureAt: '2026-12-01T20:00:00.000Z',
+  arrivalAt: '2026-12-02T12:15:00.000Z',
+};
+
+function roundTripResponse(outboundItems: FlightSearchItem[], returnItems: FlightSearchItem[]) {
+  return { outbound: page(outboundItems), return: page(returnItems) };
+}
+
+function mockRoundTrip(outboundItems: FlightSearchItem[], returnItems: FlightSearchItem[]) {
+  fetchMock.mockImplementation((url: string) =>
+    Promise.resolve(
+      url.startsWith('/api/airports')
+        ? json({ items: [], page: 1, limit: 50, total: 0, totalPages: 0 })
+        : json(roundTripResponse(outboundItems, returnItems)),
+    ),
+  );
 }
 
 describe('FlightSearchPanel (FLT-11, FLT-12, FLT-15)', () => {
@@ -185,5 +233,76 @@ describe('FlightSearchPanel (FLT-11, FLT-12, FLT-15)', () => {
     expect(await screen.findByText('Could not load flights')).toBeInTheDocument();
     expect(screen.getByText('Something went wrong on our side.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('asks for the outbound first, then only offers returns that leave after it lands', async () => {
+    mockRoundTrip([outboundFlight], [earlyReturn, returnFlight]);
+    mountRoundTrip();
+
+    expect(await screen.findByRole('heading', { name: 'Step 1 · Outbound flights' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Step 2 · Return flights' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Choose your outbound flight first/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Economy fare on MS985' }));
+
+    expect(await screen.findByRole('heading', { name: 'Step 2 · Return flights' })).toBeInTheDocument();
+    expect(screen.getByText('MS986')).toBeInTheDocument();
+    expect(screen.queryByText('MS999')).not.toBeInTheDocument();
+    expect(screen.getByText(/1 flight leaves before your outbound lands and is hidden/)).toBeInTheDocument();
+  });
+
+  it('shows both legs and the total before continuing to the booking page', async () => {
+    mockRoundTrip([outboundFlight], [returnFlight]);
+    mountRoundTrip({ outboundId: 'f1', outboundCabin: 'ECONOMY' });
+
+    await screen.findByRole('heading', { name: 'Step 2 · Return flights' });
+    await userEvent.click(screen.getByRole('button', { name: 'Economy fare on MS986' }));
+
+    expect(await screen.findByRole('heading', { name: 'Your trip' })).toBeInTheDocument();
+    expect(screen.getByText('Outbound: EgyptAir MS985')).toBeInTheDocument();
+    expect(screen.getByText('Return: EgyptAir MS986')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Total for 2 passengers');
+    expect(screen.getByRole('status')).toHaveTextContent('$1,800.00');
+    expect(screen.getByRole('link', { name: 'Continue to booking' })).toHaveAttribute(
+      'href',
+      '/flights/f1/book?cabinClass=ECONOMY&passengers=2&returnId=f2&returnCabinClass=ECONOMY',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Change outbound' }));
+    expect(await screen.findByRole('heading', { name: 'Step 1 · Outbound flights' })).toBeInTheDocument();
+  });
+
+  it('restores a chosen leg that is not on the current page from the flight details', async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (url.startsWith('/api/airports')) {
+        return Promise.resolve(json({ items: [], page: 1, limit: 50, total: 0, totalPages: 0 }));
+      }
+      if (url.startsWith('/api/flights/search')) {
+        return Promise.resolve(json(roundTripResponse([], [returnFlight])));
+      }
+      return Promise.resolve(
+        json({
+          id: 'f9',
+          airline: { id: 'a1', name: 'EgyptAir', code: 'MS' },
+          flightNumber: 'MS985',
+          departureAirport: { iataCode: 'CAI', name: 'Cairo International Airport', timeZone: 'Africa/Cairo' },
+          arrivalAirport: { iataCode: 'JFK', name: 'John F. Kennedy International Airport', timeZone: 'America/New_York' },
+          departureAt: outboundFlight.departureAt,
+          departureLocal: outboundFlight.departureLocal,
+          arrivalAt: outboundFlight.arrivalAt,
+          arrivalLocal: outboundFlight.arrivalLocal,
+          durationMinutes: 735,
+          currency: 'USD',
+          status: 'SCHEDULED',
+          cabins: [{ cabinClass: 'ECONOMY', priceCents: 45000, availableSeats: 12 }],
+          cancellationPolicy: {},
+        }),
+      );
+    });
+    mountRoundTrip({ outboundId: 'f9', outboundCabin: 'ECONOMY' });
+
+    expect(await screen.findByText('Your outbound: EgyptAir MS985')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Step 2 · Return flights' })).toBeInTheDocument();
+    expect(screen.getByText('MS986')).toBeInTheDocument();
   });
 });
