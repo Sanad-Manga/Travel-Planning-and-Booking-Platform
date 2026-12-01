@@ -1,0 +1,238 @@
+/* HTL-11 / HTL-12: the hotel search page. Layout only; colours, type and spacing come from the theme tokens. */
+
+.search {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.search > :global(.card) {
+  min-width: 0;
+}
+
+/* ---- The destination, date and guest form ---- */
+
+.searchForm {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.modeGroup {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.modeGroup legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+}
+
+.modeOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.modeOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  cursor: pointer;
+}
+
+.modeOption input {
+  accent-color: var(--primary);
+}
+
+.modeOption input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.destination {
+  min-width: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.searchActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.searchActions .btn {
+  min-height: var(--touch-target);
+}
+
+.searchNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---- Filters and sort ---- */
+
+.filterBar {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.filterTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.filterActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.filterActions .btn {
+  min-height: var(--touch-target);
+}
+
+.filterNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---- Results ---- */
+
+.results {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.resultCount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.resultCount strong {
+  color: var(--foreground);
+}
+
+.resultsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.hotelCard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.hotelHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.hotelName {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.hotelPlace {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.stars {
+  margin: 0;
+  color: var(--warning-text);
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.freeRooms {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--border);
+}
+
+.prices dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.prices dd {
+  margin: var(--space-1) 0 0;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.prices .priceNight {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.priceNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (min-width: 40rem) {
+  .pair,
+  .filterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resultsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .resultsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
