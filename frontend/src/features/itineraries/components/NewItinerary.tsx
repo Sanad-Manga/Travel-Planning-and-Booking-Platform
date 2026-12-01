@@ -24,9 +24,9 @@ export function NewItinerary() {
         startDateHint="Each day you add is dated from this one."
         leavesOnSave
         onSave={async (values) => {
-          await createItinerary(values);
+          const created = await createItinerary(values);
           toast.success('Itinerary created. Only you can see it.');
-          router.push('/itineraries');
+          router.push(`/itineraries/${created.id}`);
         }}
       />
     </>

@@ -5769,6 +5769,13 @@ Used shared confirmation, refreshed state after mutations, and kept existing mod
 Verification:
 90 focused tests and 701 full-suite tests passed. ESLint, TypeScript, production build and Git whitespace checks passed.
 Edge passed at five widths in both themes using synthetic HTTP responses. Live provider mutations were not tested.
+Student: Ahmed Sanad
+Tool: Claude Code (Claude Sonnet 5.5)
+Related Requirement: FLT-04 (M2-83 backend gap: list the cabins of my flight)
+Prompt:
+Backend only. The public flight details do not give a cabin id or the total seats, so the airline moderator screen cannot edit an existing cabin. Add GET /api/flights/:id/cabins for the moderator of that flight: paginated, dearest first, read only (also on a cancelled flight). Tests first.
+How the output was used:
+Added list() to FlightCabinsService with a shared ownedFlight check (404 unknown flight, 403 other airline or not a moderator) and a GET route on FlightCabinsController using PaginationDto and ApiPaginatedResponse. flight-cabins-list.spec.ts runs on an isolated in-memory MongoDB (id and seat totals, cancelled flight, paging, 403, 404); the new route is also in the pagination completeness table of test/pagination.e2e-spec.ts. Lint, build, the new spec and pagination plus flight-cabins e2e (430 tests) pass. Not checked: a Swagger call with a real moderator login. The frontend Swagger snapshot must be regenerated before the screen can use typed calls.
 Student: Abdulrahman Mohamad
 Tool: OpenCode (DeepSeek V4.1 Flash)
 Related Requirement: FLT-11, FLT-12 (SCRUM-83), FLT-15 (SCRUM-30)
@@ -5785,3 +5792,35 @@ Prompt:
 How the output was used:
 Tests written first and watched fail. Added features/itineraries (api.ts, a zod schema with the backend's CreateItineraryDto rules, list, new and edit screens, a multi-country picker built on the shared ReferencePicker, shared publish and delete actions through the confirm dialog) and the routes /itineraries, /itineraries/new and /itineraries/[id]/edit, all behind RequireRole USER (issue #225). Publishing and deleting ask for confirmation; making a trip private does not. Row titles open the edit page until SCRUM-186 adds /itineraries/[id]. Shared files: one ITINERARIES block in globals.css (theme tokens only) and removal of the Itineraries row from placeholderPages.test.tsx.
 Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway in-memory database (not Atlas) at 375 px and 1280 px: empty state, field errors, create, publish, delete; this found table headers breaking mid-word on desktop, which was fixed.
+
+================================================
+Date: 2026-11-28
+Student: Yassin Yahya
+Tool: Claude Code (Claude Sonnet 5.5)
+Related Requirement: ITN-05, ITN-07, ITN-08, ITN-09 (SCRUM-186)
+Prompt:
+Second ticket of the same request (see the SCRUM-185 entry): build the itinerary editor. Chosen when asked: build it locally and hold the PR until SCRUM-185 is merged, so no stacked PR appears.
+How the output was used:
+Tests written first and watched fail. Added /itineraries/[id], loaded on the server with the forwarded cookie and falling back to the browser behind the traveller guard on a 401 or a failed server call; city groups with day count, dates and budget subtotal; add, edit in place, delete after confirmation, and move up or down with keyboard focus kept on the moved day. Titles and "after create" now open this page, and the edit page links back to it. A later check added: a 404 on re-read replaces a server-loaded copy with "not found". The text of the delete-day dialog (dayDeletionMessage.ts) was first left for the student; the student then asked for a draft, chose its middle-day and empty-last-day examples and the wording "This also removes", and asked Claude to add it. It was added tests first. The student then asked for a full review of this ticket. It found five problems, each fixed after a failing test: the server-loaded copy could be shown after logout or to the next user (now shown only to its author, ServerLoadedItinerary.tsx); unsaved day edits were lost when a city group was rebuilt; Cancel stayed active during a save; opening or closing the day editor dropped keyboard focus; a failed budget request was silent.
+Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway database at 375 px and 1280 px: add, move across city groups, open the inline editor, delete; the server HTML contains the days. On 2026-11-29, after SCRUM-185 was merged, the commits were copied onto a fresh branch from develop; lint, typecheck, 793 tests and the build passed again, and the browser check was repeated, now also covering light mode, an unsaved day edit kept during a move, the delete dialog text, logout, and an admin account being refused.
+Date: 2026-11-29
+Student: Hussein Elrefaey
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: HTL-11 (SCRUM-31) and HTL-12 (hotel search price and rating filters, sorting)
+Prompt:
+Frontend only, explain every concept before writing code. Build the hotel search page at /hotels on top of the public GET /api/hotels/search, GET /api/cities and GET /api/countries: destination by city OR country, check-in and check-out, guests and rooms with client validation that mirrors the backend; then nightly price and minimum guest rating filters plus sorting. Keep every applied value in the URL query so a result page can be shared, the browser Back button works and the itinerary hotels tab can reuse the same UI. Show loading, error with Retry and empty states, use formatMoney for every price, and keep the page usable at 375 px. One branch and one PR for both tickets, only my own files, and test against the real backend rather than mocks.
+How the output was used:
+Added api/hotels.ts (typed QueryOf/ResponseOf access to /api/hotels/search) and features/hotels/: hotelSearch.ts, HotelSearchForm.tsx, HotelFilterBar.tsx, HotelResults.tsx, HotelSearchClient.tsx and hotels.module.css; replaced the /hotels placeholder page and removed Hotels from placeholderPages.test.tsx. The route stays a server component (metadata, Breadcrumbs, PageHeader, Suspense) and the interactive parts live in the feature folder so the itinerary hotels tab can reuse them. hotelSearch.ts holds the pure rules: form types and defaults, sort mapping, UTC date helpers, one major-units-to-cents conversion, three zod schemas (base search, full form, filters only), firstErrorPerField, parseHotelSearchParams and formValuesToSearchParams. The URL stores integer cents like the API (?minPrice=5000) while the form shows major units, so conversion happens once; defaults are omitted to keep links readable. HotelSearchForm validates a city or country, real dates, check-out after check-in, no past check-in and guests 1-100 / rooms 1-10, and moving check-in past check-out moves check-out to the next day. HotelFilterBar keeps price and rating as drafts behind one Apply filters button, while sorting applies at once. HotelResults uses usePaginated (10 per page) and shows name, city/country, star rating, free rooms, a derived per-night price and the total stay price with formatMoney and the item currency; it has skeletons, an error alert with Retry, a stale-results alert, an empty state and pagination. The URL is the source of truth: Search hotels pushes a history entry, Apply filters and sort replace it, and the form/filter drafts are keyed by only the URL values they edit, so an unsaved price edit survives a sort change while a new search refreshes the destination and dates. No request is made until the URL describes a complete valid search; an incomplete link shows a warning instead. averageRating is filter/sort only because HotelSearchItemDto does not return it, so cards show starRating; there is no View hotel link until /hotels/[id] exists.
+Verification: npm run lint, npm run typecheck, npm run build clean; npm test 75 files / 687 tests passed (38 hotel tests: 20 in hotelSearch.test.ts plus component tests for the form, filter bar, results and client). The shared Atlas database had no hotel data, so real-data checks used a throwaway local MongoDB on 127.0.0.1:27018 with the reference seed and 15 hotels / 29 rooms, a backend on port 3001 pointed at it and the dev frontend on port 3000. Confirmed against that backend: Cairo 12 results over 2 pages, countryCode=AE 2, minRating=4.5 3, price 100-150 3, guests=5 1, a blocked room range and July dates 0, and rating sort puts unrated hotels last. Ran a headless Edge CDP suite at 375 px (11 scenarios, all passing: empty page, search, Back/Forward, price+rating filters, rating sort, pagination, validation errors, no results, country search, load error with Retry, incomplete link); scrollWidth stayed 375 in every checked scenario and the screenshots showed no overflow. Not checked: the itinerary hotels tab reuse (no itinerary files changed in this ticket) and a hotel details link (the route does not exist yet).
+
+================================================
+Date: 2026-12-01
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: SCRUM-156 / PR #237 CI repair
+Prompt:
+Synchronize the existing provider branch with develop and repair official CI without changing its scope.
+Preserve merged accounts, moderator creation, API contracts, navigation and all regression coverage.
+How the output was used:
+Consolidated admin test imports and retained both hotel search and provider creation during integration.
+Verification: Node 22.23.5; npm ci, lint, typecheck, 879 tests in 98 files and production build passed.

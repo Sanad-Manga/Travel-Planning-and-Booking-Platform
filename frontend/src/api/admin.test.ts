@@ -1,8 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { setUnauthorizedHandler } from '@/lib/api';
-import { adminProvidersPath, createModerator, deactivateProvider, reactivateProvider, type CreateModeratorBody } from './admin';
 import {
-  adminAccountsPath, adminProvidersPath, createModerator, reactivateAccount,
+  adminAccountsPath, adminProvidersPath, createModerator, deactivateProvider, reactivateAccount, reactivateProvider,
   resetAccountPassword, suspendAccount, type CreateModeratorBody,
 } from './admin';
 
