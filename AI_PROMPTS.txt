@@ -5756,6 +5756,13 @@ Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest ru
 
 ================================================
 Date: 2026-11-28
+Student: Ahmed Sanad
+Tool: Claude Code (Claude Sonnet 5.5)
+Related Requirement: FLT-04 (M2-83 backend gap: list the cabins of my flight)
+Prompt:
+Backend only. The public flight details do not give a cabin id or the total seats, so the airline moderator screen cannot edit an existing cabin. Add GET /api/flights/:id/cabins for the moderator of that flight: paginated, dearest first, read only (also on a cancelled flight). Tests first.
+How the output was used:
+Added list() to FlightCabinsService with a shared ownedFlight check (404 unknown flight, 403 other airline or not a moderator) and a GET route on FlightCabinsController using PaginationDto and ApiPaginatedResponse. flight-cabins-list.spec.ts runs on an isolated in-memory MongoDB (id and seat totals, cancelled flight, paging, 403, 404); the new route is also in the pagination completeness table of test/pagination.e2e-spec.ts. Lint, build, the new spec and pagination plus flight-cabins e2e (430 tests) pass. Not checked: a Swagger call with a real moderator login. The frontend Swagger snapshot must be regenerated before the screen can use typed calls.
 Student: Abdulrahman Mohamad
 Tool: OpenCode (DeepSeek V4.1 Flash)
 Related Requirement: FLT-11, FLT-12 (SCRUM-83), FLT-15 (SCRUM-30)
