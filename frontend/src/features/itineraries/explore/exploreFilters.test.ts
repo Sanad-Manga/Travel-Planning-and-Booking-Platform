@@ -14,6 +14,10 @@ describe('explore search rules (ITN-21)', () => {
     });
   });
 
+  it('accepts a lower-case country code, as the backend does', () => {
+    expect(parse('countryCode=eg').countryCode).toBe('EG');
+  });
+
   it('drops values in a typed address that the backend would refuse', () => {
     expect(parse(`q=${'a'.repeat(101)}&countryCode=egypt&minDays=0&maxDays=61`)).toEqual(EMPTY_EXPLORE);
     expect(parse('minDays=2.5&maxDays=many')).toEqual(EMPTY_EXPLORE);

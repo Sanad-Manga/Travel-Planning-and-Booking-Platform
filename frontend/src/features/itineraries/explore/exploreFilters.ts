@@ -39,6 +39,7 @@ export function parseExploreParams(params: Pick<URLSearchParams, 'get'>): Explor
   const values = { ...EMPTY_EXPLORE };
   for (const key of KEYS) values[key] = params.get(key)?.trim() ?? '';
   if (values.q.length > KEYWORD_MAX_LENGTH) values.q = '';
+  values.countryCode = values.countryCode.toUpperCase();
   if (!/^[A-Z]{2}$/.test(values.countryCode)) values.countryCode = '';
   if (values.cityId.length > 100) values.cityId = '';
   const errors = validateExplore(values);
