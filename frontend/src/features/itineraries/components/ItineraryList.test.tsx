@@ -133,4 +133,11 @@ describe('ItineraryList (ITN-03)', () => {
     expect(screen.getByRole('link', { name: 'Two weeks in Egypt' })).toBeInTheDocument();
     expect(toast.success).not.toHaveBeenCalled();
   });
+
+  it('links to the public itineraries, also when I have none (ITN-21)', async () => {
+    fetchMock.mockImplementation((url: string) => Promise.resolve(json(url.startsWith('/api/countries') ? countries : page([]))));
+    mountWithProviders(<ItineraryList />);
+    expect(await screen.findByText('No itineraries yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explore public itineraries' })).toHaveAttribute('href', '/explore');
+  });
 });

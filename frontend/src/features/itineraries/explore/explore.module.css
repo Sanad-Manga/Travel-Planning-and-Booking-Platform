@@ -1,0 +1,106 @@
+/* ITN-21: explore search and the public itinerary. Theme tokens only. */
+.search {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.form {
+  max-width: 48rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  column-gap: var(--space-3);
+}
+
+.results {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  overflow-wrap: anywhere;
+}
+
+.countries {
+  margin: 0 0 var(--space-1);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.activities {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.activityName {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
+}
+
+.time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.photos img {
+  display: block;
+  object-fit: cover;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.days {
+  margin-top: var(--space-6);
+}
+
+.budget {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 40rem;
+  margin-top: var(--space-8);
+}
+
+.totals {
+  margin: 0 0 var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-1) 0;
+}
+
+.totals dd {
+  margin: 0;
+}
