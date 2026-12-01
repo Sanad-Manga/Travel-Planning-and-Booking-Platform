@@ -129,6 +129,15 @@ describe('FlightsTab (ITN-26)', () => {
     expect(screen.getByRole('combobox', { name: /Flying from/ })).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('keeps the airport error when the same search is sent again, so the page never goes silent', async () => {
+    query = searched;
+    flights = () => apiError(400, 'Validation failed', [{ field: 'departureAirport', message: 'CAI is the only airport of cairo' }]);
+    mount();
+    await screen.findByText('CAI is the only airport of cairo');
+    await userEvent.click(screen.getByRole('button', { name: 'Find flights' }));
+    expect(screen.getByText('CAI is the only airport of cairo')).toBeInTheDocument();
+  });
+
   it('offers Retry after a server failure', async () => {
     query = searched;
     flights = () => apiError(500, 'Boom');

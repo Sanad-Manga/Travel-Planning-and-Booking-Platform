@@ -31,9 +31,10 @@ const calendarDate = (date: string) => formatInZone(`${date}T00:00:00.000Z`, 'UT
 
 function FlightForm({ initial, serverErrors, onSearch }: { initial: FlightTabValues; serverErrors: FlightTabErrors; onSearch: (values: FlightTabValues) => void }) {
   const [values, setValues] = useState(initial);
-  const [checked, setChecked] = useState<FlightTabErrors | null>(null);
-  // The backend's field errors show until the next press of the button.
-  const errors = checked ?? serverErrors;
+  const [checked, setChecked] = useState<FlightTabErrors>({});
+  // The backend's field errors stay until a new search replaces this form: sending the same search again
+  // changes nothing in the address, so hiding them would leave the page with no message at all.
+  const errors = Object.keys(checked).length > 0 ? checked : serverErrors;
   const set = (change: Partial<FlightTabValues>) => setValues((current) => ({ ...current, ...change }));
 
   function submit(event: FormEvent) {
