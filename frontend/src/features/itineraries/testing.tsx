@@ -43,3 +43,45 @@ export function mountWithProviders(ui: ReactElement, cache: Cache = new Map()) {
     </SWRConfig>,
   );
 }
+
+export const cities = page([
+  { cityId: 'cairo', name: 'Cairo', countryCode: 'EG' },
+  { cityId: 'dubai', name: 'Dubai', countryCode: 'AE' },
+]);
+
+export const dayOf = (id: string, cityId: string, notes = '') => ({ id, cityId, notes });
+
+/** A trip as the backend answers it: day numbers, dates and city groups derived from the order of the days. */
+export function tripWith(days: Array<ReturnType<typeof dayOf>>) {
+  const dated = days.map((day, index) => ({
+    ...day,
+    dayNumber: index + 1,
+    date: new Date(Date.UTC(2026, 11, 20 + index)).toISOString().slice(0, 10),
+    activities: [],
+  }));
+  const cityGroups: Array<{ cityId: string; fromDayNumber: number; toDayNumber: number; dayCount: number; startDate: string; endDate: string; subtotalCents: number }> = [];
+  for (const day of dated) {
+    const last = cityGroups.at(-1);
+    if (last && last.cityId === day.cityId) {
+      Object.assign(last, { toDayNumber: day.dayNumber, dayCount: last.dayCount + 1, endDate: day.date, subtotalCents: last.subtotalCents + 1500 });
+    } else {
+      cityGroups.push({ cityId: day.cityId, fromDayNumber: day.dayNumber, toDayNumber: day.dayNumber, dayCount: 1, startDate: day.date, endDate: day.date, subtotalCents: 1500 });
+    }
+  }
+  return {
+    id: 'a1',
+    authorId: 'u1',
+    title: 'Two weeks in Egypt',
+    countryCodes: ['EG', 'AE'],
+    startDate: '2026-12-20',
+    visibility: 'PRIVATE',
+    isHidden: false,
+    days: dated,
+    cityGroups,
+    transportCosts: [],
+    budgets: [],
+    clonedFrom: null,
+    createdAt: '2026-11-20T10:00:00.000Z',
+    updatedAt: '2026-11-20T10:00:00.000Z',
+  };
+}
