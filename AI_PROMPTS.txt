@@ -5886,3 +5886,11 @@ The frontend typecheck and the backend unit tests failed in CI on the SCRUM-196 
 
 How the output was used:
 Frontend: the GitHub merge of develop kept the Blog and Hotels rows in placeholderPages.test.tsx although both are real pages now, so the test rendered them without searchParams; the list now has only Forgot password. Backend: the FLT-03 test's sample flight departed 2026-12-01 12:30 UTC, and the response reports a passed SCHEDULED flight as DEPARTED, so the test failed from that date; the sample dates moved to December 2027 (same time-zone offsets). Test-only change in the flights module, flagged to its owner. Verification: frontend typecheck, lint, 864 tests passed; backend unit tests 1327/1327 passed.
+Student: Hussein Elrefaey
+Tool: Copilot SDK in VS Code
+Related Requirement: HTL-01 (frontend)
+Prompt:
+Implement HTL-01's hotel moderator home and profile pages in the frontend. Follow the frontend README and existing Harbor/Linen theme, guard the moderator area, load the home on the server, and reuse the shared upload and form-error helpers. Confirm whether the prerequisites need to merge first.
+How the output was used:
+Confirmed the role guard, hotel ownership API, seeded city/country pickers and shared image upload helpers are already on develop. Added the protected hotel-area shell and navigation, server-loaded overview with a browser-session fallback, editable profile form for name/address/country/city/description/star class/amenities, and five-photo upload/delete. Planned rooms, availability, policies, reservations and reviews links resolve to coming-soon pages inside the same shell. Updated the architecture diagram and the existing role-page test; no backend changes, commit or push.
+Verification: frontend `npm run lint`, `npm run typecheck` and `npm run build` passed. `npm test -- --maxWorkers=4` passed 836 tests; the final focused hotel moderator suite passed 21 tests after the latest changes.

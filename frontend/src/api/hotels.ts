@@ -14,9 +14,13 @@ export type HotelSearchQuery = QueryOf<'/api/hotels/search'>;
 export type HotelSearchFilters = Omit<HotelSearchQuery, 'page' | 'limit'>;
 export type HotelSearchItem = Schema<'HotelSearchItemDto'>;
 export type HotelSearchPage = ResponseOf<'/api/hotels/search'>;
+export type HotelProfile = ResponseOf<'/api/hotels/{id}'>;
+export type HotelProfileUpdate = BodyOf<'/api/hotels/{id}', 'patch'>;
+export type HotelProfileUpdateResponse = ResponseOf<'/api/hotels/{id}', 'patch'>;
 
 /** The SWR cache key for the search (without `page`/`limit`; `usePaginated` adds those). */
 export const hotelSearchKey = (query: HotelSearchQuery) => withQuery('/api/hotels/search', query);
+export const hotelProfileKey = (id: string) => `/api/hotels/${encodeURIComponent(id)}`;
 
 export function searchHotels(query: HotelSearchQuery, signal?: AbortSignal): Promise<HotelSearchPage> {
   return api<HotelSearchPage>(hotelSearchKey(query), { signal });
@@ -70,4 +74,12 @@ export function listAvailableHotelRooms(
 
 export function createHotelBooking(body: CreateHotelBookingRequest): Promise<HotelBooking> {
   return api<HotelBooking>('/api/hotel-bookings', { method: 'POST', body });
+}
+
+export function getHotelProfile(id: string, signal?: AbortSignal): Promise<HotelProfile> {
+  return api<HotelProfile>(hotelProfileKey(id), { signal });
+}
+
+export function updateHotelProfile(id: string, profile: HotelProfileUpdate, signal?: AbortSignal): Promise<HotelProfileUpdateResponse> {
+  return api<HotelProfileUpdateResponse>(hotelProfileKey(id), { method: 'PATCH', body: profile, signal });
 }

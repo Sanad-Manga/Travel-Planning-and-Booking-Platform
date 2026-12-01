@@ -2,9 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@/lib/roles';
 import AdminLayout from './admin/layout';
+import { ComingSoon } from '@/components/ComingSoon';
+import { HotelModeratorGate } from '@/features/hotels/moderator/HotelModeratorGate';
 import AirlinePage from './airline/page';
 import BookingsPage from './bookings/page';
-import HotelPage from './hotel/page';
 
 let auth: { user: { id: string; role: Role } | null; loading: boolean } = { user: null, loading: false };
 vi.mock('next/navigation', () => ({ usePathname: () => '/x', useRouter: () => ({ replace: vi.fn() }) }));
@@ -16,9 +17,17 @@ beforeEach(() => {
 
 const pages = [
   ['Airline', AirlinePage, 'AIRLINE_MODERATOR'],
-  ['Hotel', HotelPage, 'HOTEL_MODERATOR'],
+  ['Hotel', HotelAreaForTest, 'HOTEL_MODERATOR'],
   ['My bookings', BookingsPage, 'USER'],
 ] as const;
+
+function HotelAreaForTest() {
+  return (
+    <HotelModeratorGate initiallyAuthorized={false}>
+      <ComingSoon title="Hotel" description="Manage your hotel, rooms and reservations." />
+    </HotelModeratorGate>
+  );
+}
 
 describe('role home pages (ACC-04)', () => {
   it.each(['ADMIN', 'USER', null] as const)('enforces the admin home guard for %s', (role) => {
@@ -50,5 +59,15 @@ describe('role home pages (ACC-04)', () => {
     render(<Page />);
     expect(screen.queryByRole('heading', { level: 1, name })).toBeNull();
     expect(screen.getByRole('alert')).toHaveTextContent('You do not have access to this page');
+  });
+
+  it('keeps a server-authorized hotel page visible while the browser session initializes', () => {
+    auth = { user: null, loading: true };
+    render(
+      <HotelModeratorGate initiallyAuthorized>
+        <p>Server-loaded hotel overview</p>
+      </HotelModeratorGate>,
+    );
+    expect(screen.getByText('Server-loaded hotel overview')).toBeInTheDocument();
   });
 });
