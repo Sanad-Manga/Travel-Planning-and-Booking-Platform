@@ -6,7 +6,7 @@ import styles from './admin.module.css';
 
 const destinations = [
   { label: 'Dashboard', href: '/admin', available: true },
-  { label: 'Accounts', href: '/admin/accounts', available: false },
+  { label: 'Accounts', href: '/admin/accounts', available: true },
   { label: 'Create moderator', href: '/admin/moderators/new', available: true },
   { label: 'Providers', href: '/admin/providers', available: false },
   { label: 'Bookings', href: '/admin/bookings', available: false },

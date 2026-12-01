@@ -27,13 +27,16 @@ it('renders shared navigation, nested content and keyboard-accessible links for 
   expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/admin');
   expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   expect(nav.getByRole('link', { name: 'Create moderator' })).toHaveAttribute('href', '/admin/moderators/new');
-  for (const label of ['Accounts', 'Providers', 'Bookings', 'Reports', 'Audit logs', 'Analytics']) {
+  expect(nav.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/admin/accounts');
+  for (const label of ['Providers', 'Bookings', 'Reports', 'Audit logs', 'Analytics']) {
     expect(nav.getByText(label)).toHaveTextContent(`${label} Coming soon`);
     expect(nav.queryByRole('link', { name: label })).toBeNull();
   }
   expect(screen.getByRole('heading', { name: 'Protected admin page' })).toBeVisible();
   await keyboard.tab();
   expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+  await keyboard.tab();
+  expect(nav.getByRole('link', { name: 'Accounts' })).toHaveFocus();
   await keyboard.tab();
   expect(nav.getByRole('link', { name: 'Create moderator' })).toHaveFocus();
 });
