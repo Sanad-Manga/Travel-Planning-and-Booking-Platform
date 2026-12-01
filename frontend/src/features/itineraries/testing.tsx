@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { SWRConfig, type Cache } from 'swr';
 import { swrDefaults } from '@/api/useApi';
 import { ConfirmProvider } from '@/components/ConfirmProvider';
+import type { Activity } from './api';
 
 /** Test-only helpers shared by the itinerary screen tests. */
 export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -49,7 +50,20 @@ export const cities = page([
   { cityId: 'dubai', name: 'Dubai', countryCode: 'AE' },
 ]);
 
-export const dayOf = (id: string, cityId: string, notes = '') => ({ id, cityId, notes });
+export const activityOf = (id: string, name: string, extra: Partial<Activity> = {}): Activity => ({
+  id,
+  itineraryId: 'a1',
+  dayId: 'd1',
+  name,
+  description: '',
+  time: null,
+  costCents: null,
+  currency: 'USD',
+  images: [],
+  ...extra,
+});
+
+export const dayOf = (id: string, cityId: string, notes = '', activities: Activity[] = []) => ({ id, cityId, notes, activities });
 
 /** A trip as the backend answers it: day numbers, dates and city groups derived from the order of the days. */
 export function tripWith(days: Array<ReturnType<typeof dayOf>>) {
@@ -57,7 +71,6 @@ export function tripWith(days: Array<ReturnType<typeof dayOf>>) {
     ...day,
     dayNumber: index + 1,
     date: new Date(Date.UTC(2026, 11, 20 + index)).toISOString().slice(0, 10),
-    activities: [],
   }));
   const cityGroups: Array<{ cityId: string; fromDayNumber: number; toDayNumber: number; dayCount: number; startDate: string; endDate: string; subtotalCents: number }> = [];
   for (const day of dated) {

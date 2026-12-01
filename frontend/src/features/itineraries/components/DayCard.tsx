@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ItineraryDay } from '../api';
 import { formatCalendarDate } from '../format';
 
@@ -13,10 +14,12 @@ interface DayCardProps {
   onMove: (direction: 'up' | 'down') => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** The day's activities (ITN-10). */
+  children?: ReactNode;
 }
 
 /** One day: its number, date and notes, with the move (ITN-08), edit (ITN-05) and delete (ITN-07) buttons. */
-export function DayCard({ day, isFirst, isLast, moving, onMove, onEdit, onDelete }: DayCardProps) {
+export function DayCard({ day, isFirst, isLast, moving, onMove, onEdit, onDelete, children }: DayCardProps) {
   const n = day.dayNumber;
   return (
     <article className="day-card">
@@ -38,6 +41,7 @@ export function DayCard({ day, isFirst, isLast, moving, onMove, onEdit, onDelete
           Delete
         </button>
       </div>
+      {children}
     </article>
   );
 }

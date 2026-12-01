@@ -29,7 +29,26 @@ export type CityGroup = Itinerary['cityGroups'][number];
 export type DayBody = BodyOf<'/api/itineraries/{id}/days', 'post'>;
 export type BudgetSummary = Schema<'BudgetSummaryDto'>;
 
-export const budgetSummaryPath = (id: string) => `${itineraryPath(id)}/budget-summary`;
+export type Activity = ItineraryDay['activities'][number];
+export type CreateActivityBody = BodyOf<'/api/itineraries/{id}/days/{dayId}/activities', 'post'>;
+export type UpdateActivityBody = BodyOf<'/api/activities/{id}', 'patch'>;
+
+const activityPath = (activityId: string) => `/api/activities/${encodeURIComponent(activityId)}`;
+
+/** ITN-10: add, edit and delete the activities of a day. */
+export function addActivity(id: string, dayId: string, body: CreateActivityBody): Promise<Activity> {
+  return api<Activity>(`${dayPath(id, dayId)}/activities`, { method: 'POST', body });
+}
+
+export function updateActivity(activityId: string, body: UpdateActivityBody): Promise<Activity> {
+  return api<Activity>(activityPath(activityId), { method: 'PATCH', body });
+}
+
+export function deleteActivity(activityId: string): Promise<void> {
+  return api<void>(activityPath(activityId), { method: 'DELETE' });
+}
+
+export const budgetSummaryPath =(id: string) => `${itineraryPath(id)}/budget-summary`;
 const dayPath = (id: string, dayId: string) => `${itineraryPath(id)}/days/${encodeURIComponent(dayId)}`;
 
 /** ITN-05: a new day goes at the end. Its number and date are derived by the backend. */

@@ -6049,3 +6049,11 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+Student: Yassin Yahya
+Tool: Claude Code (Claude Sonnet 5.5)
+Related Requirement: ITN-10, ITN-12 (SCRUM-187)
+Prompt:
+"implement all required and non blocked tickets". SCRUM-187 was in the next sprint (M2 S2) at that time; chosen when asked: build it on a local branch and hold the push, PR and Jira changes until the sprint is active.
+How the output was used:
+Tests written first and watched fail. Added activities to the itinerary editor: each day lists its activities (time, name, description, cost, photos); add, edit in place and delete after a confirm dialog that says the photos go too; photos are added and removed from the edit form through the shared ImageUploader (GEN-08), because a new activity has no id to upload to. The form uses react-hook-form with a zod schema matching the backend DTOs; the cost is typed in the platform currency and converted to integer cents from its digits, with no floating point. One activity form is open at a time and its draft is held by the editor, so moving a day does not lose what was typed. Shared file: an activities block in globals.css (theme tokens only).
+Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway in-memory database (not Atlas): add, edit form, photo upload, delete dialog text and delete, and at 375 px in light mode no horizontal scroll and no control under 44 px. The local demo server did not serve uploaded files, so a static route was added to it (outside the repository).
