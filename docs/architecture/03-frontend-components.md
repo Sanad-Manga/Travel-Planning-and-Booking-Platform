@@ -1,6 +1,6 @@
 # Level 3: Frontend components
 
-> Verified against `develop` commit `a8e3c80` on 2026-11-27. Legend: [README](README.md#legend).
+> Admin routes updated against `develop` commit `baaa3ff` on 2026-12-02; other areas retain their 2026-11-27 baseline. Legend: [README](README.md#legend).
 
 **Question this answers:** what is inside the Next.js frontend, and how do its parts depend on each other?
 
@@ -161,8 +161,10 @@ flowchart LR
 
   subgraph ADM["RequireRole ADMIN"]
     direction TB
-    admp["/admin<br/>ComingSoon"]:::stub
-    admplan["/admin/accounts, /moderators/new,<br/>/providers, /bookings, /reports,<br/>/audit-logs, /analytics"]:::planned
+    admp["/admin<br/>Server-rendered dashboard"]:::built
+    admaccounts["/admin/accounts, /admin/moderators/new<br/>Account management and moderator creation"]:::built
+    admbookings["/admin/bookings<br/>Read-only flight and hotel bookings<br/>Combined filters, 10 per page"]:::built
+    admplan["/admin/providers, /admin/reports,<br/>/admin/audit-logs, /admin/analytics"]:::planned
   end
 
   subgraph EX["Examples (noindex, for developers)"]
