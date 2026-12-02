@@ -272,6 +272,13 @@
   margin: 0;
 }
 
+.bookingPanel ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
 .bookingPanel button {
   justify-self: start;
   min-height: var(--touch-target);
