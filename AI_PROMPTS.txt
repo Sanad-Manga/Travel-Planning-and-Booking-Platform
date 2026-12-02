@@ -5915,3 +5915,14 @@ Synchronize with develop, enable Providers in shared admin navigation and repair
 How the output was used:
 Retained the server dashboard, updated shared-navigation assertions and preserved both sides of hotel API conflicts.
 Verification: Node 22.23.5; npm ci, lint, typecheck, 976 tests in 109 files, build and diff --check passed.
+
+
+================================================
+Date: 2026-12-02
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-08 / FLT-09 (M2-84, SCRUM-204)
+Prompt:
+Build the airline policies page: extra-baggage price and maximum, and cancellation refund tiers with the shared TierEditor, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them. The backend has no read endpoint for the current policies, so the forms start empty and warn that saving replaces the whole policy; saving no tiers asks for confirmation. Checked by running lint, typecheck and the airline tests.
