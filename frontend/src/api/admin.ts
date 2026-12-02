@@ -34,6 +34,9 @@ export function createModerator(body: CreateModeratorBody): Promise<CreatedModer
   return api('/api/admin/moderators', { method: 'POST', body, retryOn401: false });
 }
 
+export const adminBookingsPath = '/api/admin/bookings';
+export type AdminBooking = ResponseOf<typeof adminBookingsPath>['items'][number];
+export type BookingFilters = Pick<QueryOf<typeof adminBookingsPath>, 'type' | 'status' | 'dateFrom' | 'dateTo'>;
 export type ProviderType = ProviderQuery['type'];
 
 export function deactivateProvider(type: ProviderType, id: string): Promise<ResponseOf<'/api/admin/providers/{type}/{id}/deactivate', 'patch'>> {
