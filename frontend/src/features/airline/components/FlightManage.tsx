@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Alert } from '@/components/Alert';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
@@ -17,6 +18,8 @@ import { FlightTimesForm } from './FlightTimesForm';
 /** FLT-04 / FLT-05 / FLT-06: one flight of the airline moderator: change it, manage its cabins, cancel it. */
 export function FlightManage({ flightId }: { flightId: string }) {
   const flight = useApi<FlightDetails>(flightKey(flightId));
+  // The refund summary lives in the cancel panel, so keep it mounted after the refetch turns the flight CANCELLED.
+  const [justCancelled, setJustCancelled] = useState(false);
   const crumbs = [{ label: 'Home', href: '/airline' }, { label: 'Flights', href: '/airline/flights' }];
 
   if (flight.isLoading) return <Skeleton lines={6} />;
@@ -35,6 +38,10 @@ export function FlightManage({ flightId }: { flightId: string }) {
   const data = flight.data;
   const scheduled = data.status === 'SCHEDULED';
   const refresh = () => void flight.mutate();
+  const afterCancel = () => {
+    setJustCancelled(true);
+    refresh();
+  };
   return (
     <>
       <Breadcrumbs items={[...crumbs, { label: data.flightNumber }]} />
@@ -47,14 +54,14 @@ export function FlightManage({ flightId }: { flightId: string }) {
         <CabinsPanel flightId={data.id} currency={data.currency} editable={scheduled} />
       </Card>
       {scheduled ? (
-        <>
-          <Card title="Route and times">
-            <FlightTimesForm key={`${data.departureLocal}${data.arrivalLocal}${data.departureAirport.iataCode}${data.arrivalAirport.iataCode}`} flight={data} onSaved={refresh} />
-          </Card>
-          <Card title="Cancel flight">
-            <CancelFlightPanel flightId={data.id} flightNumber={data.flightNumber} currency={data.currency} onCancelled={refresh} />
-          </Card>
-        </>
+        <Card title="Route and times">
+          <FlightTimesForm key={`${data.departureLocal}${data.arrivalLocal}${data.departureAirport.iataCode}${data.arrivalAirport.iataCode}`} flight={data} onSaved={refresh} />
+        </Card>
+      ) : null}
+      {scheduled || justCancelled ? (
+        <Card title="Cancel flight">
+          <CancelFlightPanel flightId={data.id} flightNumber={data.flightNumber} currency={data.currency} onCancelled={afterCancel} />
+        </Card>
       ) : null}
     </>
   );

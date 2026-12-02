@@ -18,26 +18,26 @@ export type CreateCabinBody = BodyOf<'/api/flights/{id}/cabins', 'post'>;
 export type UpdateCabinBody = BodyOf<'/api/flights/{id}/cabins/{cabinId}', 'patch'>;
 export type FlightCancellation = ResponseOf<'/api/flights/{id}/cancel', 'post'>;
 
-export const flightKey = (id: string) => `/api/flights/${id}`;
+export const flightKey = (id: string) => `/api/flights/${encodeURIComponent(id)}`;
 /** All cabins of one flight (a flight has at most four, one per class). */
-export const cabinsKey = (id: string) => `/api/flights/${id}/cabins?limit=50`;
+export const cabinsKey = (id: string) => `/api/flights/${encodeURIComponent(id)}/cabins?limit=50`;
 
 /** FLT-05: change the route or times of a SCHEDULED flight. Times are LOCAL to each airport. */
 export function updateFlight(id: string, body: UpdateFlightBody): Promise<unknown> {
-  return api(`/api/flights/${id}`, { method: 'PATCH', body });
+  return api(`/api/flights/${encodeURIComponent(id)}`, { method: 'PATCH', body });
 }
 
 /** FLT-04: add a cabin class to a flight. */
 export function addCabin(id: string, body: CreateCabinBody): Promise<Cabin> {
-  return api<Cabin>(`/api/flights/${id}/cabins`, { method: 'POST', body });
+  return api<Cabin>(`/api/flights/${encodeURIComponent(id)}/cabins`, { method: 'POST', body });
 }
 
 /** FLT-04: change seats, price or baggage of a cabin. Seats cannot drop below the ones already booked or held. */
 export function updateCabin(id: string, cabinId: string, body: UpdateCabinBody): Promise<Cabin> {
-  return api<Cabin>(`/api/flights/${id}/cabins/${cabinId}`, { method: 'PATCH', body });
+  return api<Cabin>(`/api/flights/${encodeURIComponent(id)}/cabins/${encodeURIComponent(cabinId)}`, { method: 'PATCH', body });
 }
 
 /** FLT-06: cancel the flight. The backend cancels every booking and refunds them in full. */
 export function cancelFlight(id: string): Promise<FlightCancellation> {
-  return api<FlightCancellation>(`/api/flights/${id}/cancel`, { method: 'POST', body: { confirm: true } });
+  return api<FlightCancellation>(`/api/flights/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { confirm: true } });
 }
