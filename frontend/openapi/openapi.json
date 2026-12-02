@@ -1526,6 +1526,90 @@
         ]
       }
     },
+    "/api/posts/mine/{id}": {
+      "get": {
+        "description": "Author only. Returns the full post (title, body, tags, images, status). Someone else's post, an unknown or a malformed id gives 404.",
+        "operationId": "BlogController_findMine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed. `details` has one entry per broken field: { field, message }.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "error": "Bad Request",
+                  "message": "Validation failed",
+                  "details": [
+                    {
+                      "field": "email",
+                      "message": "email must be valid"
+                    },
+                    {
+                      "field": "password",
+                      "message": "password must be at least 8 characters"
+                    }
+                  ],
+                  "path": "/api/auth/register",
+                  "timestamp": "2026-11-13T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or malformed id, or a post of another user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Open one of my own posts to edit it, drafts and hidden posts included (BLG-04)",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
     "/api/posts/{id}": {
       "get": {
         "description": "Public endpoint. The page and limit query parameters paginate the comments, with 10 comments per page by default.",
@@ -13190,140 +13274,6 @@
           "favourites"
         ]
       }
-    },
-    "/api/admin/providers": {
-      "get": {
-        "description": "Returns active and inactive providers of the selected type in ascending ID order.",
-        "operationId": "ProviderListController_list",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 10,
-              "type": "number"
-            }
-          },
-          {
-            "name": "type",
-            "required": true,
-            "in": "query",
-            "description": "Kind of provider to list.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "hotel",
-                "airline"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "items",
-                    "page",
-                    "limit",
-                    "total",
-                    "totalPages"
-                  ],
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProviderListItemDto"
-                      }
-                    },
-                    "page": {
-                      "type": "integer",
-                      "example": 1
-                    },
-                    "limit": {
-                      "type": "integer",
-                      "example": 10
-                    },
-                    "total": {
-                      "type": "integer",
-                      "example": 0
-                    },
-                    "totalPages": {
-                      "type": "integer",
-                      "example": 0
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Missing or invalid type, invalid pagination, or unsupported query parameter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Caller is not an ADMIN.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Providers could not be retrieved.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "summary": "List providers by type (ADMIN only)",
-        "tags": [
-          "admin"
-        ]
-      }
     }
   },
   "info": {
@@ -17094,6 +17044,94 @@
           "return"
         ]
       },
+      "FlightResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "674a1b2c3d4e5f6a7b8c9d0e"
+          },
+          "airlineId": {
+            "type": "string",
+            "example": "674a1b2c3d4e5f6a7b8c9d01"
+          },
+          "flightNumber": {
+            "type": "string",
+            "example": "MS777"
+          },
+          "departureAirport": {
+            "type": "string",
+            "example": "CAI"
+          },
+          "arrivalAirport": {
+            "type": "string",
+            "example": "JFK"
+          },
+          "departureAt": {
+            "type": "string",
+            "example": "2026-12-01T12:30:00.000Z",
+            "description": "UTC"
+          },
+          "arrivalAt": {
+            "type": "string",
+            "example": "2026-12-02T00:45:00.000Z",
+            "description": "UTC"
+          },
+          "departureLocal": {
+            "type": "string",
+            "example": "2026-12-01T14:30:00+02:00",
+            "description": "Departure in the LOCAL time of the departure airport (with its UTC offset)"
+          },
+          "arrivalLocal": {
+            "type": "string",
+            "example": "2026-12-01T19:45:00-05:00",
+            "description": "Arrival in the LOCAL time of the arrival airport (with its UTC offset)"
+          },
+          "departureTimeZone": {
+            "type": "string",
+            "example": "Africa/Cairo",
+            "description": "IANA zone of the departure airport, to show local time"
+          },
+          "arrivalTimeZone": {
+            "type": "string",
+            "example": "America/New_York"
+          },
+          "status": {
+            "enum": [
+              "SCHEDULED",
+              "CANCELLED",
+              "DEPARTED"
+            ],
+            "type": "string",
+            "example": "SCHEDULED",
+            "description": "SCHEDULED, CANCELLED or DEPARTED. A SCHEDULED flight whose departure time has passed is reported as DEPARTED. CANCELLED is only reported when it is already stored: cancelling a flight is a separate ticket (FLT-06) and this endpoint set does not do it. Only SCHEDULED flights are searchable, editable or bookable."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-05T10:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-05T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "airlineId",
+          "flightNumber",
+          "departureAirport",
+          "arrivalAirport",
+          "departureAt",
+          "arrivalAt",
+          "departureLocal",
+          "arrivalLocal",
+          "departureTimeZone",
+          "arrivalTimeZone",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "FlightDetailsAirlineDto": {
         "type": "object",
         "properties": {
@@ -17349,94 +17387,6 @@
           "arrivalAirport",
           "departureLocalTime",
           "arrivalLocalTime"
-        ]
-      },
-      "FlightResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "674a1b2c3d4e5f6a7b8c9d0e"
-          },
-          "airlineId": {
-            "type": "string",
-            "example": "674a1b2c3d4e5f6a7b8c9d01"
-          },
-          "flightNumber": {
-            "type": "string",
-            "example": "MS777"
-          },
-          "departureAirport": {
-            "type": "string",
-            "example": "CAI"
-          },
-          "arrivalAirport": {
-            "type": "string",
-            "example": "JFK"
-          },
-          "departureAt": {
-            "type": "string",
-            "example": "2026-12-01T12:30:00.000Z",
-            "description": "UTC"
-          },
-          "arrivalAt": {
-            "type": "string",
-            "example": "2026-12-02T00:45:00.000Z",
-            "description": "UTC"
-          },
-          "departureLocal": {
-            "type": "string",
-            "example": "2026-12-01T14:30:00+02:00",
-            "description": "Departure in the LOCAL time of the departure airport (with its UTC offset)"
-          },
-          "arrivalLocal": {
-            "type": "string",
-            "example": "2026-12-01T19:45:00-05:00",
-            "description": "Arrival in the LOCAL time of the arrival airport (with its UTC offset)"
-          },
-          "departureTimeZone": {
-            "type": "string",
-            "example": "Africa/Cairo",
-            "description": "IANA zone of the departure airport, to show local time"
-          },
-          "arrivalTimeZone": {
-            "type": "string",
-            "example": "America/New_York"
-          },
-          "status": {
-            "enum": [
-              "SCHEDULED",
-              "CANCELLED",
-              "DEPARTED"
-            ],
-            "type": "string",
-            "example": "SCHEDULED",
-            "description": "SCHEDULED, CANCELLED or DEPARTED. A SCHEDULED flight whose departure time has passed is reported as DEPARTED. CANCELLED is only reported when it is already stored: cancelling a flight is a separate ticket (FLT-06) and this endpoint set does not do it. Only SCHEDULED flights are searchable, editable or bookable."
-          },
-          "createdAt": {
-            "type": "string",
-            "example": "2026-11-05T10:00:00.000Z"
-          },
-          "updatedAt": {
-            "type": "string",
-            "example": "2026-11-05T10:00:00.000Z"
-          }
-        },
-        "required": [
-          "id",
-          "airlineId",
-          "flightNumber",
-          "departureAirport",
-          "arrivalAirport",
-          "departureAt",
-          "arrivalAt",
-          "departureLocal",
-          "arrivalLocal",
-          "departureTimeZone",
-          "arrivalTimeZone",
-          "status",
-          "createdAt",
-          "updatedAt"
         ]
       },
       "UpdateFlightDto": {
@@ -20496,6 +20446,27 @@
           "expiresAt"
         ]
       },
+      "ProviderListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Provider ID as a string."
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the provider is active."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive"
+        ]
+      },
       "ProviderStatusResponseDto": {
         "type": "object",
         "properties": {
@@ -20754,27 +20725,6 @@
           "name",
           "available",
           "addedAt"
-        ]
-      },
-      "ProviderListItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Provider ID as a string."
-          },
-          "name": {
-            "type": "string"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the provider is active."
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "isActive"
         ]
       }
     }

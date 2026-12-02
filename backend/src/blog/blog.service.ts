@@ -91,6 +91,16 @@ export class BlogService {
   }
 
   /**
+   * BLG-04: the author opens their own post to edit it, drafts and hidden posts included.
+   * Ownership is in the filter ({_id, authorId}), so someone else's, unknown or malformed id gives 404, never 403.
+   */
+  async findMine(id: string, actor: AuthenticatedUser): Promise<PostResponseDto> {
+    const post = await this.posts.findOne(this.ownedFilter(id, actor)).exec();
+    if (!post) throw new NotFoundException('Post not found');
+    return PostResponseDto.from(post);
+  }
+
+  /**
    * BLG-02: the public list. Only PUBLISHED, not hidden posts, newest published first, optionally
    * filtered by one tag. Drafts and hidden posts can never appear here. Author names are looked up once
    * per page (one lookup per distinct author), not once per row.
