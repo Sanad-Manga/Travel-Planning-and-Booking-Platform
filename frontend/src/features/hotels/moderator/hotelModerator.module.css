@@ -1,0 +1,151 @@
+.area {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.navigation {
+  position: sticky;
+  top: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-2);
+}
+
+.navigationList,
+.destinationList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navigationList {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.navigationLink {
+  display: block;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.navigationLink:hover,
+.navigationLinkActive {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.navigationLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.content {
+  min-width: 0;
+}
+
+.hotelSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.hotelSummary h2,
+.card h2 {
+  margin-bottom: var(--space-2);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.description {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.destinationSection,
+.card {
+  margin-top: var(--space-6);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-6);
+}
+
+.destinationSection h2 {
+  margin-bottom: var(--space-3);
+}
+
+.destinationList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.destinationList a {
+  display: inline-flex;
+  min-height: var(--touch-target);
+  align-items: center;
+  color: var(--primary-text);
+}
+
+.profileContent > * + * {
+  margin-top: var(--space-6);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.formWide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 48rem) {
+  .area {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .navigation {
+    position: static;
+    overflow-x: auto;
+  }
+
+  .navigationList {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .navigationLink {
+    white-space: nowrap;
+  }
+
+  .destinationSection,
+  .card {
+    padding: var(--space-4);
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formWide {
+    grid-column: auto;
+  }
+}

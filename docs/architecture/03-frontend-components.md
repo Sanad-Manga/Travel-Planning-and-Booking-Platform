@@ -154,8 +154,9 @@ flowchart LR
 
   subgraph HOT["RequireRole HOTEL_MODERATOR"]
     direction TB
-    hotp["/hotel<br/>ComingSoon"]:::stub
-    hotplan["/hotel/profile, /rooms, /status,<br/>/policies, /reservations, /reviews"]:::planned
+    hotp["/hotel<br/>Server-loaded overview"]:::built
+    hotprofile["/hotel/profile<br/>Profile + photos"]:::built
+    hotplan["/hotel/rooms, /hotel/status,<br/>/hotel/policies, /hotel/reservations,<br/>/hotel/reviews<br/>ComingSoon pages"]:::stub
   end
 
   subgraph ADM["RequireRole ADMIN"]
