@@ -82,6 +82,8 @@ export function getHotelProfile(id: string, signal?: AbortSignal): Promise<Hotel
 
 export function updateHotelProfile(id: string, profile: HotelProfileUpdate, signal?: AbortSignal): Promise<HotelProfileUpdateResponse> {
   return api<HotelProfileUpdateResponse>(hotelProfileKey(id), { method: 'PATCH', body: profile, signal });
+}
+
 export type CreateHotelBody = BodyOf<'/api/hotels', 'post'>;
 
 export function createHotel(body: CreateHotelBody): Promise<ResponseOf<'/api/hotels', 'post'>> {
