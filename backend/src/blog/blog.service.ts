@@ -91,6 +91,16 @@ export class BlogService {
   }
 
   /**
+   * BLG-04: the author opens their own post to edit it, drafts and hidden posts included.
+   * Ownership is in the filter ({_id, authorId}), so someone else's, unknown or malformed id gives 404, never 403.
+   */
+  async findMine(id: string, actor: AuthenticatedUser): Promise<PostResponseDto> {
+    const post = await this.posts.findOne(this.ownedFilter(id, actor)).exec();
+    if (!post) throw new NotFoundException('Post not found');
+    return PostResponseDto.from(post);
+  }
+
+  /**
    * BLG-02: the public list. Only PUBLISHED, not hidden posts, newest published first, optionally
    * filtered by one tag. Drafts and hidden posts can never appear here. Author names are looked up once
    * per page (one lookup per distinct author), not once per row.
@@ -99,6 +109,8 @@ export class BlogService {
   async listPublished(query: BrowsePostsQueryDto): Promise<PaginatedResponse<PostListRowDto>> {
     const filter: FilterQuery<Post> = { status: PostStatus.PUBLISHED, isHidden: false };
     if (query.tag) filter.tags = query.tag;
+    // ACC-12: posts of a deactivated author are not public. Part of the filter, so totals and pages stay correct.
+    filter.authorId = { $nin: await this.users.findDeactivatedIds() };
     if (query.q) return this.searchPublished(filter, query.q, query);
 
     const page = await paginate(this.posts, filter, query, {
@@ -190,7 +202,7 @@ export class BlogService {
 
     const post = await this.posts.findById(id).lean<LeanPost>().exec();
 
-    if (!post || !this.canView(post, viewer)) {
+    if (!post || !this.canView(post, viewer) || (await this.isHiddenByDeactivation(post, viewer))) {
       throw new NotFoundException('Post not found');
     }
 
@@ -218,6 +230,8 @@ export class BlogService {
       _id: postId,
       status: PostStatus.PUBLISHED,
       isHidden: false,
+      // ACC-12: a deactivated author's post is not public, so it cannot be liked.
+      authorId: { $nin: await this.users.findDeactivatedIds() },
     };
 
     try {
@@ -407,6 +421,12 @@ export class BlogService {
     if (post.status !== PostStatus.PUBLISHED) return false;
     if (!post.isHidden) return true;
     return viewer !== undefined && (viewer.role === Role.ADMIN || post.authorId.toString() === viewer.userId);
+  }
+
+  /** ACC-12: a deactivated author's post is hidden from everyone except admins (same 404 as an unknown post). */
+  private async isHiddenByDeactivation(post: LeanPost, viewer?: AuthenticatedUser): Promise<boolean> {
+    if (viewer?.role === Role.ADMIN) return false;
+    return this.users.isDeactivated(post.authorId.toString());
   }
 
   /** author id -> display name, one lookup per distinct author. Unknown authors are simply missing from the map. */

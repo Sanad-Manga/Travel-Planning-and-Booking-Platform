@@ -32,8 +32,8 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
     flightNumber: 'MS777',
     departureAirport: 'CAI',
     arrivalAirport: 'JFK',
-    departureLocalTime: '2026-12-01T14:30',
-    arrivalLocalTime: '2026-12-01T19:45',
+    departureLocalTime: '2027-12-01T14:30',
+    arrivalLocalTime: '2027-12-01T19:45',
   });
 
   const moderatorOf = (airlineId: Types.ObjectId): AuthenticatedUser => ({
@@ -120,8 +120,8 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
       flightNumber: 'MS777',
       departureAirport: 'CAI',
       arrivalAirport: 'JFK',
-      departureAt: '2026-12-01T12:30:00.000Z', // Cairo is UTC+2
-      arrivalAt: '2026-12-02T00:45:00.000Z', // New York is UTC-5
+      departureAt: '2027-12-01T12:30:00.000Z', // Cairo is UTC+2
+      arrivalAt: '2027-12-02T00:45:00.000Z', // New York is UTC-5
       departureTimeZone: 'Africa/Cairo',
       arrivalTimeZone: 'America/New_York',
       status: 'SCHEDULED',
@@ -131,8 +131,8 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
       expect.arrayContaining(['_id', '__v']),
     );
     const stored = await flights.findById(flight.id).lean();
-    expect(stored!.departureAt.toISOString()).toBe('2026-12-01T12:30:00.000Z');
-    expect(stored!.departureLocalDate).toBe('2026-12-01');
+    expect(stored!.departureAt.toISOString()).toBe('2027-12-01T12:30:00.000Z');
+    expect(stored!.departureLocalDate).toBe('2027-12-01');
   });
 
   it('is correct across a second pair of zones (London to Cairo)', async () => {
@@ -162,7 +162,7 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
       const { status, body } = await failure(moderatorA, {
         ...valid(),
         arrivalAirport: 'CAI',
-        arrivalLocalTime: '2026-12-01T19:45',
+        arrivalLocalTime: '2027-12-01T19:45',
       });
       expect(status).toBe(400);
       expect(body.details).toEqual(
@@ -176,16 +176,16 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
       // 14:30 Cairo = 12:30Z. 08:00 in New York = 13:00Z is AFTER it, even though "08:00" < "14:30" as text.
       const ok = await service.create(
         moderatorA,
-        { ...valid(), arrivalLocalTime: '2026-12-01T08:00' },
+        { ...valid(), arrivalLocalTime: '2027-12-01T08:00' },
         NOW,
       );
-      expect(ok.arrivalAt).toBe('2026-12-01T13:00:00.000Z');
+      expect(ok.arrivalAt).toBe('2027-12-01T13:00:00.000Z');
 
       // 07:00 in New York = 12:00Z is BEFORE 12:30Z, so it is rejected although the text 07:00 vs 14:30 hides it.
       const { status, body } = await failure(moderatorA, {
         ...valid(),
         flightNumber: 'MS778',
-        arrivalLocalTime: '2026-12-01T07:00',
+        arrivalLocalTime: '2027-12-01T07:00',
       });
       expect(status).toBe(400);
       expect(body.details).toEqual([
@@ -198,8 +198,8 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
         ...valid(),
         departureAirport: 'LHR',
         arrivalAirport: 'CAI',
-        departureLocalTime: '2026-12-01T10:00', // 10:00Z
-        arrivalLocalTime: '2026-12-01T12:00', // 10:00Z
+        departureLocalTime: '2027-12-01T10:00', // 10:00Z
+        arrivalLocalTime: '2027-12-01T12:00', // 10:00Z
       });
       expect(status).toBe(400);
       expect(body.details?.map((d) => d.field)).toContain('arrivalLocalTime');
@@ -283,8 +283,8 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
       await service.create(moderatorA, valid(), NOW);
       const { status, body } = await failure(moderatorA, {
         ...valid(),
-        departureLocalTime: '2026-12-01T21:00', // later the same local day
-        arrivalLocalTime: '2026-12-02T02:00',
+        departureLocalTime: '2027-12-01T21:00', // later the same local day
+        arrivalLocalTime: '2027-12-02T02:00',
       });
       expect(status).toBe(409);
       expect(body.details).toEqual([
@@ -300,8 +300,8 @@ describe('FlightsService.create (FLT-03) with an isolated MongoDB', () => {
           moderatorA,
           {
             ...valid(),
-            departureLocalTime: '2026-12-02T14:30',
-            arrivalLocalTime: '2026-12-02T19:45',
+            departureLocalTime: '2027-12-02T14:30',
+            arrivalLocalTime: '2027-12-02T19:45',
           },
           NOW,
         ),

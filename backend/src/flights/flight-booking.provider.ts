@@ -1,8 +1,9 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ConflictException, Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { randomBytes } from 'node:crypto';
 import { Connection, Model, Types } from 'mongoose';
-import { BookingStatus, BookingType, NotificationType } from '../common';
+import { BookingStatus, BookingType, FlightStatus, NotificationType } from '../common';
+import { effectiveFlightStatus } from './utils/flight-status';
 import { AirlinesService } from '../airlines';
 import { FlightInventoryService } from './flight-inventory.service';
 import { NotificationsService } from '../notifications';
@@ -12,11 +13,13 @@ import {
   BookingStatusSnapshot,
 } from '../payments/booking-provider.interface';
 import { BookingProviderRegistry } from '../payments/booking-provider.registry';
+import { UpcomingBookingsChecker, UpcomingBookingsRegistry } from '../users/upcoming-bookings';
 import {
   FlightBooking,
   FlightBookingLean,
   getFlightBookingSegments,
 } from './schemas/flight-booking.schema';
+import { Flight } from './schemas/flight.schema';
 
 export interface FlightPayable {
   amountCents: number;
@@ -58,19 +61,50 @@ type ConfirmationOutcome = {
  * the status change, so a booking and its seat counters can never disagree.
  */
 @Injectable()
-export class FlightBookingProvider implements BookingProvider, OnModuleInit {
+export class FlightBookingProvider implements BookingProvider, UpcomingBookingsChecker, OnModuleInit {
   constructor(
     @InjectModel(FlightBooking.name)
     private readonly model: Model<FlightBooking>,
+    @InjectModel(Flight.name)
+    private readonly flights: Model<Flight>,
     @InjectConnection() private readonly connection: Connection,
     private readonly inventory: FlightInventoryService,
     private readonly notifications: NotificationsService,
     private readonly registry: BookingProviderRegistry,
     private readonly airlines: AirlinesService,
+    private readonly upcomingBookings: UpcomingBookingsRegistry,
   ) {}
 
   onModuleInit(): void {
     this.registry.register(BookingType.FLIGHT, this);
+    this.upcomingBookings.register(BookingType.FLIGHT, this);
+  }
+
+  /**
+   * ACC-12: true when the user has a CONFIRMED booking with at least one leg that has not departed yet
+   * (`departureAt >= now`, UTC instants). A round trip counts while ANY leg is still ahead; PENDING_PAYMENT,
+   * CANCELLED, EXPIRED, COMPLETED and fully departed bookings do not. ONE aggregation, stopped at the first match:
+   * it starts from the (userId, ...) index, reads only the flight ids of each booking (`segments.flightId`, or the
+   * legacy top-level `flightId` when there are no segments) and joins them to the flights by `_id`. It never
+   * catches a database error: the caller must see it and refuse the deactivation.
+   */
+  async hasUpcomingConfirmedBookings(userId: string, now: Date): Promise<boolean> {
+    if (!Types.ObjectId.isValid(userId)) return false;
+    const rows = await this.model.aggregate<{ _id: Types.ObjectId }>([
+      { $match: { userId: new Types.ObjectId(userId), status: BookingStatus.CONFIRMED } },
+      {
+        $project: {
+          flightIds: {
+            $cond: [{ $gt: [{ $size: { $ifNull: ['$segments', []] } }, 0] }, '$segments.flightId', ['$flightId']],
+          },
+        },
+      },
+      { $lookup: { from: this.flights.collection.name, localField: 'flightIds', foreignField: '_id', as: 'legs' } },
+      { $match: { 'legs.departureAt': { $gte: now } } },
+      { $limit: 1 },
+      { $project: { _id: 1 } },
+    ]);
+    return rows.length > 0;
   }
 
   /** FLT-21/PAY-01: expose the stored booking total through the documented payable shape. */
@@ -83,21 +117,53 @@ export class FlightBookingProvider implements BookingProvider, OnModuleInit {
         _id: new Types.ObjectId(id),
         userId: new Types.ObjectId(userId),
       })
-      .select('totalCents currency status holdExpiresAt')
+      .select('totalCents currency status holdExpiresAt flightId segments')
       .lean<
         Pick<
           FlightBookingLean,
-          'totalCents' | 'currency' | 'status' | 'holdExpiresAt'
+          | 'totalCents'
+          | 'currency'
+          | 'status'
+          | 'holdExpiresAt'
+          | 'flightId'
+          | 'segments'
         >
       >()
       .exec();
     if (!booking) return null;
+    // Only a hold that is still waiting for payment can be blocked: a CONFIRMED booking on a flight
+    // that has since left must stay readable (summary, itinerary link).
+    if (booking.status === BookingStatus.PENDING_PAYMENT) {
+      await this.assertFlightsStillOpen(booking);
+    }
     return {
       amountCents: booking.totalCents,
       currency: booking.currency,
       status: booking.status,
       holdExpiresAt: booking.holdExpiresAt ?? null,
     };
+  }
+
+  /** A held seat on a flight that departed (or was cancelled) in the meantime must not be paid for. */
+  private async assertFlightsStillOpen(
+    booking: Pick<FlightBookingLean, 'flightId' | 'segments'>,
+  ): Promise<void> {
+    const flightIds = booking.segments?.length
+      ? booking.segments.map((segment) => segment.flightId)
+      : [booking.flightId];
+    const legs = await this.flights
+      .find({ _id: { $in: flightIds } })
+      .select('status departureAt')
+      .lean<Pick<Flight, 'status' | 'departureAt'>[]>()
+      .exec();
+    const closed = legs.find(
+      (leg) => effectiveFlightStatus(leg) !== FlightStatus.SCHEDULED,
+    );
+    if (closed) {
+      throw new ConflictException(
+        `This flight is no longer open for payment (it is ${effectiveFlightStatus(closed)})`,
+      );
+    }
   }
 
   async getStatus(id: string): Promise<BookingStatusSnapshot | null> {

@@ -92,6 +92,28 @@ export class BlogController {
     return this.blogService.listMine(query, user);
   }
 
+  @Get('mine/:id')
+  @ApiOperation({
+    summary: 'Open one of my own posts to edit it, drafts and hidden posts included (BLG-04)',
+    description:
+      'Author only. Returns the full post (title, body, tags, images, status). Someone else\'s post, an unknown or a malformed id gives 404.',
+  })
+  @ApiOkResponse({ type: PostResponseDto })
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+    description: 'Not logged in',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'Unknown or malformed id, or a post of another user',
+  })
+  findMine(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<PostResponseDto> {
+    return this.blogService.findMine(id, user);
+  }
+
   @Get()
   @Public()
   @ApiOperation({

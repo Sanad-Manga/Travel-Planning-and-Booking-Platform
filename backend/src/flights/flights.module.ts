@@ -15,7 +15,12 @@ import { FlightCabinsController } from './flight-cabins.controller';
 import { FlightCabinsService } from './flight-cabins.service';
 import { FlightSearchController } from './flight-search.controller';
 import { FlightSearchService } from './flight-search.service';
+import { FlightCancellationService } from './flight-cancellation.service';
 import { FlightEditService } from './flight-edit.service';
+import { FlightRosterService } from './flight-roster.service';
+import { MyFlightsController } from './my-flights.controller';
+import { MyFlightsService } from './my-flights.service';
+import { FlightSeatSelectionService } from './flight-seat-selection.service';
 import { FlightStatusJob } from './flight-status.job';
 import { FlightsController } from './flights.controller';
 import { FlightsService } from './flights.service';
@@ -24,7 +29,12 @@ import {
   FlightBooking,
   FlightBookingSchema,
 } from './schemas/flight-booking.schema';
+import {
+  FlightSeatClaim,
+  FlightSeatClaimSchema,
+} from './schemas/flight-seat-claim.schema';
 import { Flight, FlightSchema } from './schemas/flight.schema';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
@@ -32,16 +42,20 @@ import { Flight, FlightSchema } from './schemas/flight.schema';
       { name: Flight.name, schema: FlightSchema },
       { name: Cabin.name, schema: CabinSchema },
       { name: FlightBooking.name, schema: FlightBookingSchema },
+      { name: FlightSeatClaim.name, schema: FlightSeatClaimSchema },
     ]),
     AirlinesModule,
     ReferenceDataModule,
     PaymentsModule, // BookingLifecycle + BookingProviderRegistry (FLT-22 registers the flight booking provider)
     RefundsModule, // PAY-03's getLatestForBooking, shown on the confirmed booking readback
     NotificationsModule,
+    UsersModule, // ACC-12: UpcomingBookingsRegistry, where the flight bookings register their checker
   ],
-  // FlightSearchController is listed first so GET /flights/search can never be captured by a future GET /flights/:id.
+  // FlightSearchController and MyFlightsController are listed first so GET /flights/search and /flights/mine
+  // can never be captured by GET /flights/:id.
   controllers: [
     FlightSearchController,
+    MyFlightsController,
     FlightsController,
     FlightBookingsController,
     FlightCabinsController,
@@ -52,11 +66,15 @@ import { Flight, FlightSchema } from './schemas/flight.schema';
     FlightCabinsReader,
     FlightInventoryService,
     FlightBookingsService,
+    FlightSeatSelectionService,
     FlightBookingProvider,
     FlightETicketService,
     FlightCabinsService,
     FlightStatusJob,
     FlightEditService,
+    FlightRosterService,
+    MyFlightsService,
+    FlightCancellationService,
   ],
   exports: [FlightsService],
 })
