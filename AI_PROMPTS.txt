@@ -5926,3 +5926,13 @@ Prompt:
 Build the airline moderator area: a layout with side navigation, a server-rendered home with flight counts, and a profile page to edit the airline name and code and upload the logo, inside features/airline and the airline route files.
 How the output was used:
 Used the generated layout, home, profile and tests after reading them, following the hotel moderator area's structure. The shared roleHomePages test no longer lists the airline page as a placeholder. Checked by running lint, typecheck and the tests.
+Related Requirement: FLT-08 / FLT-09 (M2-84, SCRUM-204)
+Prompt:
+Build the airline policies page: extra-baggage price and maximum, and cancellation refund tiers with the shared TierEditor, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them. The backend has no read endpoint for the current policies, so the forms start empty and warn that saving replaces the whole policy; saving no tiers asks for confirmation. Checked by running lint, typecheck and the airline tests.
+Related Requirement: FLT-04 / FLT-05 / FLT-06 (M2-83, SCRUM-203)
+Prompt:
+Build the airline flight management page: edit route and times, add and edit cabins, and cancel a flight with confirmation, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them; the edit form sends only changed fields, and 409 details are mapped onto fields. Checked by running lint, typecheck and the airline tests.
