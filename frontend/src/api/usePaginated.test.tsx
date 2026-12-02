@@ -47,6 +47,18 @@ describe('usePaginated', () => {
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([path + '?page=1&limit=10', path + '?page=2&limit=10']);
   });
 
+  it('uses a supplied first page without a duplicate request and loads later pages normally', async () => {
+    const initialData = { items: [91], page: 1, limit: 10, total: 11, totalPages: 2 };
+    const { result } = renderHook(() => usePaginated<number>(path, undefined, initialData), { wrapper });
+
+    expect(result.current.data).toEqual(initialData);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    act(() => result.current.setPage(2));
+    await waitFor(() => expect(result.current.data?.page).toBe(2));
+    expect(fetchMock.mock.calls[0][0]).toBe(`${path}?page=2&limit=10`);
+  });
+
   it('resets on a changed filter or endpoint, retaining the page for equivalent filters', async () => {
     const { result, rerender } = mount({ endpoint: path, filters: { status: 'A B', city: 4, page: 8, limit: 100 } });
     await waitFor(() => expect(result.current.data?.page).toBe(1));

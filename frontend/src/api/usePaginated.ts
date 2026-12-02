@@ -7,7 +7,7 @@ import { useApi } from './useApi';
 type Filters = Readonly<Record<string, string | number | boolean | null | undefined>>;
 
 /** Pass a query-free endpoint and its filters separately. A null endpoint pauses fetching. */
-export function usePaginated<T>(endpoint: string | null, filters: Filters = {}) {
+export function usePaginated<T>(endpoint: string | null, filters: Filters = {}, initialData?: Page<T>) {
   const query = Object.fromEntries(
     Object.keys(filters)
       .filter((key) => key !== 'page' && key !== 'limit')
@@ -20,7 +20,15 @@ export function usePaginated<T>(endpoint: string | null, filters: Filters = {}) 
   const page = selection.scope === scope ? selection.page : 1;
   const recovering = selection.scope === scope && selection.recovering;
   const key = endpoint === null ? null : withQuery(endpoint, { ...query, page, limit: 10 });
-  const request = useApi<Page<T>>(key, recovering ? { revalidateIfStale: false } : undefined);
+  const firstPageFallback = page === 1 ? initialData : undefined;
+  const request = useApi<Page<T>>(
+    key,
+    recovering
+      ? { revalidateIfStale: false }
+      : firstPageFallback
+        ? { fallbackData: firstPageFallback, revalidateOnMount: false }
+        : undefined,
+  );
   const { mutate } = request;
 
   // A deletion may also invalidate a recently cached destination page. Fetch it once
