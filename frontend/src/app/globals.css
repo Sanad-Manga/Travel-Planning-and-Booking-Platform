@@ -1647,6 +1647,81 @@ a.btn {
   gap: var(--space-3);
 }
 
+/* FLT-12: the selected cabin, the chosen-leg rows and the trip summary. */
+.flight-cabin-select {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.flight-cabin-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.flight-step-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+.flight-selection {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.flight-selection-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+.flight-selection-row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.flight-selection-row-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.flight-selection-label {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+.flight-selection-route,
+.flight-selection-times,
+.flight-selection-fare {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+.flight-selection-times,
+.flight-selection-fare {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.flight-selection-fare strong {
+  color: var(--foreground);
+}
+.flight-selection-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.flight-selection-actions {
+  margin: 0;
+}
+
 @media (min-width: 40rem) {
   .flight-card-header {
     flex-direction: row;

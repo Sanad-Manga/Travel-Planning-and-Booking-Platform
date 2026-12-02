@@ -3,16 +3,23 @@ import {
   buildSearchHref,
   centsToPriceInput,
   formatDuration,
+  isFlightId,
+  isSelectionComplete,
   parseFlightSearchQuery,
   parseSortChoice,
   priceInputToCents,
+  readFlightSelection,
   readSearchForm,
   readSearchFilters,
+  selectionParams,
   sortChoiceOf,
   toFlightSearchQuery,
   validateSearchForm,
   type SearchFormValues,
 } from './searchParams';
+
+const OUTBOUND_ID = '674a1b2c3d4e5f6a7b8c9d0e';
+const RETURN_ID = '674a1b2c3d4e5f6a7b8c9d0f';
 
 const form: SearchFormValues = {
   departureAirport: 'cai',
@@ -147,5 +154,54 @@ describe('flight search URL and form rules (FLT-11, FLT-12, FLT-15)', () => {
     expect(formatDuration('2026-12-01T12:30:00.000Z', '2026-12-01T20:45:00.000Z')).toBe('8h 15m');
     expect(formatDuration('2026-12-01T12:30:00.000Z', '2026-12-01T12:45:00.000Z')).toBe('15m');
     expect(formatDuration('not-a-date', '2026-12-01T12:45:00.000Z')).toBe('\u2014');
+  });
+
+  it('keeps both chosen legs in the search URL', () => {
+    const query = toFlightSearchQuery({ ...form, returnDate: '2026-12-08' });
+    const selection = {
+      outboundId: OUTBOUND_ID,
+      outboundCabin: 'ECONOMY' as const,
+      returnId: RETURN_ID,
+      returnCabin: 'BUSINESS' as const,
+    };
+    const href = buildSearchHref(query, selection);
+    const params = new URL(href, 'http://local').searchParams;
+
+    expect(params.get('departureAirport')).toBe('CAI');
+    expect(params.get('returnDate')).toBe('2026-12-08');
+    expect(params.get('outboundId')).toBe(OUTBOUND_ID);
+    expect(params.get('outboundCabin')).toBe('ECONOMY');
+    expect(params.get('returnId')).toBe(RETURN_ID);
+    expect(params.get('returnCabin')).toBe('BUSINESS');
+    expect(readFlightSelection(params)).toEqual(selection);
+    expect(isSelectionComplete(selection, true)).toBe(true);
+  });
+
+  it('drops a half-chosen leg instead of sending it to the API', () => {
+    expect(selectionParams({ outboundCabin: 'ECONOMY' })).toEqual({});
+    expect(selectionParams({ outboundId: OUTBOUND_ID })).toEqual({});
+    expect(selectionParams({ outboundId: OUTBOUND_ID, outboundCabin: 'ECONOMY', returnId: RETURN_ID })).toEqual({
+      outboundId: OUTBOUND_ID,
+      outboundCabin: 'ECONOMY',
+    });
+
+    expect(readFlightSelection(new URLSearchParams(`outboundId=${OUTBOUND_ID}&outboundCabin=ECONOMY`))).toEqual({
+      outboundId: OUTBOUND_ID,
+      outboundCabin: 'ECONOMY',
+    });
+    expect(readFlightSelection(new URLSearchParams(`returnId=${RETURN_ID}&returnCabin=ECONOMY`))).toEqual({});
+    expect(readFlightSelection(new URLSearchParams(`outboundId=not-an-id&outboundCabin=ECONOMY`))).toEqual({});
+    expect(readFlightSelection(new URLSearchParams(`outboundId=${OUTBOUND_ID}&outboundCabin=SOFA`))).toEqual({});
+    expect(isFlightId(OUTBOUND_ID)).toBe(true);
+    expect(isFlightId('f1')).toBe(false);
+  });
+
+  it('needs both legs before a round trip can continue to booking', () => {
+    expect(isSelectionComplete({}, false)).toBe(false);
+    expect(isSelectionComplete({ outboundId: OUTBOUND_ID, outboundCabin: 'ECONOMY' }, false)).toBe(true);
+    expect(isSelectionComplete({ outboundId: OUTBOUND_ID, outboundCabin: 'ECONOMY' }, true)).toBe(false);
+    expect(
+      isSelectionComplete({ outboundId: OUTBOUND_ID, outboundCabin: 'ECONOMY', returnId: RETURN_ID, returnCabin: 'ECONOMY' }, true),
+    ).toBe(true);
   });
 });

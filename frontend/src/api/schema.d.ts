@@ -306,6 +306,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/posts/mine/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open one of my own posts to edit it, drafts and hidden posts included (BLG-04)
+         * @description Author only. Returns the full post (title, body, tags, images, status). Someone else's post, an unknown or a malformed id gives 404.
+         */
+        get: operations["BlogController_findMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/posts/{id}": {
         parameters: {
             query?: never;
@@ -2247,26 +2267,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List providers by type (ADMIN only)
-         * @description Returns active and inactive providers of the selected type in ascending ID order.
-         */
-        get: operations["ProviderListController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4047,6 +4047,55 @@ export interface components {
             /** @description Return flights on returnDate from arrivalAirport to departureAirport */
             return: components["schemas"]["FlightSearchPageDto"];
         };
+        FlightResponseDto: {
+            /** @example 674a1b2c3d4e5f6a7b8c9d0e */
+            id: string;
+            /** @example 674a1b2c3d4e5f6a7b8c9d01 */
+            airlineId: string;
+            /** @example MS777 */
+            flightNumber: string;
+            /** @example CAI */
+            departureAirport: string;
+            /** @example JFK */
+            arrivalAirport: string;
+            /**
+             * @description UTC
+             * @example 2026-12-01T12:30:00.000Z
+             */
+            departureAt: string;
+            /**
+             * @description UTC
+             * @example 2026-12-02T00:45:00.000Z
+             */
+            arrivalAt: string;
+            /**
+             * @description Departure in the LOCAL time of the departure airport (with its UTC offset)
+             * @example 2026-12-01T14:30:00+02:00
+             */
+            departureLocal: string;
+            /**
+             * @description Arrival in the LOCAL time of the arrival airport (with its UTC offset)
+             * @example 2026-12-01T19:45:00-05:00
+             */
+            arrivalLocal: string;
+            /**
+             * @description IANA zone of the departure airport, to show local time
+             * @example Africa/Cairo
+             */
+            departureTimeZone: string;
+            /** @example America/New_York */
+            arrivalTimeZone: string;
+            /**
+             * @description SCHEDULED, CANCELLED or DEPARTED. A SCHEDULED flight whose departure time has passed is reported as DEPARTED. CANCELLED is only reported when it is already stored: cancelling a flight is a separate ticket (FLT-06) and this endpoint set does not do it. Only SCHEDULED flights are searchable, editable or bookable.
+             * @example SCHEDULED
+             * @enum {string}
+             */
+            status: "SCHEDULED" | "CANCELLED" | "DEPARTED";
+            /** @example 2026-11-05T10:00:00.000Z */
+            createdAt: string;
+            /** @example 2026-11-05T10:00:00.000Z */
+            updatedAt: string;
+        };
         FlightDetailsAirlineDto: {
             /** @example 674a1b2c3d4e5f6a7b8c9d01 */
             id: string;
@@ -4179,55 +4228,6 @@ export interface components {
              * @example 2026-12-01T19:45
              */
             arrivalLocalTime: string;
-        };
-        FlightResponseDto: {
-            /** @example 674a1b2c3d4e5f6a7b8c9d0e */
-            id: string;
-            /** @example 674a1b2c3d4e5f6a7b8c9d01 */
-            airlineId: string;
-            /** @example MS777 */
-            flightNumber: string;
-            /** @example CAI */
-            departureAirport: string;
-            /** @example JFK */
-            arrivalAirport: string;
-            /**
-             * @description UTC
-             * @example 2026-12-01T12:30:00.000Z
-             */
-            departureAt: string;
-            /**
-             * @description UTC
-             * @example 2026-12-02T00:45:00.000Z
-             */
-            arrivalAt: string;
-            /**
-             * @description Departure in the LOCAL time of the departure airport (with its UTC offset)
-             * @example 2026-12-01T14:30:00+02:00
-             */
-            departureLocal: string;
-            /**
-             * @description Arrival in the LOCAL time of the arrival airport (with its UTC offset)
-             * @example 2026-12-01T19:45:00-05:00
-             */
-            arrivalLocal: string;
-            /**
-             * @description IANA zone of the departure airport, to show local time
-             * @example Africa/Cairo
-             */
-            departureTimeZone: string;
-            /** @example America/New_York */
-            arrivalTimeZone: string;
-            /**
-             * @description SCHEDULED, CANCELLED or DEPARTED. A SCHEDULED flight whose departure time has passed is reported as DEPARTED. CANCELLED is only reported when it is already stored: cancelling a flight is a separate ticket (FLT-06) and this endpoint set does not do it. Only SCHEDULED flights are searchable, editable or bookable.
-             * @example SCHEDULED
-             * @enum {string}
-             */
-            status: "SCHEDULED" | "CANCELLED" | "DEPARTED";
-            /** @example 2026-11-05T10:00:00.000Z */
-            createdAt: string;
-            /** @example 2026-11-05T10:00:00.000Z */
-            updatedAt: string;
         };
         UpdateFlightDto: {
             /**
@@ -5772,6 +5772,13 @@ export interface components {
              */
             expiresAt: string;
         };
+        ProviderListItemDto: {
+            /** @description Provider ID as a string. */
+            id: string;
+            name: string;
+            /** @description Whether the provider is active. */
+            isActive: boolean;
+        };
         ProviderStatusResponseDto: {
             id: string;
             /** @enum {string} */
@@ -5892,13 +5899,6 @@ export interface components {
             available: boolean;
             /** @example 2026-11-18T10:00:00.000Z */
             addedAt: string;
-        };
-        ProviderListItemDto: {
-            /** @description Provider ID as a string. */
-            id: string;
-            name: string;
-            /** @description Whether the provider is active. */
-            isActive: boolean;
         };
     };
     responses: never;
@@ -6854,6 +6854,73 @@ export interface operations {
             };
             /** @description Not logged in */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BlogController_findMine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostResponseDto"];
+                };
+            };
+            /** @description Validation failed. `details` has one entry per broken field: { field, message }. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "error": "Bad Request",
+                     *       "message": "Validation failed",
+                     *       "details": [
+                     *         {
+                     *           "field": "email",
+                     *           "message": "email must be valid"
+                     *         },
+                     *         {
+                     *           "field": "password",
+                     *           "message": "password must be at least 8 characters"
+                     *         }
+                     *       ],
+                     *       "path": "/api/auth/register",
+                     *       "timestamp": "2026-11-13T10:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Unknown or malformed id, or a post of another user */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14630,75 +14697,6 @@ export interface operations {
             };
             /** @description Unknown or malformed id, or someone else's favourite */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    ProviderListController_list: {
-        parameters: {
-            query: {
-                page?: number;
-                limit?: number;
-                /** @description Kind of provider to list. */
-                type: "hotel" | "airline";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: components["schemas"]["ProviderListItemDto"][];
-                        /** @example 1 */
-                        page: number;
-                        /** @example 10 */
-                        limit: number;
-                        /** @example 0 */
-                        total: number;
-                        /** @example 0 */
-                        totalPages: number;
-                    };
-                };
-            };
-            /** @description Missing or invalid type, invalid pagination, or unsupported query parameter. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Caller is not an ADMIN. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Providers could not be retrieved. */
-            500: {
                 headers: {
                     [name: string]: unknown;
                 };

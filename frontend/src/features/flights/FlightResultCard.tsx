@@ -1,4 +1,4 @@
-import type { FlightCabinOption, FlightSearchItem } from '@/api/flights';
+import type { FlightCabinClass, FlightCabinOption, FlightSearchItem } from '@/api/flights';
 import { formatInZone } from '@/lib/formatInZone';
 import { formatMoney } from '@/lib/formatMoney';
 import { CABIN_LABELS, formatDuration } from './searchParams';
@@ -7,13 +7,18 @@ export interface FlightResultCardProps {
   flight: FlightSearchItem;
   /** How many travellers need a seat; used for the cabin total. */
   passengers: number;
+  /** FLT-12: the cabin already chosen on this flight, shown as selected. */
+  selectedCabin?: FlightCabinClass;
+  /** FLT-12: when given, each cabin gets a Select button that chooses this flight and cabin. */
+  onSelectCabin?: (cabin: FlightCabinOption) => void;
 }
 
 /**
  * FLT-11: one flight with its two airport-local times, its duration and the cabins that still have
  * enough seats. FLT-15: the price is the cabin fare formatted by the shared money helper.
+ * FLT-12: a selectable card lets the traveller pick the outbound and then the return leg.
  */
-export function FlightResultCard({ flight, passengers }: FlightResultCardProps) {
+export function FlightResultCard({ flight, passengers, selectedCabin, onSelectCabin }: FlightResultCardProps) {
   return (
     <article className="flight-card" aria-label={`${flight.airline.name} flight ${flight.flightNumber}`}>
       <header className="flight-card-header">
@@ -56,7 +61,15 @@ export function FlightResultCard({ flight, passengers }: FlightResultCardProps) 
         ) : (
           <ul className="flight-cabin-list">
             {flight.cabins.map((cabin) => (
-              <CabinRow key={cabin.cabinClass} cabin={cabin} currency={flight.currency} passengers={passengers} />
+              <CabinRow
+                key={cabin.cabinClass}
+                cabin={cabin}
+                currency={flight.currency}
+                passengers={passengers}
+                flightNumber={flight.flightNumber}
+                selected={cabin.cabinClass === selectedCabin}
+                onSelect={onSelectCabin}
+              />
             ))}
           </ul>
         )}
@@ -65,9 +78,23 @@ export function FlightResultCard({ flight, passengers }: FlightResultCardProps) 
   );
 }
 
-function CabinRow({ cabin, currency, passengers }: { cabin: FlightCabinOption; currency: string; passengers: number }) {
+function CabinRow({
+  cabin,
+  currency,
+  passengers,
+  flightNumber,
+  selected,
+  onSelect,
+}: {
+  cabin: FlightCabinOption;
+  currency: string;
+  passengers: number;
+  flightNumber: string;
+  selected: boolean;
+  onSelect?: (cabin: FlightCabinOption) => void;
+}) {
   return (
-    <li className="flight-cabin">
+    <li className={`flight-cabin${selected ? ' flight-cabin-selected' : ''}`}>
       <span className="flight-cabin-name">{CABIN_LABELS[cabin.cabinClass]}</span>
       <span className="flight-cabin-price">
         {formatMoney(cabin.priceCents, currency)} <span className="field-hint">per passenger</span>
@@ -76,6 +103,17 @@ function CabinRow({ cabin, currency, passengers }: { cabin: FlightCabinOption; c
       <span className="flight-cabin-total">
         {formatMoney(cabin.priceCents * passengers, currency)} for {passengers} {passengers === 1 ? 'passenger' : 'passengers'}
       </span>
+      {onSelect ? (
+        <button
+          type="button"
+          className="btn btn-sm flight-cabin-select"
+          aria-pressed={selected}
+          aria-label={`${CABIN_LABELS[cabin.cabinClass]} fare on ${flightNumber}`}
+          onClick={() => onSelect(cabin)}
+        >
+          {selected ? 'Selected' : 'Select'}
+        </button>
+      ) : null}
     </li>
   );
 }
