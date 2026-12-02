@@ -29,6 +29,11 @@ export function listPostsByTag(tag: string, query?: TagPostsQuery, signal?: Abor
   return api<TagPostsPage>(tagPostsKey(tag, query), { signal });
 }
 
+/** One published post with its first page of comments (BLG-02, public). 404 for drafts and hidden posts. */
+export type PostDetail = Schema<'PostDetailDto'>;
+export type PostComment = Schema<'CommentResponseDto'>;
+export const postDetailPath = (id: string) => `/api/posts/${encodeURIComponent(id)}`;
+
 /** Site link to a post page and to a tag page. */
 export const postHref = (id: string) => `/blog/${encodeURIComponent(id)}`;
 export const tagHref = (tag: string) => `/blog/tag/${encodeURIComponent(tag)}`;
