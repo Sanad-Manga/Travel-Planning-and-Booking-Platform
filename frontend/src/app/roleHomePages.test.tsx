@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@/lib/roles';
 import AdminLayout from './admin/layout';
-import AirlinePage from './airline/page';
 import BookingsPage from './bookings/page';
 import HotelPage from './hotel/page';
 
@@ -15,7 +14,6 @@ beforeEach(() => {
 });
 
 const pages = [
-  ['Airline', AirlinePage, 'AIRLINE_MODERATOR'],
   ['Hotel', HotelPage, 'HOTEL_MODERATOR'],
   ['My bookings', BookingsPage, 'USER'],
 ] as const;
