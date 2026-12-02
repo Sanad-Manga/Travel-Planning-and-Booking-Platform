@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { BodyOf, ResponseOf } from '@/api/types';
+import type { BodyOf, Page, ResponseOf, Schema } from '@/api/types';
 
 export type CreateFlightBody = BodyOf<'/api/flights', 'post'>;
 export type FlightCreated = ResponseOf<'/api/flights', 'post'>;
@@ -7,4 +7,37 @@ export type FlightCreated = ResponseOf<'/api/flights', 'post'>;
 /** FLT-03: the airline moderator creates a flight for their own airline. Times are LOCAL to each airport. */
 export function createFlight(body: CreateFlightBody): Promise<FlightCreated> {
   return api<FlightCreated>('/api/flights', { method: 'POST', body });
+}
+
+export type FlightDetails = ResponseOf<'/api/flights/{id}', 'get'>;
+export type UpdateFlightBody = BodyOf<'/api/flights/{id}', 'patch'>;
+// The committed Swagger snapshot does not list GET /flights/:id/cabins yet, so its page is typed from the cabin schema.
+export type Cabin = Schema<'CabinResponseDto'>;
+export type CabinPage = Page<Cabin>;
+export type CreateCabinBody = BodyOf<'/api/flights/{id}/cabins', 'post'>;
+export type UpdateCabinBody = BodyOf<'/api/flights/{id}/cabins/{cabinId}', 'patch'>;
+export type FlightCancellation = ResponseOf<'/api/flights/{id}/cancel', 'post'>;
+
+export const flightKey = (id: string) => `/api/flights/${encodeURIComponent(id)}`;
+/** All cabins of one flight (a flight has at most four, one per class). */
+export const cabinsKey = (id: string) => `/api/flights/${encodeURIComponent(id)}/cabins?limit=50`;
+
+/** FLT-05: change the route or times of a SCHEDULED flight. Times are LOCAL to each airport. */
+export function updateFlight(id: string, body: UpdateFlightBody): Promise<unknown> {
+  return api(`/api/flights/${encodeURIComponent(id)}`, { method: 'PATCH', body });
+}
+
+/** FLT-04: add a cabin class to a flight. */
+export function addCabin(id: string, body: CreateCabinBody): Promise<Cabin> {
+  return api<Cabin>(`/api/flights/${encodeURIComponent(id)}/cabins`, { method: 'POST', body });
+}
+
+/** FLT-04: change seats, price or baggage of a cabin. Seats cannot drop below the ones already booked or held. */
+export function updateCabin(id: string, cabinId: string, body: UpdateCabinBody): Promise<Cabin> {
+  return api<Cabin>(`/api/flights/${encodeURIComponent(id)}/cabins/${encodeURIComponent(cabinId)}`, { method: 'PATCH', body });
+}
+
+/** FLT-06: cancel the flight. The backend cancels every booking and refunds them in full. */
+export function cancelFlight(id: string): Promise<FlightCancellation> {
+  return api<FlightCancellation>(`/api/flights/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { confirm: true } });
 }
