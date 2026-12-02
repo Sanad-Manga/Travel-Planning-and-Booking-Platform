@@ -5930,6 +5930,11 @@ Verification: Node 22.23.5; npm ci, lint, typecheck, 976 tests in 109 files, bui
 Date: 2026-12-02
 Student: Ahmed Sanad
 Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-01 (M2-81, SCRUM-201)
+Prompt:
+Build the airline moderator area: a layout with side navigation, a server-rendered home with flight counts, and a profile page to edit the airline name and code and upload the logo, inside features/airline and the airline route files.
+How the output was used:
+Used the generated layout, home, profile and tests after reading them, following the hotel moderator area's structure. The shared roleHomePages test no longer lists the airline page as a placeholder. Checked by running lint, typecheck and the tests.
 Related Requirement: FLT-08 / FLT-09 (M2-84, SCRUM-204)
 Prompt:
 Build the airline policies page: extra-baggage price and maximum, and cancellation refund tiers with the shared TierEditor, inside features/airline only.

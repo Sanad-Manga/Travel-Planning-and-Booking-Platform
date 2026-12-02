@@ -1,0 +1,122 @@
+.area {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.navigation {
+  position: sticky;
+  top: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-2);
+}
+
+.navigationList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.navigationLink {
+  display: block;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.navigationLink:hover,
+.navigationLinkActive {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.navigationLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.content {
+  min-width: 0;
+}
+
+.stats {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-4);
+}
+
+.statValue {
+  display: block;
+  font-size: var(--font-size-xl, 1.5rem);
+  font-weight: var(--font-weight-medium);
+}
+
+.statLabel {
+  color: var(--muted);
+}
+
+.links {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.links a {
+  display: inline-flex;
+  min-height: var(--touch-target);
+  align-items: center;
+  color: var(--primary-text);
+}
+
+.card {
+  margin-top: var(--space-6);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-6);
+}
+
+@media (max-width: 48rem) {
+  .area {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .navigation {
+    position: static;
+    overflow-x: auto;
+  }
+
+  .navigationList {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .navigationLink {
+    white-space: nowrap;
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+}
