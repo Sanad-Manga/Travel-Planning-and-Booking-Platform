@@ -71,3 +71,9 @@ export function listAvailableHotelRooms(
 export function createHotelBooking(body: CreateHotelBookingRequest): Promise<HotelBooking> {
   return api<HotelBooking>('/api/hotel-bookings', { method: 'POST', body });
 }
+
+export type CreateHotelBody = BodyOf<'/api/hotels', 'post'>;
+
+export function createHotel(body: CreateHotelBody): Promise<ResponseOf<'/api/hotels', 'post'>> {
+  return api('/api/hotels', { method: 'POST', body, retryOn401: false });
+}
