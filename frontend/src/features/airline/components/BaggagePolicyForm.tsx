@@ -52,6 +52,7 @@ export function BaggagePolicyForm({ airlineId }: { airlineId: string }) {
           {formError.message}
         </Alert>
       ) : null}
+      <Alert variant="info">Saving replaces your whole current baggage policy, so enter both values.</Alert>
       {saved ? (
         <Alert variant="success">
           Saved: {saved.maxExtraBags === 0 ? 'extra bags are not offered.' : `up to ${saved.maxExtraBags} extra bags per passenger at ${formatMoney(saved.extraBagPriceCents, saved.currency)} each.`}

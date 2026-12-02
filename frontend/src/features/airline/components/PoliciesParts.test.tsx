@@ -29,6 +29,11 @@ describe('BaggagePolicyForm (FLT-08)', () => {
     expect(await screen.findByText(/up to 2 extra bags per passenger at \$30.50 each/)).toBeInTheDocument();
   });
 
+  it('warns that saving replaces the stored policy', () => {
+    render(<BaggagePolicyForm airlineId="a1" />);
+    expect(screen.getByText(/replaces your whole current baggage policy/)).toBeInTheDocument();
+  });
+
   it('shows empty-field problems without calling the backend, and a server field error on its field', async () => {
     const user = userEvent.setup();
     render(<BaggagePolicyForm airlineId="a1" />);
