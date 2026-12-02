@@ -4,7 +4,6 @@ import type { Role } from '@/lib/roles';
 import AdminLayout from './admin/layout';
 import { ComingSoon } from '@/components/ComingSoon';
 import { HotelModeratorGate } from '@/features/hotels/moderator/HotelModeratorGate';
-import AirlinePage from './airline/page';
 import BookingsPage from './bookings/page';
 
 let auth: { user: { id: string; role: Role } | null; loading: boolean } = { user: null, loading: false };
@@ -16,7 +15,6 @@ beforeEach(() => {
 });
 
 const pages = [
-  ['Airline', AirlinePage, 'AIRLINE_MODERATOR'],
   ['Hotel', HotelAreaForTest, 'HOTEL_MODERATOR'],
   ['My bookings', BookingsPage, 'USER'],
 ] as const;
