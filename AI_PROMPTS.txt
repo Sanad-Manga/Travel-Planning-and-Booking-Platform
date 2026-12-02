@@ -5756,6 +5756,19 @@ Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest ru
 
 ================================================
 Date: 2026-11-28
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: SCRUM-161 / GEN-17 / ACC-04 / ACC-11
+Prompt:
+Build the guarded admin shell, centralized navigation and server-rendered dashboard from the latest develop.
+Verify the implementation against a disposable backend and publish the feature branch for a manual PR.
+How the output was used:
+Added the shared ADMIN layout and marked unfinished destinations as Coming soon.
+Verified the session on the server before loading three paginated totals and gated the browser fallback by role and account.
+Preserved the existing moderator page and updated its navigation regression test for the shell.
+Verification:
+106 focused and 676 full-suite tests passed. ESLint, TypeScript, production build and whitespace checks passed.
+Disposable NestJS and MongoDB verified totals, access-cookie forwarding and browser refresh. Edge passed at five widths in both themes.
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
 Related Requirement: BLG-02, BLG-08, BLG-09 (SCRUM-193, M2: blog list, search and tag page)
@@ -5766,7 +5779,6 @@ Frontend only. Build the server-rendered blog list /blog with search and a tag f
 How the output was used:
 Added api/blog.ts (listPosts, listPostsByTag, key builders, post and tag links), features/blog (PostList cards with author, date, excerpt, clickable tags and like/comment counts; BlogSearchForm, a plain GET form so search works without JavaScript; PagerLinks, the shared Pagination driving the URL so the server renders each page; BlogResults with list, empty, past-the-last-page and error states; loadPosts, which turns backend failures into a friendly Alert and a rejected tag into the 404 page; a CSS module using only theme tokens) and the two route files with generateMetadata (title naming the search or tag, description, Open Graph, canonical; search result pages set noindex). Tags are lower-cased and trimmed like the backend, a tag over 30 characters is a 404 without calling the backend, and page numbers that are not whole numbers from 1 up fall back to page 1. Removed /blog from the GEN-14 placeholder-page test because it is no longer a placeholder. emptyMessages.posts links to /posts/new, so the blog page overrides that action with /blog/new.
 Verification: npm run lint, npm run typecheck and npm run build clean (both routes dynamic); npx vitest run 649/649 passed (15 new tests in two files). Ran it against the real local backend at 375 px with throwaway data (a test traveller and 12 published posts plus 1 draft, all marked "[SCRUM-193 test]", deleted afterwards and the account deactivated): the list showed 10 cards and "Page 1 of 2", Next went to /blog?page=2 with the last 2 posts, the draft never appeared, the search form found "koshary" only, a search by author name and a mixed search + tag worked, ?tag=FOOD matched lower-case, /blog/tag/cairo and /blog/tag/road%20trip listed the right posts, ?page=7 showed the past-the-end message, a 31-character tag gave 404, an unmatched search showed the search empty state, and there was no horizontal scroll. With the backend stopped, the error alert was readable.
-================================================
 Student: Ahmed Sanad
 Tool: Claude Code (Claude Sonnet 5.5)
 Related Requirement: FLT-04 (M2-83 backend gap: list the cabins of my flight)
@@ -5791,7 +5803,6 @@ How the output was used:
 Tests written first and watched fail. Added features/itineraries (api.ts, a zod schema with the backend's CreateItineraryDto rules, list, new and edit screens, a multi-country picker built on the shared ReferencePicker, shared publish and delete actions through the confirm dialog) and the routes /itineraries, /itineraries/new and /itineraries/[id]/edit, all behind RequireRole USER (issue #225). Publishing and deleting ask for confirmation; making a trip private does not. Row titles open the edit page until SCRUM-186 adds /itineraries/[id]. Shared files: one ITINERARIES block in globals.css (theme tokens only) and removal of the Itineraries row from placeholderPages.test.tsx.
 Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway in-memory database (not Atlas) at 375 px and 1280 px: empty state, field errors, create, publish, delete; this found table headers breaking mid-word on desktop, which was fixed.
 
-================================================
 Date: 2026-11-28
 Student: Yassin Yahya
 Tool: Claude Code (Claude Sonnet 5.5)
@@ -5802,7 +5813,6 @@ How the output was used:
 Tests written first and watched fail. Added /itineraries/[id], loaded on the server with the forwarded cookie and falling back to the browser behind the traveller guard on a 401 or a failed server call; city groups with day count, dates and budget subtotal; add, edit in place, delete after confirmation, and move up or down with keyboard focus kept on the moved day. Titles and "after create" now open this page, and the edit page links back to it. A later check added: a 404 on re-read replaces a server-loaded copy with "not found". The text of the delete-day dialog (dayDeletionMessage.ts) was first left for the student; the student then asked for a draft, chose its middle-day and empty-last-day examples and the wording "This also removes", and asked Claude to add it. It was added tests first. The student then asked for a full review of this ticket. It found five problems, each fixed after a failing test: the server-loaded copy could be shown after logout or to the next user (now shown only to its author, ServerLoadedItinerary.tsx); unsaved day edits were lost when a city group was rebuilt; Cancel stayed active during a save; opening or closing the day editor dropped keyboard focus; a failed budget request was silent.
 Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway database at 375 px and 1280 px: add, move across city groups, open the inline editor, delete; the server HTML contains the days. On 2026-11-29, after SCRUM-185 was merged, the commits were copied onto a fresh branch from develop; lint, typecheck, 793 tests and the build passed again, and the browser check was repeated, now also covering light mode, an unsaved day edit kept during a move, the delete dialog text, logout, and an admin account being refused.
 
-================================================
 Date: 2026-11-29
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
@@ -5814,7 +5824,6 @@ Frontend: build the post page /blog/[slug], statically generated (ISR) with meta
 How the output was used:
 Added features/blog/publicFetch.ts (cookie-less fetch with next.revalidate for public data only, 404 becomes null, other errors become ApiError; serverApi is always no-store and keeps backendUrl private, so the lead is asked to export it), the route app/blog/[slug]/page.tsx (revalidate = 60, generateStaticParams returns [] so each post is built on its first visit; [slug] holds the post id because posts have no slug; notFound() for an unknown id, a draft or a hidden post; generateMetadata with title, description from the first 160 characters of the text, canonical, Open Graph article with published time, author, tags and first image, and a Twitter card), app/blog/[slug]/not-found.tsx (noindex, link back to the blog), features/blog/PostView.tsx (title, author, date, tags linking to tag pages, text as escaped paragraphs, image gallery, like and comment counts, the first page of comments) and describePost.ts. A first version exported the description helper from page.tsx, which Next.js does not allow; it was moved to its own file. Liking, commenting and reporting are not on this page: this ticket only shows them.
 Verification: lint, typecheck and build clean (the route builds as SSG/ISR); vitest 815/815 passed (9 new tests). Ran a production build (next start) against the real local backend at 375 px with throwaway data (2 test accounts, a published post with an image, a comment and a like, and a draft; all deleted and the accounts deactivated afterwards): content, author, date, tags, image, "1 like · 1 comment" and the comment showed, HTML typed in the text appeared as text, Open Graph and Twitter tags were in the page head, no horizontal scroll; the draft, an unknown id and a malformed id answered 404 with the "Post not found" page and noindex; repeated requests were cache HITs with s-maxage=60, and after editing the title through the API the page kept the old title until the 60-second window passed, served one STALE copy and then showed the new title.
-================================================
 Date: 2026-12-01
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
@@ -5826,7 +5835,17 @@ Review on SCRUM-193: the error state of the blog list has no Retry. Every error 
 How the output was used:
 Added features/blog/RetryAlert.tsx, a small client component that shows the shared Alert with its "Try again" button and calls router.refresh(), so the server renders the same path and query again without a full reload. BlogResults uses it for both /blog and /blog/tag/[tag]. Tests: the /blog error test now opens ?q=nile&page=2, checks the button and that it refreshes instead of navigating; a new tag-page test checks the same on a backend failure.
 Verification: lint and typecheck clean, vitest 807/807 passed. In the browser with the backend stopped, /blog?q=nile&page=2 showed the error with Try again; after starting the backend, clicking it reloaded the same URL and showed the search result instead of the error.
-================================================
+Date: 2026-11-29
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BLG-01, BLG-03, BLG-04, BLG-08, BLG-10 (SCRUM-196, M2: post editor, tags, images and my posts)
+
+Prompt:
+Frontend: build /blog/new, /blog/[slug]/edit and /blog/mine. Write or edit a post with tags and images, save it as a draft or publish it, and list my posts with status. Acceptance: draft and publish, tags and images within limits, my posts list with status, validation errors shown. Checked at phone width. When the assistant found that GET /api/posts/:id never returns a draft, so a draft could not be loaded for editing, I chose to add an author-only backend endpoint in my blog module.
+
+How the output was used:
+Backend: added GET /api/posts/mine/:id (BlogService.findMine, filtered by {_id, authorId}, so another user's, an unknown or a malformed id gives 404; drafts and hidden posts are returned to their author) with Swagger docs and 5 e2e tests, and regenerated frontend/openapi/openapi.json and schema.d.ts. Frontend: api/blog.ts (getMyPost, createPost, updatePost, limits); features/blog/postForm.ts (zod rules matching the backend: title 1-150, text 1-10000, at most 5 tags of 30 characters, tags trimmed and lower-cased); TagInput (Enter or a comma adds a tag, duplicate/too long/sixth tag explained next to the box, × removes); PostEditor (react-hook-form, "Publish post" or "Save changes" as the main action and "Save draft" or "Move to drafts" next to it, backend field errors shown on the fields, other errors in an Alert, ImageUploader with the shared uploads helper once the post is saved, a new post opens in the editor after its first save so images can be added, hidden-post warning); EditPost (404 shows "Post not found"); MyPosts (DataTable with title, status and hidden badges, date, likes, comments, edit/view links, empty state, pagination); the three pages behind RequireAuth with noindex metadata. The first TagInput only ended a tag on a comma keypress; the browser check showed that typed text without a key event (as on phone keyboards or a paste) made one tag "aswan,nile", so commas are now read from the text and a test covers it.
+Verification: frontend lint, typecheck, build clean; vitest 828 passed (22 new tests in three files). Backend lint and build clean; posts e2e 43/43 (5 new). Ran it against the real local backend at 375 px with a throwaway account (deleted afterwards and deactivated): a guest on /blog/new is sent to login and back, a draft saved with tags typed with Enter and a comma, the duplicate tag message, the editor reloaded the draft from /api/posts/mine/:id, an image uploaded through the real endpoint showed in the editor, an empty title was stopped before sending, publishing switched the buttons to "Save changes / Move to drafts" and the post appeared in public search, /blog/mine showed it as Published with its date and counts, an unknown id showed "Post not found", no horizontal scroll. Not checked in the browser: choosing a file in the uploader (the browser pane cannot pick files; the upload went through the API) and deleting an image from the editor.
 Date: 2026-11-29
 Student: Hussein Elrefaey
 Tool: OpenCode (DeepSeek V4.1 Flash)
@@ -5836,3 +5855,25 @@ Frontend only, explain every concept before writing code. Build the hotel search
 How the output was used:
 Added api/hotels.ts (typed QueryOf/ResponseOf access to /api/hotels/search) and features/hotels/: hotelSearch.ts, HotelSearchForm.tsx, HotelFilterBar.tsx, HotelResults.tsx, HotelSearchClient.tsx and hotels.module.css; replaced the /hotels placeholder page and removed Hotels from placeholderPages.test.tsx. The route stays a server component (metadata, Breadcrumbs, PageHeader, Suspense) and the interactive parts live in the feature folder so the itinerary hotels tab can reuse them. hotelSearch.ts holds the pure rules: form types and defaults, sort mapping, UTC date helpers, one major-units-to-cents conversion, three zod schemas (base search, full form, filters only), firstErrorPerField, parseHotelSearchParams and formValuesToSearchParams. The URL stores integer cents like the API (?minPrice=5000) while the form shows major units, so conversion happens once; defaults are omitted to keep links readable. HotelSearchForm validates a city or country, real dates, check-out after check-in, no past check-in and guests 1-100 / rooms 1-10, and moving check-in past check-out moves check-out to the next day. HotelFilterBar keeps price and rating as drafts behind one Apply filters button, while sorting applies at once. HotelResults uses usePaginated (10 per page) and shows name, city/country, star rating, free rooms, a derived per-night price and the total stay price with formatMoney and the item currency; it has skeletons, an error alert with Retry, a stale-results alert, an empty state and pagination. The URL is the source of truth: Search hotels pushes a history entry, Apply filters and sort replace it, and the form/filter drafts are keyed by only the URL values they edit, so an unsaved price edit survives a sort change while a new search refreshes the destination and dates. No request is made until the URL describes a complete valid search; an incomplete link shows a warning instead. averageRating is filter/sort only because HotelSearchItemDto does not return it, so cards show starRating; there is no View hotel link until /hotels/[id] exists.
 Verification: npm run lint, npm run typecheck, npm run build clean; npm test 75 files / 687 tests passed (38 hotel tests: 20 in hotelSearch.test.ts plus component tests for the form, filter bar, results and client). The shared Atlas database had no hotel data, so real-data checks used a throwaway local MongoDB on 127.0.0.1:27018 with the reference seed and 15 hotels / 29 rooms, a backend on port 3001 pointed at it and the dev frontend on port 3000. Confirmed against that backend: Cairo 12 results over 2 pages, countryCode=AE 2, minRating=4.5 3, price 100-150 3, guests=5 1, a blocked room range and July dates 0, and rating sort puts unrated hotels last. Ran a headless Edge CDP suite at 375 px (11 scenarios, all passing: empty page, search, Back/Forward, price+rating filters, rating sort, pagination, validation errors, no results, country search, load error with Retry, incomplete link); scrollWidth stayed 375 in every checked scenario and the screenshots showed no overflow. Not checked: the itinerary hotels tab reuse (no itinerary files changed in this ticket) and a hotel details link (the route does not exist yet).
+
+================================================
+Date: 2026-12-01
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: SCRUM-161 / PR #238 CI repair
+Prompt:
+Synchronize the existing dashboard branch with develop and repair the incorrectly integrated homepage.
+Preserve session checks, ADMIN authorization, totals, browser fallback and shared navigation.
+How the output was used:
+Removed obsolete placeholder JSX; enabled merged Accounts navigation and updated its existing navigation tests.
+Providers and unfinished pages remain disabled because their routes are absent from develop.
+Verification: Node 22.23.5; npm ci, lint, typecheck, 854 tests in 96 files and production build passed.
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BLG-02, FLT-03 (SCRUM-196 CI fix)
+
+Prompt:
+The frontend typecheck and the backend unit tests failed in CI on the SCRUM-196 branch; fix them.
+
+How the output was used:
+Frontend: the GitHub merge of develop kept the Blog and Hotels rows in placeholderPages.test.tsx although both are real pages now, so the test rendered them without searchParams; the list now has only Forgot password. Backend: the FLT-03 test's sample flight departed 2026-12-01 12:30 UTC, and the response reports a passed SCHEDULED flight as DEPARTED, so the test failed from that date; the sample dates moved to December 2027 (same time-zone offsets). Test-only change in the flights module, flagged to its owner. Verification: frontend typecheck, lint, 864 tests passed; backend unit tests 1327/1327 passed.

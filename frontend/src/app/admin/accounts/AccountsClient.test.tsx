@@ -5,7 +5,7 @@ import type { Account } from '@/api/admin';
 import { swrDefaults } from '@/api/useApi';
 import { ConfirmProvider } from '@/components/ConfirmProvider';
 import { ToastProvider } from '@/components/ToastProvider';
-import AdminPage from '../page';
+import AdminLayout from '../layout';
 import AccountsPage from './page';
 
 const router = { replace: vi.fn() };
@@ -47,9 +47,9 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-it('links to the protected route from the admin landing page', () => {
-  render(<AdminPage />);
-  expect(screen.getByRole('link', { name: 'Manage accounts' })).toHaveAttribute('href', '/admin/accounts');
+it('links to the protected route from the shared admin navigation', () => {
+  render(<AdminLayout><h1>Admin dashboard</h1></AdminLayout>);
+  expect(screen.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/admin/accounts');
 });
 
 it.each(['guest', 'USER', 'AIRLINE_MODERATOR', 'HOTEL_MODERATOR', 'forced', 'loading'])('withholds account requests for %s', (kind) => {
