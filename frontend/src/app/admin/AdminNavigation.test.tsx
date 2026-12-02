@@ -28,7 +28,8 @@ it('renders shared navigation, nested content and keyboard-accessible links for 
   expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   expect(nav.getByRole('link', { name: 'Create moderator' })).toHaveAttribute('href', '/admin/moderators/new');
   expect(nav.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/admin/accounts');
-  for (const label of ['Providers', 'Bookings', 'Reports', 'Audit logs', 'Analytics']) {
+  expect(nav.getByRole('link', { name: 'Providers' })).toHaveAttribute('href', '/admin/providers');
+  for (const label of ['Bookings', 'Reports', 'Audit logs', 'Analytics']) {
     expect(nav.getByText(label)).toHaveTextContent(`${label} Coming soon`);
     expect(nav.queryByRole('link', { name: label })).toBeNull();
   }
@@ -39,6 +40,8 @@ it('renders shared navigation, nested content and keyboard-accessible links for 
   expect(nav.getByRole('link', { name: 'Accounts' })).toHaveFocus();
   await keyboard.tab();
   expect(nav.getByRole('link', { name: 'Create moderator' })).toHaveFocus();
+  await keyboard.tab();
+  expect(nav.getByRole('link', { name: 'Providers' })).toHaveFocus();
 });
 
 it.each(['/admin/moderators/new', '/admin/moderators/new/example'])('highlights only the management section for %s', (route) => {

@@ -5,7 +5,7 @@ import { swrDefaults } from '@/api/useApi';
 import type { AuthUser } from '@/components/AuthProvider';
 import { ConfirmProvider } from '@/components/ConfirmProvider';
 import { ToastProvider } from '@/components/ToastProvider';
-import AdminPage from '../page';
+import AdminLayout from '../layout';
 import ProvidersPage from './page';
 
 const router = { replace: vi.fn(), push: vi.fn() };
@@ -97,10 +97,15 @@ it.each(['guest', 'loading', 'USER', 'AIRLINE_MODERATOR', 'HOTEL_MODERATOR', 'fo
   },
 );
 
-it('keeps Create moderator and adds the Manage providers dashboard link', () => {
-  render(<AdminPage />);
-  expect(screen.getByRole('link', { name: 'Create moderator' })).toHaveAttribute('href', '/admin/moderators/new');
-  expect(screen.getByRole('link', { name: 'Manage providers' })).toHaveAttribute('href', '/admin/providers');
+it('keeps Create moderator and adds Providers in the shared admin navigation', () => {
+  render(<AdminLayout><h1>Admin dashboard</h1></AdminLayout>);
+  const nav = within(screen.getByRole('navigation', { name: 'Admin navigation' }));
+  const moderatorLink = nav.getByRole('link', { name: 'Create moderator' });
+  const providersLink = nav.getByRole('link', { name: 'Providers' });
+  expect(moderatorLink).toBeVisible();
+  expect(moderatorLink).toHaveAttribute('href', '/admin/moderators/new');
+  expect(providersLink).toBeVisible();
+  expect(providersLink).toHaveAttribute('href', '/admin/providers');
 });
 
 it('shows default airlines, type and state, and resets pagination on type change without stale rows', async () => {
