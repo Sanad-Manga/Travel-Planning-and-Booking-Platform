@@ -9,7 +9,7 @@ const destinations = [
   { label: 'Accounts', href: '/admin/accounts', available: true },
   { label: 'Create moderator', href: '/admin/moderators/new', available: true },
   { label: 'Providers', href: '/admin/providers', available: false },
-  { label: 'Bookings', href: '/admin/bookings', available: false },
+  { label: 'Bookings', href: '/admin/bookings', available: true },
   { label: 'Reports', href: '/admin/reports', available: false },
   { label: 'Audit logs', href: '/admin/audit-logs', available: false },
   { label: 'Analytics', href: '/admin/analytics', available: false },

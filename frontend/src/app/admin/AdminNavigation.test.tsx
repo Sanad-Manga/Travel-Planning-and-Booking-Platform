@@ -28,7 +28,8 @@ it('renders shared navigation, nested content and keyboard-accessible links for 
   expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   expect(nav.getByRole('link', { name: 'Create moderator' })).toHaveAttribute('href', '/admin/moderators/new');
   expect(nav.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/admin/accounts');
-  for (const label of ['Providers', 'Bookings', 'Reports', 'Audit logs', 'Analytics']) {
+  expect(nav.getByRole('link', { name: 'Bookings' })).toHaveAttribute('href', '/admin/bookings');
+  for (const label of ['Providers', 'Reports', 'Audit logs', 'Analytics']) {
     expect(nav.getByText(label)).toHaveTextContent(`${label} Coming soon`);
     expect(nav.queryByRole('link', { name: label })).toBeNull();
   }
@@ -77,4 +78,13 @@ it('preserves forced-password-change navigation', () => {
   mount();
   expect(screen.queryByRole('navigation', { name: 'Admin navigation' })).toBeNull();
   expect(router.replace).toHaveBeenCalledWith('/change-password');
+});
+
+it('highlights Bookings without highlighting Dashboard or Accounts', () => {
+  path = '/admin/bookings';
+  mount();
+  const nav = within(screen.getByRole('navigation', { name: 'Admin navigation' }));
+  expect(nav.getByRole('link', { name: 'Bookings' })).toHaveAttribute('aria-current', 'page');
+  expect(nav.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
+  expect(nav.getByRole('link', { name: 'Accounts' })).not.toHaveAttribute('aria-current');
 });

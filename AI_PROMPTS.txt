@@ -2408,6 +2408,8 @@ omissions. Shared pagination passed 251/251, focused ACC-17 passed 6/6 unit and
 36/36 E2E, full Jest passed 1,194/1,194 across 83 suites, and full E2E passed
 1,600/1,600 across 63 suites. No tests were skipped. Build, ESLint and whitespace
 checks passed. Updated the Admin README with final verification results.
+
+Date: 2026-11-19
 Student: Hessain Elrefaey
 Tool: OpenCode (DeepSeek V4.1 Flash Free)
 Related Requirement: HTL-22 (hotel moderator views reservations for their hotel)
@@ -5931,3 +5933,29 @@ The frontend typecheck and the backend unit tests failed in CI on the SCRUM-196 
 
 How the output was used:
 Frontend: the GitHub merge of develop kept the Blog and Hotels rows in placeholderPages.test.tsx although both are real pages now, so the test rendered them without searchParams; the list now has only Forgot password. Backend: the FLT-03 test's sample flight departed 2026-12-01 12:30 UTC, and the response reports a passed SCHEDULED flight as DEPARTED, so the test failed from that date; the sample dates moved to December 2027 (same time-zone offsets). Test-only change in the flights module, flagged to its owner. Verification: frontend typecheck, lint, 864 tests passed; backend unit tests 1327/1327 passed.
+
+================================================
+Date: 2026-12-02
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: ACC-17 / SCRUM-157
+Prompt:
+Implement the read-only admin all-bookings page from current develop in the dedicated
+feature worktree. Reuse generated API types, auth, table, pagination and formatting;
+combine type/status/UTC creation-date filters, validate dates, preserve navigation,
+test against disposable real backend data and check phone widths. Commit and push;
+prepare the official frontend PR description without opening a PR or modifying Jira.
+How the output was used:
+Safely synchronized the existing ACC-17 branch, preserving remote history and prompt
+entries. Added /admin/bookings, typed endpoint exports, accessible filter validation,
+read-only flight/hotel rows, shared loading/error/Retry/empty states and navigation.
+Kept backend files identical to develop; preserved Accounts and moderator functions.
+PR #237 remains open, so Providers stays unavailable. Updated the route diagram/viewer.
+Verification: portable Node 22.23.5 / npm 10.9.9; clean frontend install, lint,
+typecheck, 981 tests in 108 files and production build passed. Focused tests: 71/71.
+Real unchanged NestJS + disposable MongoDB 8.2.7: 20 checks with 24 synthetic bookings.
+Fresh headless Edge checked real login, filters, pagination, empty/invalid states,
+keyboard focus, UTC/hotel dates and all fields at 320/375/768/1024/1280 px in light/dark
+with reduced motion, long names/references and large amounts; no page overflow.
+Git whitespace checks passed. No shared database, real payments or emails used.
+Local CI-equivalent results only; GitHub Actions is not claimed. No PR or Jira changes.

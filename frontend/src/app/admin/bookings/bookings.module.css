@@ -1,0 +1,57 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.page > :global(.card), .filters > * {
+  min-width: 0;
+}
+
+.filters {
+  display: grid;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.dates {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.results :global(.alert-action) {
+  min-height: var(--touch-target);
+}
+
+@media (min-width: 40rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters > button {
+    justify-self: start;
+  }
+
+  .results :global(.data-table) {
+    min-width: 60rem;
+    table-layout: fixed;
+  }
+
+  .results :global(.data-table) :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+
+  .results :global(.data-table) th:nth-child(1) { width: 15%; }
+  .results :global(.data-table) th:nth-child(2) { width: 7%; }
+  .results :global(.data-table) th:nth-child(3) { width: 13%; }
+  .results :global(.data-table) th:nth-child(4) { width: 13%; }
+  .results :global(.data-table) th:nth-child(5) { width: 23%; }
+  .results :global(.data-table) th:nth-child(6) { width: 16%; }
+  .results :global(.data-table) th:nth-child(7) { width: 13%; }
+}
+
+@media (min-width: 64rem) {
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
