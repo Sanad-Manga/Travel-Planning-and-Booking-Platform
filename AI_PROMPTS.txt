@@ -5805,6 +5805,17 @@ Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest ru
 Date: 2026-11-28
 Student: Mohamed Walid
 Tool: OpenAI Codex
+Related Requirement: SCRUM-156 / FLT-01 / HTL-01 / ACC-15
+Prompt:
+Build the ADMIN provider page for paginated airline and hotel lists, validated creation, and confirmed status changes.
+Use the existing contracts and theme, verify the workflow, and publish the independent feature branch for manual review.
+How the output was used:
+Added the provider page and forms with paginated country and city selection.
+Extended the existing admin API and added typed airline and hotel creation calls.
+Used shared confirmation, refreshed state after mutations, and kept existing moderator functionality.
+Verification:
+90 focused tests and 701 full-suite tests passed. ESLint, TypeScript, production build and Git whitespace checks passed.
+Edge passed at five widths in both themes using synthetic HTTP responses. Live provider mutations were not tested.
 Related Requirement: SCRUM-161 / GEN-17 / ACC-04 / ACC-11
 Prompt:
 Build the guarded admin shell, centralized navigation and server-rendered dashboard from the latest develop.
@@ -5916,6 +5927,13 @@ Verification: npm run lint, npm run typecheck, npm run build clean; npm test 75 
 Date: 2026-12-01
 Student: Mohamed Walid
 Tool: OpenAI Codex
+Related Requirement: SCRUM-156 / PR #237 CI repair
+Prompt:
+Synchronize the existing provider branch with develop and repair official CI without changing its scope.
+Preserve merged accounts, moderator creation, API contracts, navigation and all regression coverage.
+How the output was used:
+Consolidated admin test imports and retained both hotel search and provider creation during integration.
+Verification: Node 22.23.5; npm ci, lint, typecheck, 879 tests in 98 files and production build passed.
 Related Requirement: SCRUM-161 / PR #238 CI repair
 Prompt:
 Synchronize the existing dashboard branch with develop and repair the incorrectly integrated homepage.
@@ -5959,3 +5977,9 @@ keyboard focus, UTC/hotel dates and all fields at 320/375/768/1024/1280 px in li
 with reduced motion, long names/references and large amounts; no page overflow.
 Git whitespace checks passed. No shared database, real payments or emails used.
 Local CI-equivalent results only; GitHub Actions is not claimed. No PR or Jira changes.
+Related Requirement: SCRUM-156 / PR #237 navigation integration repair
+Prompt:
+Synchronize with develop, enable Providers in shared admin navigation and repair the obsolete navigation test.
+How the output was used:
+Retained the server dashboard, updated shared-navigation assertions and preserved both sides of hotel API conflicts.
+Verification: Node 22.23.5; npm ci, lint, typecheck, 976 tests in 109 files, build and diff --check passed.
