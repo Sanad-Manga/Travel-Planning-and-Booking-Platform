@@ -152,6 +152,13 @@ describe('FlightSearchPanel (FLT-11, FLT-12, FLT-15)', () => {
     expect(searchUrl).toContain('passengers=2');
   });
 
+  it('links each result to its own details page with the party size (FLT-17)', async () => {
+    mount(toFlightSearchQuery(form));
+
+    const link = await screen.findByRole('link', { name: 'View details of EgyptAir flight MS985' });
+    expect(link).toHaveAttribute('href', '/flights/f1?passengers=2');
+  });
+
   it('shows outbound and return sections for a round trip', async () => {
     fetchMock.mockImplementation((url: string) =>
       Promise.resolve(

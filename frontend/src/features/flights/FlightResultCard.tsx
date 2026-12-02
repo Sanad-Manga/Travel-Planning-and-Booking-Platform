@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { FlightCabinClass, FlightCabinOption, FlightSearchItem } from '@/api/flights';
 import { formatInZone } from '@/lib/formatInZone';
 import { formatMoney } from '@/lib/formatMoney';
@@ -11,14 +12,17 @@ export interface FlightResultCardProps {
   selectedCabin?: FlightCabinClass;
   /** FLT-12: when given, each cabin gets a Select button that chooses this flight and cabin. */
   onSelectCabin?: (cabin: FlightCabinOption) => void;
+  /** FLT-17: the public details page for this flight (with the party size), when it should be linked. */
+  detailsHref?: string;
 }
 
 /**
  * FLT-11: one flight with its two airport-local times, its duration and the cabins that still have
  * enough seats. FLT-15: the price is the cabin fare formatted by the shared money helper.
  * FLT-12: a selectable card lets the traveller pick the outbound and then the return leg.
+ * FLT-17: each card links to the flight's own page with the baggage and cancellation details.
  */
-export function FlightResultCard({ flight, passengers, selectedCabin, onSelectCabin }: FlightResultCardProps) {
+export function FlightResultCard({ flight, passengers, selectedCabin, onSelectCabin, detailsHref }: FlightResultCardProps) {
   return (
     <article className="flight-card" aria-label={`${flight.airline.name} flight ${flight.flightNumber}`}>
       <header className="flight-card-header">
@@ -74,6 +78,18 @@ export function FlightResultCard({ flight, passengers, selectedCabin, onSelectCa
           </ul>
         )}
       </div>
+
+      {detailsHref ? (
+        <p className="flight-card-footer">
+          <Link
+            className="flight-details-link"
+            href={detailsHref}
+            aria-label={`View details of ${flight.airline.name} flight ${flight.flightNumber}`}
+          >
+            View flight details
+          </Link>
+        </p>
+      ) : null}
     </article>
   );
 }

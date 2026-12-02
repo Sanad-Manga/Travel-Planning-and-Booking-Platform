@@ -422,6 +422,7 @@ function FlightSection({
               <FlightResultCard
                 flight={flight}
                 passengers={passengers}
+                detailsHref={`/flights/${encodeURIComponent(flight.id)}?passengers=${passengers}`}
                 selectedCabin={flight.id === selectedId ? selectedCabin : undefined}
                 onSelectCabin={onSelectCabin ? (cabin) => onSelectCabin(flight, cabin) : undefined}
               />
