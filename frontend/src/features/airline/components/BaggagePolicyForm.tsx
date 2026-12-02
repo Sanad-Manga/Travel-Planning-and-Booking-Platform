@@ -8,7 +8,8 @@ import { useToast } from '@/components/ToastProvider';
 import { toFriendlyError, type FriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
 import { setBaggagePolicy, type BaggagePolicy } from '../api';
-import { priceToCents, validateBaggage, type BaggageFormErrors } from '../baggageForm';
+import { validateBaggage, type BaggageFormErrors } from '../baggageForm';
+import { priceToCents } from '../cabinForm';
 
 /** FLT-08: set the price of an extra bag and how many a passenger may add. Saving replaces the whole policy. */
 export function BaggagePolicyForm({ airlineId }: { airlineId: string }) {
