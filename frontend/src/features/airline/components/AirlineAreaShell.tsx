@@ -7,7 +7,6 @@ import styles from '../airline.module.css';
 
 const pages = [
   { href: '/airline', label: 'Overview' },
-  { href: '/airline/flights', label: 'Flights' },
   { href: '/airline/flights/new', label: 'New flight' },
   { href: '/airline/policies', label: 'Policies' },
   { href: '/airline/profile', label: 'Profile' },
@@ -16,7 +15,7 @@ const pages = [
 /** Side navigation of the airline area (a row that scrolls sideways at 375 px) around every airline page. */
 export function AirlineAreaShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // The most specific link wins, so "/airline/flights/new" does not also light up "Flights".
+  // The most specific link wins. The Flights list link is added with its page (FLT-29).
   const current = [...pages].sort((a, b) => b.href.length - a.href.length).find(({ href }) => pathname === href || (href !== '/airline' && pathname.startsWith(`${href}/`)))?.href;
   return (
     <div className={styles.area}>

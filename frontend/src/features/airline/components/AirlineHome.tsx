@@ -49,7 +49,6 @@ export function AirlineHome({ initial }: { initial: AirlineHomeData }) {
         </ul>
       ) : null}
       <ul className={styles.links}>
-        <li><Link href="/airline/flights">See and manage your flights</Link></li>
         <li><Link href="/airline/policies">Set baggage and cancellation policies</Link></li>
         <li><Link href="/airline/profile">Edit your airline profile and logo</Link></li>
       </ul>

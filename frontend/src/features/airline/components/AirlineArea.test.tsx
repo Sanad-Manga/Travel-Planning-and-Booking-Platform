@@ -32,7 +32,7 @@ describe('airline navigation (GEN-17)', () => {
     pathname = '/airline/flights/new';
     render(<AirlineAreaShell>x</AirlineAreaShell>);
     expect(screen.getByRole('link', { name: 'New flight' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Flights' })).not.toHaveAttribute('aria-current');
+    expect(screen.queryByRole('link', { name: 'Flights' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
   });
 });
