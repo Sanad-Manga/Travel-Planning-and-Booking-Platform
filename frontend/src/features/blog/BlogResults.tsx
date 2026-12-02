@@ -1,10 +1,10 @@
 import type { PostListRow } from '@/api/blog';
 import type { Page } from '@/api/types';
-import { Alert } from '@/components/Alert';
 import { EmptyState, type EmptyStateProps } from '@/components/EmptyState';
 import type { FriendlyError } from '@/lib/apiError';
 import { PagerLinks } from './PagerLinks';
 import { PostList } from './PostList';
+import { RetryAlert } from './RetryAlert';
 
 /** What a server-rendered list page loaded: a page of posts, or a friendly error to show instead. */
 export type ListResult = { ok: true; page: Page<PostListRow> } | { ok: false; error: FriendlyError };
@@ -21,7 +21,7 @@ export interface BlogResultsProps {
 /** The list part of /blog and /blog/tag/[tag]: posts + pager, an empty state, or an error. */
 export function BlogResults({ result, basePath, query, empty }: BlogResultsProps) {
   if (!result.ok) {
-    return <Alert variant="error" title="We couldn't load the posts" hint={result.error.hint}>{result.error.message}</Alert>;
+    return <RetryAlert message={result.error.message} hint={result.error.hint} />;
   }
   const { items, page, totalPages, total, limit } = result.page;
   if (items.length === 0) {

@@ -4,8 +4,9 @@ import { ApiError } from '@/lib/api';
 
 const serverApi = vi.fn();
 const push = vi.fn();
+const refresh = vi.fn();
 vi.mock('@/lib/serverApi', () => ({ serverApi: (...args: unknown[]) => serverApi(...args) }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }), notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
 
 const { default: TagPage, generateMetadata } = await import('./page');
 
@@ -23,6 +24,7 @@ describe('/blog/tag/[tag] (BLG-08)', () => {
   beforeEach(() => {
     serverApi.mockReset();
     push.mockReset();
+    refresh.mockReset();
   });
 
   it('lists the posts with that tag, matched lower-case', async () => {
@@ -52,6 +54,14 @@ describe('/blog/tag/[tag] (BLG-08)', () => {
   it('is not found for a tag longer than 30 characters, without asking the backend', async () => {
     await expect(renderTag('x'.repeat(31))).rejects.toThrow('NEXT_NOT_FOUND');
     expect(serverApi).not.toHaveBeenCalled();
+  });
+
+  it('shows an error with a Try again button when the backend fails', async () => {
+    serverApi.mockRejectedValue(new ApiError(503, 'Service unavailable'));
+    await renderTag('cairo');
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the posts");
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('is not found when the backend rejects the tag', async () => {
