@@ -5951,8 +5951,17 @@ The frontend typecheck and the backend unit tests failed in CI on the SCRUM-196 
 
 How the output was used:
 Frontend: the GitHub merge of develop kept the Blog and Hotels rows in placeholderPages.test.tsx although both are real pages now, so the test rendered them without searchParams; the list now has only Forgot password. Backend: the FLT-03 test's sample flight departed 2026-12-01 12:30 UTC, and the response reports a passed SCHEDULED flight as DEPARTED, so the test failed from that date; the sample dates moved to December 2027 (same time-zone offsets). Test-only change in the flights module, flagged to its owner. Verification: frontend typecheck, lint, 864 tests passed; backend unit tests 1327/1327 passed.
+Student: Hussein Elrefaey
+Tool: Copilot SDK in VS Code
+Related Requirement: HTL-01 (frontend)
+Prompt:
+Implement HTL-01's hotel moderator home and profile pages in the frontend. Follow the frontend README and existing Harbor/Linen theme, guard the moderator area, load the home on the server, and reuse the shared upload and form-error helpers. Confirm whether the prerequisites need to merge first.
+How the output was used:
+Confirmed the role guard, hotel ownership API, seeded city/country pickers and shared image upload helpers are already on develop. Added the protected hotel-area shell and navigation, server-loaded overview with a browser-session fallback, editable profile form for name/address/country/city/description/star class/amenities, and five-photo upload/delete. Planned rooms, availability, policies, reservations and reviews links resolve to coming-soon pages inside the same shell. Updated the architecture diagram and the existing role-page test; no backend changes, commit or push.
+Verification: frontend `npm run lint`, `npm run typecheck` and `npm run build` passed. `npm test -- --maxWorkers=4` passed 836 tests; the final focused hotel moderator suite passed 21 tests after the latest changes.
+Real backend and mobile check (2026-12-01): ran a headless Edge CDP suite at 375x812 against the running dev frontend (localhost:3000), the NestJS backend (127.0.0.1:3001) and a disposable local MongoDB (127.0.0.1:27018, database htl11) seeded with Nile Grand Hotel. A local HOTEL_MODERATOR test account linked to that hotel logged in through the real /login form (POST /api/auth/login 200). Both /hotel and /hotel/profile reported window.innerWidth 375, documentElement.scrollWidth 375, body.scrollWidth 375, no element overflowing the viewport, and every input/select/textarea/file/button inside the viewport; the hotel navigation is an intentional horizontal scroller (clientWidth 341, scrollWidth 639, overflow-x auto) that scrolls to the last link without widening the page. Profile save: edited the description in the UI, Save profile sent PATCH /api/hotels/:id 200 and showed "Hotel profile saved."; a full reload returned the saved text, /hotel showed it too, and restoring the original description also survived a reload. Photos: uploaded a 480x320 PNG, POST /api/hotels/:id/photos 201 and the counter went 0 -> 1; after a reload the preview loaded from /uploads; deleting through the confirm dialog sent DELETE 204, the counter returned to 0, and a reload showed no preview. The hotel was restored to its original description and photo count afterwards.
+Checklist evidence (2026-12-01): with the dev server stopped for the gates, `npm run lint` and `npm run typecheck` exited 0, `npm test -- --maxWorkers=4` passed 110 files / 935 tests, and `npm run build` completed; an unbounded worker test run hit Node's out-of-memory on this machine, so the capped run is the recorded result. Further headless Edge checks: deleting the access-token cookie made the server preload return 401 and the page showed the loading skeleton while the browser refreshed with its httpOnly refresh token; a held profile request answered with 500 produced the "Something went wrong on our side." alert and a working Try again button that refetched GET /api/hotels/:id 200 and restored the form; a real backend PATCH 400 (starRating 9) showed "starRating must not be greater than 5" under the Star class select with aria-invalid. All seven hotel pages (/hotel, /hotel/profile, /hotel/rooms, /hotel/status, /hotel/policies, /hotel/reservations, /hotel/reviews) rendered at 375 px with scrollWidth 375 and no overflow; the coming-soon sections showed their EmptyState, and a profile with no photos showed "0 of 5 uploaded" with no previews. No currency or flight time appears on these pages, so formatMoney/formatInZone do not apply. There are no tokens in web storage (sessionStorage only holds the non-secret pending-action path), and no secrets or console.log in the changed files. The shared files touched are AI_PROMPTS.txt, docs/architecture/03-frontend-components.md, frontend/src/api/hotels.ts and frontend/src/app/roleHomePages.test.tsx; the rest is under the hotel moderator feature and its route files. The branch was rebased onto the latest origin/develop (baaa3ff) and all four gates were rerun before pushing, so the branch-base box is satisfied. No open PR exists for this branch, so no checklist boxes were ticked.
 
-================================================
 Date: 2026-12-02
 Student: Mohamed Walid
 Tool: OpenAI Codex
@@ -5983,3 +5992,24 @@ Synchronize with develop, enable Providers in shared admin navigation and repair
 How the output was used:
 Retained the server dashboard, updated shared-navigation assertions and preserved both sides of hotel API conflicts.
 Verification: Node 22.23.5; npm ci, lint, typecheck, 976 tests in 109 files, build and diff --check passed.
+
+
+================================================
+Date: 2026-12-02
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-01 (M2-81, SCRUM-201)
+Prompt:
+Build the airline moderator area: a layout with side navigation, a server-rendered home with flight counts, and a profile page to edit the airline name and code and upload the logo, inside features/airline and the airline route files.
+How the output was used:
+Used the generated layout, home, profile and tests after reading them, following the hotel moderator area's structure. The shared roleHomePages test no longer lists the airline page as a placeholder. Checked by running lint, typecheck and the tests.
+Related Requirement: FLT-08 / FLT-09 (M2-84, SCRUM-204)
+Prompt:
+Build the airline policies page: extra-baggage price and maximum, and cancellation refund tiers with the shared TierEditor, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them. The backend has no read endpoint for the current policies, so the forms start empty and warn that saving replaces the whole policy; saving no tiers asks for confirmation. Checked by running lint, typecheck and the airline tests.
+Related Requirement: FLT-04 / FLT-05 / FLT-06 (M2-83, SCRUM-203)
+Prompt:
+Build the airline flight management page: edit route and times, add and edit cabins, and cancel a flight with confirmation, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them; the edit form sends only changed fields, and 409 details are mapped onto fields. Checked by running lint, typecheck and the airline tests.
