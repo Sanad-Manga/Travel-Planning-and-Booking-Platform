@@ -5823,6 +5823,17 @@ How the output was used:
 The student was asked where Continue should lead before any code was written, because /flights/[id]/book belongs to the passenger-details ticket and does not exist yet. The student chose to link to the planned route and accept the 404 until that ticket lands, so the selection is carried in the link instead of being dropped at the end of the results page.
 Steps were added tests first, watched fail. New selection.ts normalises a search item or flight details into one summary shape, finds the chosen cabin, refuses returns that depart before the outbound lands, totals both fares, and builds /flights/<outboundId>/book?cabinClass=…&passengers=…&returnId=…&returnCabinClass=…. searchParams.ts gained the selection model, URL read/write and buildSearchHref, validating 24-hex ids and cabin names so a hand-edited URL is ignored rather than sent to the API. FlightSearchPanel now runs step 1 (outbound cabins) and step 2 (returns filtered by the chosen outbound, with a note when earlier returns are hidden), then shows "Your trip" with both legs, the total and Continue; a chosen leg that has scrolled off the current page is re-read from GET /api/flights/:id. FlightSearch keeps both legs in the address bar with router.replace, a new search clears them, and Back or a reload restores them. FlightResultCard got per-cabin Select/Selected buttons, and globals.css got one FLT-12 block.
 Verification: in frontend/, npm run lint, typecheck, test (807 tests, 90 files) and build pass, and the flights tests run 36/36. Checked in a browser against the real backend: chose ZT100 CAI→JFK Economy, saw the outbound summary and only the JFK→CAI return, chose ZT101 Economy, saw both legs and $900.00 for 1 passenger, followed Continue to the planned booking URL, went Back and both legs and the total were still there, and reloaded the URL to confirm the summary came back from the selection alone. The shared dev database has no JFK departure, so a temporary ZT101 return flight was inserted for the check and deleted afterwards (the original data was verified unchanged). At 375 px there is no horizontal scroll and the two summaries and Continue fit without clipping.
+Date: 2026-12-01
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BLG-02, BLG-08, BLG-09 (SCRUM-193 review fix)
+
+Prompt:
+Review on SCRUM-193: the error state of the blog list has no Retry. Every error state needs one; because the list is server-rendered, use a "Try again" link to the same URL or a client component that calls router.refresh(), and add a test that it is present.
+
+How the output was used:
+Added features/blog/RetryAlert.tsx, a small client component that shows the shared Alert with its "Try again" button and calls router.refresh(), so the server renders the same path and query again without a full reload. BlogResults uses it for both /blog and /blog/tag/[tag]. Tests: the /blog error test now opens ?q=nile&page=2, checks the button and that it refreshes instead of navigating; a new tag-page test checks the same on a backend failure.
+Verification: lint and typecheck clean, vitest 807/807 passed. In the browser with the backend stopped, /blog?q=nile&page=2 showed the error with Try again; after starting the backend, clicking it reloaded the same URL and showed the search result instead of the error.
 Date: 2026-11-29
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)

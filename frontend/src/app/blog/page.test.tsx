@@ -4,8 +4,9 @@ import { ApiError } from '@/lib/api';
 
 const serverApi = vi.fn();
 const push = vi.fn();
+const refresh = vi.fn();
 vi.mock('@/lib/serverApi', () => ({ serverApi: (...args: unknown[]) => serverApi(...args) }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }), notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
 
 const { default: BlogPage, generateMetadata } = await import('./page');
 
@@ -24,6 +25,7 @@ describe('/blog (BLG-02, BLG-08, BLG-09)', () => {
   beforeEach(() => {
     serverApi.mockReset();
     push.mockReset();
+    refresh.mockReset();
   });
 
   it('lists published posts with author, date, excerpt, clickable tags and counts', async () => {
@@ -85,10 +87,14 @@ describe('/blog (BLG-02, BLG-08, BLG-09)', () => {
     expect(screen.getByRole('link', { name: 'Go to the first page' })).toHaveAttribute('href', '/blog?tag=food');
   });
 
-  it('shows a friendly error instead of crashing when the backend fails', async () => {
+  it('shows a friendly error instead of crashing when the backend fails, with a way to try again', async () => {
     serverApi.mockRejectedValue(new ApiError(500, 'Internal server error'));
-    await renderPage();
+    await renderPage({ q: 'nile', page: '2' });
     expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the posts");
+    // Re-renders the same page on the server: same path and query, the search and page are kept.
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('has metadata, and keeps search pages out of search engines', async () => {
