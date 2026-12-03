@@ -60,6 +60,10 @@ describe('MyFlightsList (FLT-30)', () => {
     expect(screen.getAllByText(/10 Jan 2027, 14:30/)).toHaveLength(3);
     expect(screen.getAllByText(/10 Jan 2027, 15:45/)).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'View flight MS101' })).toHaveAttribute('href', '/airline/flights/scheduled-1');
+    expect(screen.getByRole('link', { name: 'View bookings and passengers for flight MS101' })).toHaveAttribute(
+      'href',
+      '/airline/flights/scheduled-1/bookings',
+    );
   });
 
   it('shows an actionable empty state when the airline has no flights', () => {
