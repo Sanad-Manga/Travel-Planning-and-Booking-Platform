@@ -1,6 +1,7 @@
 import type { BookingPassenger, CreateFlightBookingBody } from '@/api/flightBookings';
 import type { FlightCabinClass, FlightDetails } from '@/api/flights';
 import { ApiError } from '@/lib/api';
+import { MAX_PASSENGERS } from './searchParams';
 
 /**
  * FLT-19 / FLT-21 / FLT-22: the rules of the flight booking wizard, kept out of the component so they
@@ -37,9 +38,9 @@ export function emptyPassenger(): PassengerDraft {
   return { fullName: '', dateOfBirth: '', passportOrIdNumber: '', bagWeights: [] };
 }
 
-/** One blank passenger per traveller carried from the search; at least one, at most the DTO's 300. */
+/** One blank passenger per traveller carried from the search; at least one and never more than a booking holds. */
 export function emptyPassengers(count: number): PassengerDraft[] {
-  const safe = Number.isSafeInteger(count) && count > 0 ? Math.min(count, 300) : 1;
+  const safe = Number.isSafeInteger(count) && count > 0 ? Math.min(count, MAX_PASSENGERS) : 1;
   return Array.from({ length: safe }, emptyPassenger);
 }
 

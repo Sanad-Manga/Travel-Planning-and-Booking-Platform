@@ -28,11 +28,18 @@ beforeEach(() => {
 });
 
 describe('airline navigation (GEN-17)', () => {
+  it('marks the flights list as current on the list page', () => {
+    pathname = '/airline/flights';
+    render(<AirlineAreaShell>x</AirlineAreaShell>);
+    expect(screen.getByRole('link', { name: 'My flights' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'New flight' })).not.toHaveAttribute('aria-current');
+  });
+
   it('marks only the most specific link as the current page', () => {
     pathname = '/airline/flights/new';
     render(<AirlineAreaShell>x</AirlineAreaShell>);
     expect(screen.getByRole('link', { name: 'New flight' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('link', { name: 'Flights' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'My flights' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
   });
 });

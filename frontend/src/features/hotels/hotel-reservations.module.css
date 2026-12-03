@@ -1,0 +1,181 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.groupTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.groupTabs button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.reservationList {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.reservationCard {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cardHeader h2,
+.cardHeader p,
+.cardAction {
+  margin: 0;
+}
+
+.hotelName {
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.summary > div {
+  min-width: 0;
+}
+
+.summary dt {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.summary dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.pendingPayment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.pendingPayment p {
+  margin: 0;
+}
+
+.cardAction {
+  padding-top: var(--space-2);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.detailsSection {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.detailsSection h2,
+.detailsSection p {
+  margin: 0;
+}
+
+.roomList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.roomName {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.roomInfo {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+}
+
+.roomPrice {
+  text-align: right;
+}
+
+.refund {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cancellationAction {
+  justify-self: start;
+}
+
+.detailLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 40rem) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roomPrice {
+    text-align: left;
+  }
+
+  .pendingPayment .btn {
+    width: 100%;
+  }
+
+  .cancellationAction {
+    width: 100%;
+  }
+}

@@ -1,0 +1,134 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.activeTab {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.list,
+.segmentList,
+.passengers {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookingCard {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.bookingHeader,
+.segmentHeading,
+.actions,
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.bookingHeader h2,
+.segmentHeading h3 {
+  margin: 0;
+}
+
+.route {
+  margin: var(--space-1) 0 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.summary,
+.passengerSummary {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin: 0;
+}
+
+.summary dt,
+.passengerSummary dt,
+.amounts dt {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.summary dd,
+.passengerSummary dd,
+.amounts dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.segmentList {
+  gap: var(--space-3);
+}
+
+.segment {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.segmentHeading span,
+.muted {
+  color: var(--muted);
+}
+
+.segment time {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.segmentFare {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  justify-content: flex-start;
+}
+
+.passenger {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.passenger h3,
+.passenger p {
+  margin: 0;
+}
+
+.amounts {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 28rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.total {
+  font-weight: var(--font-weight-bold);
+}
+
+.pagination {
+  margin-top: var(--space-4);
+}

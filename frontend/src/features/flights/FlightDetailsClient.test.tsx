@@ -116,6 +116,25 @@ describe('FlightDetailsClient (FLT-17)', () => {
     expect(screen.queryByRole('link', { name: 'Book Business on ZT100' })).not.toBeInTheDocument();
   });
 
+  it('offers a cabin with exactly enough seats for the party', () => {
+    renderFlight({ passengers: 12 });
+
+    expect(screen.getByRole('link', { name: 'Book Economy on ZT100' })).toBeInTheDocument();
+  });
+
+  it('hides Book when the cabin has fewer seats than the party', () => {
+    renderFlight({
+      passengers: 12,
+      initialFlight: {
+        ...flight,
+        cabins: [{ ...flight.cabins[0], availableSeats: 11 }],
+      },
+    });
+
+    expect(screen.queryByRole('link', { name: 'Book Economy on ZT100' })).not.toBeInTheDocument();
+    expect(screen.getByText('Only 11 seats left for 12 passengers.')).toBeInTheDocument();
+  });
+
   it('shows the status and no Book action for a cancelled flight', () => {
     renderFlight({ initialFlight: { ...flight, status: 'CANCELLED' } });
 
