@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -14,7 +14,8 @@ import {
   ApiUnauthorizedResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
-import { AuthenticatedUser, CurrentUser, ErrorResponseDto, Role, Roles } from '../common';
+import { ApiPaginatedResponse, AuthenticatedUser, CurrentUser, ErrorResponseDto, PaginatedResponse, PaginationDto, Role, Roles } from '../common';
+import { RoomDetailsResponseDto } from './dto/room-details-response.dto';
 import { AvailabilityResponseDto } from './dto/availability-response.dto';
 import { BlockedRangeResponseDto } from './dto/blocked-range-response.dto';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
@@ -29,6 +30,44 @@ import { RoomsService } from './rooms.service';
 @Controller('hotels')
 export class RoomsController {
   constructor(private readonly roomsService: RoomsService) {}
+
+  @Get(':id/rooms')
+  @Roles(Role.HOTEL_MODERATOR)
+  @ApiOperation({
+    summary: 'List the rooms of my hotel, active and inactive, ordered by name (hotel moderator, own hotel only)',
+    description: 'Paginated (page, limit; 10 per page by default). Each room has its name, type, beds, maximum occupancy, price per night in integer cents and whether it is on sale.',
+  })
+  @ApiPaginatedResponse(RoomResponseDto)
+  @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid page or limit' })
+  @ApiUnauthorizedResponse({ type: ErrorResponseDto, description: 'Not logged in' })
+  @ApiForbiddenResponse({ type: ErrorResponseDto, description: "Not a hotel moderator, or not the moderator's own hotel" })
+  list(
+    @Param('id') id: string,
+    @Query() query: PaginationDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<PaginatedResponse<RoomResponseDto>> {
+    return this.roomsService.list(id, query, user);
+  }
+
+  // `:roomId` would also match the public `rooms/available`; HotelFreeRoomsController is registered before this
+  // controller in HotelsModule, so that route wins. Keep that order (test/room-reads.e2e-spec.ts checks it).
+  @Get(':id/rooms/:roomId')
+  @Roles(Role.HOTEL_MODERATOR)
+  @ApiOperation({
+    summary: 'Open one room of my hotel with its availability ranges and blocked dates (hotel moderator, own hotel only)',
+    description: 'Use an availability range `id` as `rangeId` in PATCH .../availability to change that range (HTL-05).',
+  })
+  @ApiOkResponse({ type: RoomDetailsResponseDto })
+  @ApiUnauthorizedResponse({ type: ErrorResponseDto, description: 'Not logged in' })
+  @ApiForbiddenResponse({ type: ErrorResponseDto, description: "Not a hotel moderator, or not the moderator's own hotel" })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'The room does not exist in the moderator’s hotel' })
+  findOne(
+    @Param('id') id: string,
+    @Param('roomId') roomId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<RoomDetailsResponseDto> {
+    return this.roomsService.findOne(id, roomId, user);
+  }
 
   @Post(':id/rooms')
   @Roles(Role.HOTEL_MODERATOR)
