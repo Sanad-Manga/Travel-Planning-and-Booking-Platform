@@ -6049,3 +6049,12 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: Copilot
+Related Requirement: FLT-25 / FLT-23 (My flight bookings list and details)
+Prompt:
+Implement the frontend FLT-25/23 flight bookings list and details ticket on a new branch from the latest origin/develop. Build /bookings/flights with Upcoming, Past and Cancelled groups, page-size-10 pagination and empty/loading/error states; build /bookings/flights/[id] with server loading, a 401 client fallback, booking status, itinerary, passengers, amounts, pending-payment countdown and Pay link, and confirmed e-ticket download. Use generated API types and existing formatting/auth helpers, respect owner-only API behavior, handle closed bookings and inaccessible IDs without leaking ownership, update navigation, add focused tests, verify the full suite/typecheck/lint/build and phone layout, add this AI_PROMPTS.txt record, commit each logical change separately, and push the branch.
+How the output was used:
+Implemented typed booking API helpers, the grouped list and detail pages, server/client auth fallback, and a paginated owner-list fallback when the details endpoint returns 409 for a closed booking. Added component, API, route and navigation tests, and linked “My bookings” to the flight bookings page. Runtime validation passed all five checks: typecheck, lint, 1,139 Vitest tests, production build and an HTTP 200 probe of the home page. A live phone-width browser check was not performed; responsive styles are mobile-first, but that checklist item remains for review.
