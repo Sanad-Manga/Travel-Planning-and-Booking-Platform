@@ -162,7 +162,9 @@ export function ActivityList({ itineraryId, day, currency, open, draft, onOpen, 
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <p className="field-hint">No activities yet.</p>
+      )}
 
       {open && open.activityId === null ? (
         <>

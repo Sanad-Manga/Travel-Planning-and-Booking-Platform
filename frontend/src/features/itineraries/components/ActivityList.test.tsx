@@ -89,6 +89,13 @@ describe('Activities (ITN-10, ITN-12)', () => {
     expect(await activity('Walk by the Nile')).toHaveTextContent('$0.00');
   });
 
+  it('says so when a day has no activities yet', async () => {
+    mount();
+    await activity('Pyramids of Giza');
+    // Day 1 has activities and day 2 has none.
+    expect(screen.getAllByText('No activities yet.')).toHaveLength(1);
+  });
+
   it('adds an activity to the chosen day, sending the cost as cents', async () => {
     mount();
     await activity('Pyramids of Giza');
