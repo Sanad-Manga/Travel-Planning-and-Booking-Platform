@@ -6059,3 +6059,13 @@ Do Jira SCRUM-183: build a budget tab in the itinerary editor that shows budget 
 How the output was used:
 Added the page /itineraries/[id]/budget, the budget and transport cost forms, the totals view, a Days/Budget tab nav (also added to the existing itinerary editor) and the API calls. No backend change. After the code review, fixed a save in flight being able to close another form, a deleted day staying in the list, lost keyboard focus after some deletes and a misleading message for out-of-date totals; after the browser test, fixed the missing spacing around the totals.
 Verification: frontend lint, typecheck, build and the full vitest run (1160 tests in 131 files) pass. Checked against the real NestJS backend on an in-memory MongoDB (not the team database) and in a real browser at 375 px, 320 px and desktop, light and dark. Totals with activity costs or linked bookings, a screen reader and a physical phone were not checked.
+================================================
+Date: 2026-12-03
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Claude Haiku 5.5 and Claude Sonnet 5.5)
+Related Requirement: PAY-03 (SCRUM-181, M2 S2: refund status component)
+Prompt:
+Frontend only. Build a component that shows the amount and state of a refund on a cancelled booking from GET /api/refunds/:id, handling loading and not-found. Use only theme tokens and shared components, and verify it before pushing.
+How the output was used:
+Added components/RefundStatus.tsx (takes a refundId, uses useApi and the generated RefundResponseDto type): status badge, a sentence per state (pending, refunded, failed), the reason when present, a "Refund not found" notice with no retry on 404, and an error alert with Try again for other failures. No new CSS or packages. No page uses it yet; the booking detail tickets will.
+Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest run 1125/1125 passed (9 new tests); disabling the 404 branch made a test fail. A subagent drove the production build against the real backend (in-memory MongoDB, refund rows created through the model, real login cookie, throwaway page and test deleted afterwards): all three states with the right amount, badge and sentence, JPY without decimals, the reason line, a missing id and another traveller's refund both "Refund not found", an error alert with Try again after the backend was stopped, no horizontal scroll at 375 and 320 px in light and dark, guest redirected to login. Not checked in the browser: clicking Try again, the loading state, the error alert at phone width.
