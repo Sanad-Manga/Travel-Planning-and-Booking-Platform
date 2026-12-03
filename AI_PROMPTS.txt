@@ -6058,3 +6058,13 @@ Prompt:
 Implement the hotel reservations list and server-loaded reservation details, including Upcoming, Past and Cancelled groups, pending-payment countdown and payment link, room and guest breakdown, confirmation reference, and notification state.
 How the output was used:
 Used the output to add the authenticated hotel reservations list and server-loaded details page, link the bookings hub to the new pages, and add focused tests. The backend list, details, payment confirmation and notification endpoints were reused.
+
+Date: 2026-12-03
+Student: Ahmed Sanad
+Tool: Copilot
+Related Requirement: HTL-21
+Prompt:
+Implement hotel reservation cancellation preview and confirmation on the reservation details page. Show the tier-based refund preview, require confirmation before cancelling, report the cancellation/refund result, handle backend errors including retrying a refund after a partial failure, and support phone-width layouts.
+
+How the output was used:
+Added the cancellation preview and confirmation flow using the existing hotel booking endpoints, showed the applied refund percentage and estimated amounts, updated the details cache after cancellation, and added focused tests for successful cancellation, zero-refund policies, ineligible reservations, and safe refund retries.

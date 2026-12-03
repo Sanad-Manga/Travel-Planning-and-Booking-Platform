@@ -148,6 +148,10 @@
   gap: var(--space-2);
 }
 
+.cancellationAction {
+  justify-self: start;
+}
+
 .detailLinks {
   display: flex;
   flex-wrap: wrap;
@@ -168,6 +172,10 @@
   }
 
   .pendingPayment .btn {
+    width: 100%;
+  }
+
+  .cancellationAction {
     width: 100%;
   }
 }

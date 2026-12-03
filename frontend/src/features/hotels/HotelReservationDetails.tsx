@@ -2,7 +2,11 @@
 
 import Link from 'next/link';
 import { useApi } from '@/api/useApi';
-import { hotelBookingDetailsKey, type HotelBookingDetails } from '@/api/hotelBookings';
+import {
+  hotelBookingDetailsKey,
+  type HotelBookingDetails,
+  type HotelCancellationResult,
+} from '@/api/hotelBookings';
 import { usePollBooking } from '@/api/usePollBooking';
 import { Alert } from '@/components/Alert';
 import { Countdown } from '@/components/Countdown';
@@ -12,6 +16,7 @@ import { Spinner } from '@/components/Spinner';
 import { StatusBadge } from '@/components/StatusBadge';
 import { toFriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
+import { HotelReservationCancellation } from './HotelReservationCancellation';
 import styles from './hotel-reservations.module.css';
 
 function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
@@ -36,11 +41,50 @@ export function HotelReservationDetails({
     polled.phase === 'expired' && polled.booking?.status === 'PENDING_PAYMENT'
       ? 'EXPIRED'
       : polled.booking?.status;
-  const currentStatus = polled.phase === 'unavailable' ? undefined : polledStatus ?? booking?.status;
+  const currentStatus =
+    polled.phase === 'unavailable'
+      ? booking?.status === 'PENDING_PAYMENT'
+        ? undefined
+        : booking?.status
+      : polledStatus ?? booking?.status;
   const bookingReference = polled.booking?.bookingReference ?? booking?.bookingReference;
   const holdExpiresAt = polled.booking?.holdExpiresAt ?? booking?.holdExpiresAt;
   const canPay = currentStatus === 'PENDING_PAYMENT' && polled.phase !== 'unavailable';
   const friendly = detail.error ? toFriendlyError(detail.error) : null;
+
+  function onCancelled(result: HotelCancellationResult) {
+    void detail.mutate(
+      (current) =>
+        current
+          ? {
+              ...current,
+              status: result.booking.status,
+              group: 'CANCELLED',
+              holdExpiresAt: null,
+              bookingReference: result.booking.bookingReference,
+              refund: result.refund
+                ? { status: result.refund.status, amountCents: result.refund.amountCents }
+                : null,
+            }
+          : current,
+      { revalidate: false },
+    );
+  }
+
+  function onCancellationPendingRefund() {
+    void detail.mutate(
+      (current) =>
+        current
+          ? {
+              ...current,
+              status: 'CANCELLED',
+              group: 'CANCELLED',
+              holdExpiresAt: null,
+            }
+          : current,
+      { revalidate: false },
+    );
+  }
 
   if (!booking && detail.isLoading) {
     return (
@@ -137,6 +181,13 @@ export function HotelReservationDetails({
           <p><StatusBadge status={currentStatus} /></p>
         </Alert>
       ) : null}
+
+      <HotelReservationCancellation
+        id={id}
+        bookingStatus={booking.status}
+        onCancelled={onCancelled}
+        onCancellationPendingRefund={onCancellationPendingRefund}
+      />
 
       {polled.phase === 'unavailable' ? (
         <Alert variant="warning" title="Reservation status is unavailable">
