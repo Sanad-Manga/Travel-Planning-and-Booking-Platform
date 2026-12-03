@@ -6049,3 +6049,17 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+================================================
+Date: 2026-12-03
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: HTL-03, HTL-04, HTL-05, HTL-06 (SCRUM-199, M2: hotel rooms, availability, blocking and delete)
+
+Prompt:
+Frontend: build /hotel/rooms and /hotel/rooms/[roomId] for the hotel moderator: add and edit rooms, set availability, block dates and delete rooms. Acceptance: room form validates; availability and blocking work; delete needs confirmation and handles a backend refusal. Needs SCRUM-198 (now merged). When the assistant found that the backend had no way to list a hotel's rooms, open one room, or see its availability ranges with their ids (needed to change a range), I chose to add two read endpoints in the hotels module, which I am the main author of.
+
+How the output was used:
+Backend: GET /api/hotels/:id/rooms (paginated RoomResponseDto, ordered by name, active and inactive) and GET /api/hotels/:id/rooms/:roomId (RoomDetailsResponseDto with availability ranges and blocks, each with its id), both own-hotel moderator only with the same 403/404 rules as the other room routes, Swagger docs and test/room-reads.e2e-spec.ts (9 tests, including that the public .../rooms/available route still wins over :roomId; a comment in the controller explains the controller order). Regenerated frontend/openapi/openapi.json and schema.d.ts. Frontend: api/rooms.ts; features/hotels/rooms with roomFormRules.ts (zod rules matching the backend limits; the price is typed as money and turned into integer cents on the digits, not with floats), RoomForm (add; edit keeps name and type read-only; a 409 shows "already exists" on the name field), DateRangeForm (start and end date, end after start, 409 explained per action), RoomsList (DataTable with type, beds, guests, price and sale status, empty state, add form, opens the new room), RoomDetail (edit details, list and add bookable dates, change a range by its id, list and add blocked dates, take off sale or back on sale, delete with a confirmation; when the backend refuses to delete a booked room it offers to take it off sale instead; "Room not found" for another hotel's room); pages app/hotel/rooms and app/hotel/rooms/[roomId], which take priority over the /hotel/[section] placeholder. A file named roomForm.ts clashed with RoomForm.tsx on Windows (case-insensitive file names) and was renamed roomFormRules.ts.
+Verification: frontend typecheck, lint clean, vitest 1138/1138 (22 new tests in three files). Backend lint and typecheck clean, unit tests 1327/1327, all 17 hotel and room e2e files 358/358. Not checked: the room pages in a browser against the real backend, because no hotel moderator login was available; the backend routes were checked by the e2e tests and the pages by component tests with the API mocked.
+================================================
