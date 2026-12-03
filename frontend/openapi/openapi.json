@@ -4342,7 +4342,7 @@
     },
     "/api/hotels/{id}/reservations": {
       "get": {
-        "description": "Read-only, newest first. A hotel moderator may only list the reservations of their own hotel: another, unknown or malformed hotel id answers 403. Each row shows the guest, the stay dates and the status; the booking reference is null while the reservation is still a pending hold. Paginated with the shared page/limit contract (default 10, maximum 50).",
+        "description": "Read-only, newest first. A hotel moderator may only list the reservations of their own hotel: another, unknown or malformed hotel id answers 403. Each row shows the guest, stay dates, status and total amount; the booking reference is null while the reservation is still a pending hold. Optionally filter by status. Paginated with the shared page/limit contract (default 10, maximum 50).",
         "operationId": "HotelReservationsController_list",
         "parameters": [
           {
@@ -4373,6 +4373,22 @@
               "default": 10,
               "type": "number"
             }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter reservations by booking status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "CONFIRMED",
+                "COMPLETED",
+                "EXPIRED",
+                "CANCELLED"
+              ]
+            }
           }
         ],
         "responses": {
@@ -4387,7 +4403,7 @@
             }
           },
           "400": {
-            "description": "Invalid page or limit",
+            "description": "Invalid page, limit or status",
             "content": {
               "application/json": {
                 "schema": {
@@ -16083,6 +16099,15 @@
             "example": "2027-03-13",
             "description": "Check-out day (YYYY-MM-DD), the first day after the stay."
           },
+          "totalCents": {
+            "type": "number",
+            "example": 25500,
+            "description": "Reservation total in cents."
+          },
+          "currency": {
+            "type": "string",
+            "example": "USD"
+          },
           "status": {
             "enum": [
               "PENDING_PAYMENT",
@@ -16101,6 +16126,8 @@
           "guest",
           "checkIn",
           "checkOut",
+          "totalCents",
+          "currency",
           "status"
         ]
       },
