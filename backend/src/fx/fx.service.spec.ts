@@ -101,8 +101,11 @@ class FakeExchangeRateModel {
   }
 }
 
-const TODAY = new Date().toISOString().slice(0, 10);
-const YESTERDAY = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+// The clock is pinned to midday UTC (see beforeEach), so advancing it inside a test never
+// crosses into the next day, whatever time the suite is run.
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+const TODAY = '2026-01-15';
+const YESTERDAY = '2026-01-14';
 const USD = 'USD';
 const EUR = 'EUR';
 const KNOWN_CODES = new Set([USD, EUR, 'ZZZ' /* kept unknown on purpose */]);
@@ -123,6 +126,7 @@ describe('FxService', () => {
   let errorLog: jest.SpyInstance;
 
   beforeEach(() => {
+    jest.useFakeTimers({ now: NOW });
     errorLog = jest
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
@@ -138,6 +142,7 @@ describe('FxService', () => {
 
   afterEach(() => {
     errorLog.mockRestore();
+    jest.useRealTimers();
   });
 
   it('short-circuits when from === to: no provider call, no DB read, amount unchanged', async () => {
@@ -199,27 +204,22 @@ describe('FxService', () => {
   });
 
   it('backs off from retrying a failed fetch for a few minutes, then tries again', async () => {
-    jest.useFakeTimers();
-    try {
-      provider.queue(new Error('FXRatesAPI is down'));
-      await expect(service.convert(1000, USD, EUR)).rejects.toBeInstanceOf(
-        ServiceUnavailableException,
-      );
-      expect(provider.calls).toBe(1);
+    provider.queue(new Error('FXRatesAPI is down'));
+    await expect(service.convert(1000, USD, EUR)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(provider.calls).toBe(1);
 
-      // Still within the backoff window: goes straight to "nothing cached" without another fetch.
-      await expect(service.convert(1000, USD, EUR)).rejects.toBeInstanceOf(
-        ServiceUnavailableException,
-      );
-      expect(provider.calls).toBe(1);
+    // Still within the backoff window: goes straight to "nothing cached" without another fetch.
+    await expect(service.convert(1000, USD, EUR)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(provider.calls).toBe(1);
 
-      jest.advanceTimersByTime(5 * 60_000 + 1);
-      provider.queue({ base: USD, rateDate: TODAY, rates: { EUR: 0.9 } });
-      const result = await service.convert(1000, USD, EUR);
-      expect(result).toEqual({ amount: 900, rateDate: TODAY });
-      expect(provider.calls).toBe(2);
-    } finally {
-      jest.useRealTimers();
-    }
+    jest.advanceTimersByTime(5 * 60_000 + 1);
+    provider.queue({ base: USD, rateDate: TODAY, rates: { EUR: 0.9 } });
+    const result = await service.convert(1000, USD, EUR);
+    expect(result).toEqual({ amount: 900, rateDate: TODAY });
+    expect(provider.calls).toBe(2);
   });
 });
