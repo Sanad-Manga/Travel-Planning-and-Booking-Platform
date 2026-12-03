@@ -6049,3 +6049,12 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: Copilot SDK
+Related Requirement: FLT-30 (SCRUM-205)
+Prompt:
+Implement the airline moderator “My flights” page at /airline/flights on a new branch from the latest origin/develop, using the existing GET /flights/mine contract. Show all flights for the moderator’s airline, including Scheduled, Cancelled and Departed, with status badges and pagination; include a useful empty state. Use generated API types and existing airline-area patterns, add focused tests, verify the list at phone width, update AI_PROMPTS.txt, commit the logical changes separately, push the branch, and provide a detailed PR description.
+How the output was used:
+Added the generated-type-based /api/flights/mine helper and /airline/flights page. The list shows all returned statuses, route, departure and arrival in airport-local time, status badges and links to the existing flight view; it includes pagination, empty/loading/error states, and a client retry fallback after a server-side 401. Added “My flights” to airline navigation. No backend/API changes were needed. The focused FLT-30 tests passed (17 tests); full frontend validation passed: 1,127 tests across 132 files, typecheck, lint and production build. Visually checked the list at 375px with temporary sample API data because the backend was unavailable; there was no horizontal page overflow.
