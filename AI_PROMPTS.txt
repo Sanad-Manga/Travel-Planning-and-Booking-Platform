@@ -6049,3 +6049,12 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+Date: 2026-12-03
+Student: Ahmed Sanad
+Tool: Copilot
+Related Requirement: HTL-20/17
+Prompt:
+Implement the hotel reservations list and server-loaded reservation details, including Upcoming, Past and Cancelled groups, pending-payment countdown and payment link, room and guest breakdown, confirmation reference, and notification state.
+How the output was used:
+Used the output to add the authenticated hotel reservations list and server-loaded details page, link the bookings hub to the new pages, and add focused tests. The backend list, details, payment confirmation and notification endpoints were reused.
