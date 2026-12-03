@@ -12,11 +12,11 @@ import {
   AuthenticatedUser,
   CurrentUser,
   ErrorResponseDto,
-  PaginationDto,
   Role,
   Roles,
 } from '../common';
 import { HotelReservationsPageDto } from './dto/hotel-reservation-list.dto';
+import { HotelReservationsQueryDto } from './dto/hotel-reservations-query.dto';
 import { HotelBookingsService } from './hotel-bookings.service';
 
 /**
@@ -37,12 +37,12 @@ export class HotelReservationsController {
     summary: 'List reservations for my hotel (HTL-22)',
     description:
       'Read-only, newest first. A hotel moderator may only list the reservations of their own hotel: another, ' +
-      'unknown or malformed hotel id answers 403. Each row shows the guest, the stay dates and the status; ' +
-      'the booking reference is null while the reservation is still a pending hold. Paginated with the shared ' +
-      'page/limit contract (default 10, maximum 50).',
+        'unknown or malformed hotel id answers 403. Each row shows the guest, stay dates, status and total amount; ' +
+        'the booking reference is null while the reservation is still a pending hold. Optionally filter by status. ' +
+        'Paginated with the shared page/limit contract (default 10, maximum 50).',
   })
   @ApiOkResponse({ type: HotelReservationsPageDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid page or limit' })
+  @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid page, limit or status' })
   @ApiForbiddenResponse({
     type: ErrorResponseDto,
     description: "Not a hotel moderator, or not the moderator's own hotel",
@@ -50,8 +50,8 @@ export class HotelReservationsController {
   list(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
-    @Query() pagination: PaginationDto,
+    @Query() query: HotelReservationsQueryDto,
   ): Promise<HotelReservationsPageDto> {
-    return this.bookings.listForHotel(id, user, pagination);
+    return this.bookings.listForHotel(id, user, query);
   }
 }

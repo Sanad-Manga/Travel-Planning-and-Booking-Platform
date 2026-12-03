@@ -21,7 +21,6 @@ import {
   isCalendarDate,
   NotificationType,
   PaginatedResponse,
-  PaginationDto,
   PLATFORM_CURRENCY,
   Role,
   toPaginated,
@@ -38,6 +37,7 @@ import { HotelBookingResponseDto } from './dto/hotel-booking-response.dto';
 import { HotelBookingSummaryDto, HotelOfBooking } from './dto/hotel-booking-summary.dto';
 import { MyHotelBookingsQueryDto } from './dto/my-hotel-bookings-query.dto';
 import { HotelReservationsPageDto } from './dto/hotel-reservation-list.dto';
+import { HotelReservationsQueryDto } from './dto/hotel-reservations-query.dto';
 import { coversStay, nightsBetween, rangeOverlaps, stayTotalCents, todayUtc } from './hotel-availability.rules';
 import { groupFilter, groupSort } from './hotel-booking-groups';
 import { HotelsService } from './hotels.service';
@@ -390,7 +390,7 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
   async listForHotel(
     hotelId: string,
     actor: AuthenticatedUser,
-    pagination: PaginationDto,
+    query: HotelReservationsQueryDto,
   ): Promise<HotelReservationsPageDto> {
     if (actor.role !== Role.HOTEL_MODERATOR) {
       throw new ForbiddenException('Only a hotel moderator can view hotel reservations');
@@ -399,9 +399,12 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
       throw new ForbiddenException('You can only view reservations for your own hotel');
     }
 
-    const page = pagination.page ?? DEFAULT_PAGE;
-    const limit = pagination.limit ?? DEFAULT_PAGE_SIZE;
-    const filter = { hotelId: new Types.ObjectId(hotelId) };
+    const page = query.page ?? DEFAULT_PAGE;
+    const limit = query.limit ?? DEFAULT_PAGE_SIZE;
+    const filter = {
+      hotelId: new Types.ObjectId(hotelId),
+      ...(query.status ? { status: query.status } : {}),
+    };
 
     const [rows, total] = await Promise.all([
       this.bookings
@@ -409,11 +412,11 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
         .sort({ createdAt: -1, _id: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
-        .select('userId checkIn checkOut status bookingReference')
+        .select('userId checkIn checkOut status bookingReference totalCents currency')
         .lean<
           Pick<
             HotelBookingLean,
-            '_id' | 'userId' | 'checkIn' | 'checkOut' | 'status' | 'bookingReference'
+            '_id' | 'userId' | 'checkIn' | 'checkOut' | 'status' | 'bookingReference' | 'totalCents' | 'currency'
           >[]
         >()
         .exec(),
@@ -436,6 +439,8 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
         },
         checkIn: row.checkIn,
         checkOut: row.checkOut,
+        totalCents: row.totalCents,
+        currency: row.currency,
         status: row.status,
       })),
       total,

@@ -6075,6 +6075,15 @@ Used the README steps and the one-line change after reading them. The install fa
 Date: 2026-12-03
 Student: Hessain Elrefaey
 Tool: Copilot SDK in VS Code
+Related Requirement: HTL-22 (SCRUM-136, SCRUM-134)
+Prompt:
+Build the hotel moderator reservations page at /hotel/reservations. Show a paginated list for the moderator's own hotel with a status filter, guest, stay dates, reservation status and total amount formatted with the shared money helper. Show an empty state and use the existing GET /api/hotels/:id/reservations endpoint. Add focused frontend tests and update AI_PROMPTS.txt.
+How the output was used:
+Added the moderator reservations page and typed client API helpers. The existing backend endpoint was extended with a validated BookingStatus filter and the reservation total/currency fields required to display money correctly; pagination and hotel-ownership filtering remain server-side. The table uses the shared responsive DataTable, StatusBadge, Pagination and formatMoney components. Updated the API documentation and generated OpenAPI snapshot/types.
+Verification: frontend npm run lint, npm run typecheck and npm run build pass; `npm test -- --maxWorkers=2` passes (130 files, 1,121 tests); backend npm run lint and npm run build pass; from `backend/`, `$env:MONGOMS_SYSTEM_BINARY='E:\bin\mongod.exe'; npm run test:e2e -- --runInBand test/hotel-moderator-reservations.e2e-spec.ts` passes (17 tests). The 375 px browser check remains unverified because no hotel-moderator test account is available in this environment. No live reservation data was modified.
+Date: 2026-12-03
+Student: Hessain Elrefaey
+Tool: Copilot SDK in VS Code
 Related Requirement: HTL-08 (SCRUM-136, SCRUM-134)
 Prompt:
 Implement HTL-08 on a new branch from latest develop: add the hotel moderator room-status page at /hotel/status. Let the moderator select an inclusive date range, show each room's per-date Available, Booked (with reservation reference when assigned), or Blocked status, and include loading, error/retry, and empty states. Use the existing GET /api/hotels/:id/availability endpoint and generated API types. Add focused tests and AI_PROMPTS.txt entry; test, commit, push, and provide the frontend-template PR description.

@@ -861,7 +861,7 @@ export interface paths {
         };
         /**
          * List reservations for my hotel (HTL-22)
-         * @description Read-only, newest first. A hotel moderator may only list the reservations of their own hotel: another, unknown or malformed hotel id answers 403. Each row shows the guest, the stay dates and the status; the booking reference is null while the reservation is still a pending hold. Paginated with the shared page/limit contract (default 10, maximum 50).
+         * @description Read-only, newest first. A hotel moderator may only list the reservations of their own hotel: another, unknown or malformed hotel id answers 403. Each row shows the guest, stay dates, status and total amount; the booking reference is null while the reservation is still a pending hold. Optionally filter by status. Paginated with the shared page/limit contract (default 10, maximum 50).
          */
         get: operations["HotelReservationsController_list"];
         put?: never;
@@ -3526,6 +3526,13 @@ export interface components {
              * @example 2027-03-13
              */
             checkOut: string;
+            /**
+             * @description Reservation total in cents.
+             * @example 25500
+             */
+            totalCents: number;
+            /** @example USD */
+            currency: string;
             /**
              * @example CONFIRMED
              * @enum {string}
@@ -8810,6 +8817,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                /** @description Filter reservations by booking status. */
+                status?: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
             };
             header?: never;
             path: {
@@ -8827,7 +8836,7 @@ export interface operations {
                     "application/json": components["schemas"]["HotelReservationsPageDto"];
                 };
             };
-            /** @description Invalid page or limit */
+            /** @description Invalid page, limit or status */
             400: {
                 headers: {
                     [name: string]: unknown;

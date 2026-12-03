@@ -208,9 +208,11 @@ describe('hotel moderator reservations (HTL-22) over HTTP', () => {
         'bookingReference',
         'checkIn',
         'checkOut',
+        'currency',
         'guest',
         'id',
         'status',
+        'totalCents',
       ]);
       expect(Object.keys(first.guest as object).sort()).toEqual(['name', 'userId']);
       expect(first.id).toBe(bookingIds[0].toString());
@@ -219,6 +221,8 @@ describe('hotel moderator reservations (HTL-22) over HTTP', () => {
       expect(first.checkOut).toBe('2027-03-13');
       expect(first.status).toBe(BookingStatus.CONFIRMED);
       expect(first.bookingReference).toBe('HTL-0000000000000000');
+      expect(first.totalCents).toBe(25_500);
+      expect(first.currency).toBe('USD');
     });
 
     it('never leaks a pending hold reference and shows the second guest name', async () => {
@@ -236,6 +240,19 @@ describe('hotel moderator reservations (HTL-22) over HTTP', () => {
       const response = await getReservations(hotelId, undefined, 'limit=50').expect(200);
       expect(response.body.items).toHaveLength(12);
       expect(response.body.totalPages).toBe(1);
+    });
+
+    it('filters by reservation status before paginating', async () => {
+      const response = await getReservations(hotelId, undefined, 'status=PENDING_PAYMENT').expect(200);
+
+      expect(response.body).toMatchObject({ page: 1, limit: 10, total: 1, totalPages: 1 });
+      expect(response.body.items).toHaveLength(1);
+      expect(response.body.items[0]).toMatchObject({
+        id: bookingIds[11].toString(),
+        status: BookingStatus.PENDING_PAYMENT,
+        totalCents: 25_500,
+        currency: 'USD',
+      });
     });
 
     it('returns an empty page for a hotel that has no reservations', async () => {
@@ -271,6 +288,7 @@ describe('hotel moderator reservations (HTL-22) over HTTP', () => {
       ['limit=51', 'limit'],
       ['limit=0', 'limit'],
       ['limit=abc', 'limit'],
+      ['status=INVALID', 'status'],
     ])('%s is a field-level 400', async (query, field) => {
       const response = await getReservations(hotelId, undefined, query).expect(400);
       expect((response.body as { details: { field: string }[] }).details.map((detail) => detail.field)).toContain(field);
@@ -283,7 +301,7 @@ describe('hotel moderator reservations (HTL-22) over HTTP', () => {
       expect(operation).toBeDefined();
       expect(operation!.security).toEqual([{ cookie: [] }]);
       expect((operation!.parameters ?? []).map((parameter) => ('name' in parameter ? parameter.name : ''))).toEqual(
-        expect.arrayContaining(['id', 'page', 'limit']),
+        expect.arrayContaining(['id', 'page', 'limit', 'status']),
       );
       expect(operation!.responses['200']).toBeDefined();
       expect(operation!.responses['400']).toBeDefined();
