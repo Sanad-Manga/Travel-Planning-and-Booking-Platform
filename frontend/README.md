@@ -113,6 +113,8 @@ separately. The hook owns `page` and `limit`, requests ten rows at a time and re
 `Page<Row>` as `data`. `data` is undefined until the current request has a result. `setPage` accepts
 whole pages within the known range. A different path or filter starts at page one. After a
 successful mutation, `await list.revalidate()` refreshes the visible page and recovers if it disappeared.
+When a server component already loaded the first page, pass it as the third `initialData` argument. The
+hook uses it for page one without making a duplicate request; later pages still load from the endpoint.
 
 ```tsx
 'use client';

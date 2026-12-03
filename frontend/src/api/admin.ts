@@ -33,3 +33,16 @@ export type CreatedModerator = ResponseOf<'/api/admin/moderators', 'post'>;
 export function createModerator(body: CreateModeratorBody): Promise<CreatedModerator> {
   return api('/api/admin/moderators', { method: 'POST', body, retryOn401: false });
 }
+
+export const adminBookingsPath = '/api/admin/bookings';
+export type AdminBooking = ResponseOf<typeof adminBookingsPath>['items'][number];
+export type BookingFilters = Pick<QueryOf<typeof adminBookingsPath>, 'type' | 'status' | 'dateFrom' | 'dateTo'>;
+export type ProviderType = ProviderQuery['type'];
+
+export function deactivateProvider(type: ProviderType, id: string): Promise<ResponseOf<'/api/admin/providers/{type}/{id}/deactivate', 'patch'>> {
+  return api(`${adminProvidersPath}/${type}/${encodeURIComponent(id)}/deactivate`, { method: 'PATCH', retryOn401: false });
+}
+
+export function reactivateProvider(type: ProviderType, id: string): Promise<ResponseOf<'/api/admin/providers/{type}/{id}/reactivate', 'patch'>> {
+  return api(`${adminProvidersPath}/${type}/${encodeURIComponent(id)}/reactivate`, { method: 'PATCH', retryOn401: false });
+}

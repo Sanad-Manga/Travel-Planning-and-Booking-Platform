@@ -57,6 +57,25 @@ export class FlightDetailsCabinDto {
   baggageAllowance: FlightCabinBaggageAllowanceDto;
 }
 
+export class FlightBaggagePolicyDto {
+  @ApiProperty({
+    example: 2,
+    description:
+      'Most extra bags one passenger may add on each flight segment (0 = extra bags are not offered)',
+  })
+  maxExtraBags: number;
+
+  @ApiProperty({
+    example: 3000,
+    description:
+      'Price of one extra bag per passenger per flight segment, in integer cents',
+  })
+  extraBagPriceCents: number;
+
+  @ApiProperty({ example: 'USD' })
+  currency: string;
+}
+
 export class FlightCancellationTierDto {
   @ApiProperty({
     example: 14,
@@ -133,6 +152,14 @@ export class FlightDetailsResponseDto {
 
   @ApiProperty({ type: [FlightDetailsCabinDto] })
   cabins: FlightDetailsCabinDto[];
+
+  @ApiProperty({
+    type: FlightBaggagePolicyDto,
+    nullable: true,
+    description:
+      'The airline extra-bag policy, or null when the airline does not sell extra bags',
+  })
+  baggagePolicy: FlightBaggagePolicyDto | null;
 
   @ApiProperty({ type: FlightCancellationPolicyDto })
   cancellationPolicy: FlightCancellationPolicyDto;

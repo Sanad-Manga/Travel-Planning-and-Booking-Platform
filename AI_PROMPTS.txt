@@ -2363,6 +2363,53 @@ checks passed. Updated the Admin README with final verification results.
 
 ================================================
 Date: 2026-11-19
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: SCRUM-99 / ACC-17
+Prompt:
+Synchronize the dedicated ACC-17 worktree and implement an admin-only,
+read-only unified Flight and Hotel booking list. Add filters, global pagination,
+Swagger, unit and real AppModule tests, and documentation. Publish only after
+verification. Leave the PR for independent review and preserve GH-116.
+How the output was used:
+Verified the Jira description and checklist. Reused the local
+feature/ACC-17-admin-bookings branch, which had no matching remote. Fetched and
+fast-forwarded local develop in a separate clean worktree, then fast-forwarded
+ACC-17 from 1316126 to da2fd31998dadef0f49afc5560a21edb5fce8faf.
+Added GET /api/admin/bookings through AdminModule and the existing role and
+authentication guards. MongoDB filters, unions, sorts and paginates booking
+projections, then the service fetches related names and flight dates for that
+page. Date filters use inclusive UTC creation dates for both collections since
+Jira did not define the date field. Flight dates preserve round-trip and legacy
+behavior, hotel dates remain calendar strings, and missing references and
+associated display values are nullable. Responses exclude passenger and payment
+details. The endpoint performs no booking, inventory or payment writes.
+Verification:
+Focused unit 6/6 and E2E 36/36 (one suite each). Full Jest 1,194/1,194 (83 suites).
+Full E2E 1,585/1,586 (62 passing suites, 1 failing suite, no skipped tests).
+The single failure is the GEN-05 Swagger completeness assertion because its
+existing shared pagination table has no ACC-17 row. Requested authorization for
+one fixture-table entry. Build, ESLint and whitespace checks passed.
+Protected production modules, dependencies, shared contracts and GH-116 were
+untouched. The work remains uncommitted and unpushed with the shared verification
+pending. No PR or Jira changes.
+
+Date: 2026-11-19
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: SCRUM-99 / ACC-17
+Prompt:
+Register ACC-17 in the shared pagination suite with the existing 25 synthetic
+flight bookings. Rerun verification, then commit and push the feature branch.
+How the output was used:
+Added a single admin route entry to the shared pagination table. The existing
+assertions verified 25 bookings on pages of 10, 10 and 5 with no duplicates or
+omissions. Shared pagination passed 251/251, focused ACC-17 passed 6/6 unit and
+36/36 E2E, full Jest passed 1,194/1,194 across 83 suites, and full E2E passed
+1,600/1,600 across 63 suites. No tests were skipped. Build, ESLint and whitespace
+checks passed. Updated the Admin README with final verification results.
+
+Date: 2026-11-19
 Student: Hessain Elrefaey
 Tool: OpenCode (DeepSeek V4.1 Flash Free)
 Related Requirement: HTL-22 (hotel moderator views reservations for their hotel)
@@ -5758,6 +5805,17 @@ Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest ru
 Date: 2026-11-28
 Student: Mohamed Walid
 Tool: OpenAI Codex
+Related Requirement: SCRUM-156 / FLT-01 / HTL-01 / ACC-15
+Prompt:
+Build the ADMIN provider page for paginated airline and hotel lists, validated creation, and confirmed status changes.
+Use the existing contracts and theme, verify the workflow, and publish the independent feature branch for manual review.
+How the output was used:
+Added the provider page and forms with paginated country and city selection.
+Extended the existing admin API and added typed airline and hotel creation calls.
+Used shared confirmation, refreshed state after mutations, and kept existing moderator functionality.
+Verification:
+90 focused tests and 701 full-suite tests passed. ESLint, TypeScript, production build and Git whitespace checks passed.
+Edge passed at five widths in both themes using synthetic HTTP responses. Live provider mutations were not tested.
 Related Requirement: SCRUM-161 / GEN-17 / ACC-04 / ACC-11
 Prompt:
 Build the guarded admin shell, centralized navigation and server-rendered dashboard from the latest develop.
@@ -5814,6 +5872,37 @@ Tests written first and watched fail. Added /itineraries/[id], loaded on the ser
 Verification: npm run lint, typecheck, test and build run in frontend/. Checked in a browser against the real backend on a throwaway database at 375 px and 1280 px: add, move across city groups, open the inline editor, delete; the server HTML contains the days. On 2026-11-29, after SCRUM-185 was merged, the commits were copied onto a fresh branch from develop; lint, typecheck, 793 tests and the build passed again, and the browser check was repeated, now also covering light mode, an unsaved day edit kept during a move, the delete dialog text, logout, and an admin account being refused.
 
 Date: 2026-11-29
+Student: Hessain Elrefaey
+Tool: Copilot SDK
+Related Requirement: HTL-02, HTL-15, HTL-24
+Prompt:
+User provided the HTL-02/15/24 ticket specification and asked: "can u do this ticket and dont go out of the theme or the rules in the read me in the front end".
+How the output was used:
+Added the hotel details route with server-loaded profile and date-based rooms, hotel photos, amenities, policies, reviews and moderator replies. Added typed hotel/review/room/booking API functions, date validation, room selection with per-room adult/child allocation, booking creation and checkout navigation. Extended usePaginated to accept server-loaded first-page data without duplicating the request, with tests and README documentation.
+Verification: In frontend/, npm run typecheck, npm run lint and npm run build passed; npm test -- --run src/api/hotels.test.ts src/api/usePaginated.test.tsx src/features/hotels/hotelDetails.test.ts src/features/hotels/HotelDetailsClient.test.tsx "src/app/hotels/[id]/page.test.tsx" passed (18 tests). Browser smoke check used local fixtures, confirmed the detail/reviews/room display and booking redirect, and measured no horizontal overflow at 375 px.
+Follow-up review on 2026-11-30 (the student pointed out that not every checklist item had been covered): the earlier "backend was unavailable" and "801 passed, 3 failed in TierEditor" notes were rechecked. The TierEditor failure was a flake and did not repeat: full npm test passes 93 files / 815 tests. Ran the real stack (throwaway MongoDB as a single-node replica set, NestJS production build on :3001, Next dev on :3000) with seeded users, reviews and Nile Grand rooms free 2027-03-10 to 2027-03-13: GET /api/hotels/:id?checkIn&checkOut, /reviews and /rooms/available all returned real data, including review authors and the moderator reply; a real login and POST /api/hotel-bookings returned 201 and navigated to /checkout/hotel/:id (that page stops at the missing NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, as designed). Added the missing tests first: review skeleton/empty/error+retry/pagination, room empty/error+retry, booking field errors, and the page's no-session and failed-server fallback (unexpected errors still rethrow). Two findings fixed after failing tests: booking 400 `details[]` now mark the check-in/check-out inputs and the room panel, and a null review summary no longer falls back to a stale profile rating. Six CDP scenarios at 375 px pass with scrollWidth 375: profile/rooms, no dates, unknown hotel, invalid dates, reviews error+retry, and login through booking to checkout.
+Date: 2026-11-30
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: FLT-12 (SCRUM-163)
+Prompt:
+Implement the round-trip selection ticket (FLT-12 / SCRUM-163) on a new branch cut from the latest origin/develop, not from the merged flight-search branch. Acceptance criteria: the return search starts from the chosen outbound, both selections are shown before continuing, going Back keeps the choice, and the flow is tested end to end, at 375 px, with the PR title naming FLT-12 and SCRUM-163. One commit per logical step, then push and give the PR description.
+How the output was used:
+The student was asked where Continue should lead before any code was written, because /flights/[id]/book belongs to the passenger-details ticket and does not exist yet. The student chose to link to the planned route and accept the 404 until that ticket lands, so the selection is carried in the link instead of being dropped at the end of the results page.
+Steps were added tests first, watched fail. New selection.ts normalises a search item or flight details into one summary shape, finds the chosen cabin, refuses returns that depart before the outbound lands, totals both fares, and builds /flights/<outboundId>/book?cabinClass=…&passengers=…&returnId=…&returnCabinClass=…. searchParams.ts gained the selection model, URL read/write and buildSearchHref, validating 24-hex ids and cabin names so a hand-edited URL is ignored rather than sent to the API. FlightSearchPanel now runs step 1 (outbound cabins) and step 2 (returns filtered by the chosen outbound, with a note when earlier returns are hidden), then shows "Your trip" with both legs, the total and Continue; a chosen leg that has scrolled off the current page is re-read from GET /api/flights/:id. FlightSearch keeps both legs in the address bar with router.replace, a new search clears them, and Back or a reload restores them. FlightResultCard got per-cabin Select/Selected buttons, and globals.css got one FLT-12 block.
+Verification: in frontend/, npm run lint, typecheck, test (807 tests, 90 files) and build pass, and the flights tests run 36/36. Checked in a browser against the real backend: chose ZT100 CAI→JFK Economy, saw the outbound summary and only the JFK→CAI return, chose ZT101 Economy, saw both legs and $900.00 for 1 passenger, followed Continue to the planned booking URL, went Back and both legs and the total were still there, and reloaded the URL to confirm the summary came back from the selection alone. The shared dev database has no JFK departure, so a temporary ZT101 return flight was inserted for the check and deleted afterwards (the original data was verified unchanged). At 375 px there is no horizontal scroll and the two summaries and Continue fit without clipping.
+Date: 2026-12-01
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BLG-02, BLG-08, BLG-09 (SCRUM-193 review fix)
+
+Prompt:
+Review on SCRUM-193: the error state of the blog list has no Retry. Every error state needs one; because the list is server-rendered, use a "Try again" link to the same URL or a client component that calls router.refresh(), and add a test that it is present.
+
+How the output was used:
+Added features/blog/RetryAlert.tsx, a small client component that shows the shared Alert with its "Try again" button and calls router.refresh(), so the server renders the same path and query again without a full reload. BlogResults uses it for both /blog and /blog/tag/[tag]. Tests: the /blog error test now opens ?q=nile&page=2, checks the button and that it refreshes instead of navigating; a new tag-page test checks the same on a backend failure.
+Verification: lint and typecheck clean, vitest 807/807 passed. In the browser with the backend stopped, /blog?q=nile&page=2 showed the error with Try again; after starting the backend, clicking it reloaded the same URL and showed the search result instead of the error.
+Date: 2026-11-29
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
 Related Requirement: BLG-02 (SCRUM-194, M2: blog post page)
@@ -5860,6 +5949,13 @@ Verification: npm run lint, npm run typecheck, npm run build clean; npm test 75 
 Date: 2026-12-01
 Student: Mohamed Walid
 Tool: OpenAI Codex
+Related Requirement: SCRUM-156 / PR #237 CI repair
+Prompt:
+Synchronize the existing provider branch with develop and repair official CI without changing its scope.
+Preserve merged accounts, moderator creation, API contracts, navigation and all regression coverage.
+How the output was used:
+Consolidated admin test imports and retained both hotel search and provider creation during integration.
+Verification: Node 22.23.5; npm ci, lint, typecheck, 879 tests in 98 files and production build passed.
 Related Requirement: SCRUM-161 / PR #238 CI repair
 Prompt:
 Synchronize the existing dashboard branch with develop and repair the incorrectly integrated homepage.
@@ -5877,3 +5973,112 @@ The frontend typecheck and the backend unit tests failed in CI on the SCRUM-196 
 
 How the output was used:
 Frontend: the GitHub merge of develop kept the Blog and Hotels rows in placeholderPages.test.tsx although both are real pages now, so the test rendered them without searchParams; the list now has only Forgot password. Backend: the FLT-03 test's sample flight departed 2026-12-01 12:30 UTC, and the response reports a passed SCHEDULED flight as DEPARTED, so the test failed from that date; the sample dates moved to December 2027 (same time-zone offsets). Test-only change in the flights module, flagged to its owner. Verification: frontend typecheck, lint, 864 tests passed; backend unit tests 1327/1327 passed.
+Student: Hussein Elrefaey
+Tool: Copilot SDK in VS Code
+Related Requirement: HTL-01 (frontend)
+Prompt:
+Implement HTL-01's hotel moderator home and profile pages in the frontend. Follow the frontend README and existing Harbor/Linen theme, guard the moderator area, load the home on the server, and reuse the shared upload and form-error helpers. Confirm whether the prerequisites need to merge first.
+How the output was used:
+Confirmed the role guard, hotel ownership API, seeded city/country pickers and shared image upload helpers are already on develop. Added the protected hotel-area shell and navigation, server-loaded overview with a browser-session fallback, editable profile form for name/address/country/city/description/star class/amenities, and five-photo upload/delete. Planned rooms, availability, policies, reservations and reviews links resolve to coming-soon pages inside the same shell. Updated the architecture diagram and the existing role-page test; no backend changes, commit or push.
+Verification: frontend `npm run lint`, `npm run typecheck` and `npm run build` passed. `npm test -- --maxWorkers=4` passed 836 tests; the final focused hotel moderator suite passed 21 tests after the latest changes.
+Real backend and mobile check (2026-12-01): ran a headless Edge CDP suite at 375x812 against the running dev frontend (localhost:3000), the NestJS backend (127.0.0.1:3001) and a disposable local MongoDB (127.0.0.1:27018, database htl11) seeded with Nile Grand Hotel. A local HOTEL_MODERATOR test account linked to that hotel logged in through the real /login form (POST /api/auth/login 200). Both /hotel and /hotel/profile reported window.innerWidth 375, documentElement.scrollWidth 375, body.scrollWidth 375, no element overflowing the viewport, and every input/select/textarea/file/button inside the viewport; the hotel navigation is an intentional horizontal scroller (clientWidth 341, scrollWidth 639, overflow-x auto) that scrolls to the last link without widening the page. Profile save: edited the description in the UI, Save profile sent PATCH /api/hotels/:id 200 and showed "Hotel profile saved."; a full reload returned the saved text, /hotel showed it too, and restoring the original description also survived a reload. Photos: uploaded a 480x320 PNG, POST /api/hotels/:id/photos 201 and the counter went 0 -> 1; after a reload the preview loaded from /uploads; deleting through the confirm dialog sent DELETE 204, the counter returned to 0, and a reload showed no preview. The hotel was restored to its original description and photo count afterwards.
+Checklist evidence (2026-12-01): with the dev server stopped for the gates, `npm run lint` and `npm run typecheck` exited 0, `npm test -- --maxWorkers=4` passed 110 files / 935 tests, and `npm run build` completed; an unbounded worker test run hit Node's out-of-memory on this machine, so the capped run is the recorded result. Further headless Edge checks: deleting the access-token cookie made the server preload return 401 and the page showed the loading skeleton while the browser refreshed with its httpOnly refresh token; a held profile request answered with 500 produced the "Something went wrong on our side." alert and a working Try again button that refetched GET /api/hotels/:id 200 and restored the form; a real backend PATCH 400 (starRating 9) showed "starRating must not be greater than 5" under the Star class select with aria-invalid. All seven hotel pages (/hotel, /hotel/profile, /hotel/rooms, /hotel/status, /hotel/policies, /hotel/reservations, /hotel/reviews) rendered at 375 px with scrollWidth 375 and no overflow; the coming-soon sections showed their EmptyState, and a profile with no photos showed "0 of 5 uploaded" with no previews. No currency or flight time appears on these pages, so formatMoney/formatInZone do not apply. There are no tokens in web storage (sessionStorage only holds the non-secret pending-action path), and no secrets or console.log in the changed files. The shared files touched are AI_PROMPTS.txt, docs/architecture/03-frontend-components.md, frontend/src/api/hotels.ts and frontend/src/app/roleHomePages.test.tsx; the rest is under the hotel moderator feature and its route files. The branch was rebased onto the latest origin/develop (baaa3ff) and all four gates were rerun before pushing, so the branch-base box is satisfied. No open PR exists for this branch, so no checklist boxes were ticked.
+
+Date: 2026-12-02
+Student: Mohamed Walid
+Tool: OpenAI Codex
+Related Requirement: ACC-17 / SCRUM-157
+Prompt:
+Implement the read-only admin all-bookings page from current develop in the dedicated
+feature worktree. Reuse generated API types, auth, table, pagination and formatting;
+combine type/status/UTC creation-date filters, validate dates, preserve navigation,
+test against disposable real backend data and check phone widths. Commit and push;
+prepare the official frontend PR description without opening a PR or modifying Jira.
+How the output was used:
+Safely synchronized the existing ACC-17 branch, preserving remote history and prompt
+entries. Added /admin/bookings, typed endpoint exports, accessible filter validation,
+read-only flight/hotel rows, shared loading/error/Retry/empty states and navigation.
+Kept backend files identical to develop; preserved Accounts and moderator functions.
+PR #237 remains open, so Providers stays unavailable. Updated the route diagram/viewer.
+Verification: portable Node 22.23.5 / npm 10.9.9; clean frontend install, lint,
+typecheck, 981 tests in 108 files and production build passed. Focused tests: 71/71.
+Real unchanged NestJS + disposable MongoDB 8.2.7: 20 checks with 24 synthetic bookings.
+Fresh headless Edge checked real login, filters, pagination, empty/invalid states,
+keyboard focus, UTC/hotel dates and all fields at 320/375/768/1024/1280 px in light/dark
+with reduced motion, long names/references and large amounts; no page overflow.
+Git whitespace checks passed. No shared database, real payments or emails used.
+Local CI-equivalent results only; GitHub Actions is not claimed. No PR or Jira changes.
+Related Requirement: SCRUM-156 / PR #237 navigation integration repair
+Prompt:
+Synchronize with develop, enable Providers in shared admin navigation and repair the obsolete navigation test.
+How the output was used:
+Retained the server dashboard, updated shared-navigation assertions and preserved both sides of hotel API conflicts.
+Verification: Node 22.23.5; npm ci, lint, typecheck, 976 tests in 109 files, build and diff --check passed.
+
+Date: 2026-12-02
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: FLT-17 (SCRUM-164)
+Prompt:
+Implement the flight details ticket (FLT-17 / SCRUM-164) on a new branch cut from the latest origin/develop, not from the stale FLT-17 branch that carries the already-merged backend work. Build /flights/[id] on the public GET /api/flights/:id: airline and flight number, both airports, the local departure and arrival times with their zones, duration, every cabin with its price, seats remaining and baggage allowance, and the airline's cancellation policy. Acceptance: all cabins with prices; local times and zones; Book goes to the booking wizard and a guest signs in first; an unknown flight shows a friendly not-found. Test the page, check 375 px, name FLT-17 and SCRUM-164 in the PR, tick the checklist, add an AI_PROMPTS.txt entry, commit each logical step, push, and give the PR description.
+How the output was used:
+The branch was cut from origin/develop at 93dc2c5 as feature/FLT-17-flight-details-page; the older local and remote feature/FLT-17-flight-details branch was left alone because its only commit is the SCRUM-138 backend change already merged upstream as cd9d6ef (#77), and force-pushing it would rewrite someone else's branch.
+Tests were added first for the parts that decide wording and links; then came the page and client. New flightDetails.ts turns the API answer into plain text ("Sold out", "1 seat left", "2 free checked bags up to 32 kg each"), only treats SCHEDULED flights as bookable, and reads the passengers query without trusting it. The route is a server component: serverApi loads the public flight so it is in the first HTML, a 404 calls notFound(), and a 401 or failed server call falls back to the client so it can offer Retry. FlightDetailsClient reuses formatInZone (showZone), formatMoney, formatDuration, describeTier(tier, "departure"), StatusBadge, Breadcrumbs, PageHeader, Card and EmptyState; it shows loading skeletons, the flight block, one row per cabin with fare per passenger, seats, baggage, a party total when passengers > 1, and the cancellation tiers. Book builds /flights/<id>/book?cabinClass=<class>&passengers=<n> through the existing buildBookingHref; a guest gets loginUrl(target), so after signing in the returnTo is the same booking link. Sold-out cabins and non-SCHEDULED flights show no Book action. A new app/flights/[id]/not-found.tsx makes an unknown or removed flight a flight-specific page with a Search flights action instead of the generic 404, and the client has the same friendly state for a client-side 404. The search result card got an optional detailsHref rendered as "View flight details" (aria-label names the airline and flight), passed by FlightSearchPanel with the party size. globals.css got one FLT-17 block for the details layout and the card footer (shared file, flagged in the PR).
+Verification: in frontend/, npm run lint, typecheck and build pass; npm run test passes 995 tests in 113 files, and the flights tests pass 56/56. Checked against the real local backend and Atlas test data: a temporary future ZT102 (CAI-JFK) was inserted so the Book path could be exercised, then deleted with both its cabins, and the database was verified back to the original single ZT100. On /flights/<ZT102>?passengers=2 the page showed Test Air ZT102, both airports, 20 Dec 2026 14:30 EET and 20 Dec 2026 19:45 GMT-5, 12h 15m, Economy $450.00 with 1 free checked bag and $900.00 for 2, Business $1,200.00 with 2 free bags and $2,400.00 for 2, and the cancellation policy block; as a guest each Book link pointed at /login?returnTo=<the booking link>, and clicking it opened the login page with that returnTo. An unknown id and the deleted flight showed the new Flight not found page with Search flights; the real ZT100 (now DEPARTED) showed its status, both cabins and no Book action. At 375 px there was no horizontal scroll and the cabin rows and Book buttons fit. /flights/<id>/book still does not exist until the passenger-details ticket (SCRUM-165), so the Book link targets the planned route and will 404 there for now, the same accepted decision as FLT-12.
+
+Date: 2026-12-02
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-01 (M2-81, SCRUM-201)
+Prompt:
+Build the airline moderator area: a layout with side navigation, a server-rendered home with flight counts, and a profile page to edit the airline name and code and upload the logo, inside features/airline and the airline route files.
+How the output was used:
+Used the generated layout, home, profile and tests after reading them, following the hotel moderator area's structure. The shared roleHomePages test no longer lists the airline page as a placeholder. Checked by running lint, typecheck and the tests.
+Related Requirement: FLT-08 / FLT-09 (M2-84, SCRUM-204)
+Prompt:
+Build the airline policies page: extra-baggage price and maximum, and cancellation refund tiers with the shared TierEditor, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them. The backend has no read endpoint for the current policies, so the forms start empty and warn that saving replaces the whole policy; saving no tiers asks for confirmation. Checked by running lint, typecheck and the airline tests.
+Related Requirement: FLT-04 / FLT-05 / FLT-06 (M2-83, SCRUM-203)
+Prompt:
+Build the airline flight management page: edit route and times, add and edit cabins, and cancel a flight with confirmation, inside features/airline only.
+How the output was used:
+Used the generated page, forms and tests after reading them; the edit form sends only changed fields, and 409 details are mapped onto fields. Checked by running lint, typecheck and the airline tests.
+
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: FLT-19 (SCRUM-59), FLT-21 (SCRUM-60), FLT-22 (SCRUM-58)
+Prompt:
+Implement the traveller flight booking wizard from the latest origin/develop on a new branch, not on the old backend-only FLT-19/FLT-21/FLT-22 branches. Build /flights/[id]/book with three steps: passenger details (full name, date of birth, passport/ID, validated per passenger), optional extra baggage per passenger (bag count and weight up to the airline maximum, with the fee in the total), and a summary showing the flight, passengers, baggage and total before payment. Confirming must create the 10-minute seat hold and send the traveller to /checkout/flight/[id]. Tell unverified users to verify first and show backend errors such as sold out clearly. Acceptance: hold tested, errors tested, 375 px checked, PR title names the requirement IDs and ticket, checklist ticked, AI_PROMPTS entry added.
+How the output was used:
+The backend already had POST /api/flight-bookings (SCRUM-59), GET /api/flight-bookings/:id (SCRUM-60) and POST /api/flight-bookings/hold (SCRUM-58) merged, but the seats-only hold cannot store passengers or baggage, so the wizard uses POST /api/flight-bookings, which atomically holds the seats, derives ADULT/CHILD/INFANT from each date of birth on the outbound local date, validates the per-segment bag limits and stores the PENDING_PAYMENT booking with holdExpiresAt = now + 10 minutes. The public GET /api/flights/:id exposed the cabin baggage allowance but not the airline extra-bag price and maximum, so FlightBaggagePolicyDto (maxExtraBags, extraBagPriceCents, currency, nullable) was added to FlightDetailsResponseDto; FlightsService now reads AirlinesService.getBaggagePolicy alongside the cancellation tiers, and the flights-search E2E suite asserts both the configured and the null policy. The OpenAPI snapshot and generated schema.d.ts were regenerated with npm run gen:api:file, and the two existing FlightDetails fixtures were updated for the new required field.
+On the frontend, api/flightBookings.ts types POST /api/flight-bookings from the generated document. features/flights/bookingWizard.ts holds the rules away from the UI: calendar-date and age checks, ADULT 12+/CHILD 2-11/INFANT under 2 with at least one adult and no more infants than adults, per-segment baggage limits combined into the strictest maximum, bag weight and count validation, baggage fee (bags x price per bag per segment), fare totals with infants at 10% (matching backend booking-price.ts), request-body building for one-way (flightId/cabinClass) and round trip (two ordered segments), the emailVerified 403 detection, and mapping backend field errors back to the right step. FlightBookingWizard.tsx renders the three steps with the shared Card, TextField, Alert, FormActions, Breadcrumbs, PageHeader, formatMoney and formatInZone, shows the derived fare type as the date is entered, warns unverified users and disables confirm, disables double submission, shows sold-out and other server messages, and pushes /checkout/flight/<booking id> on success. app/flights/[id]/book/page.tsx loads the flight on the server (404 -> notFound, failed call -> client Retry), parses cabinClass/passengers and the optional returnId/returnCabinClass, and wraps the wizard in RequireRole(['USER']). globals.css got one FLT-19/FLT-21/FLT-22 block that stacks to one column at 375 px.
+Verification: backend npm run build passes; frontend npm run lint, typecheck and build pass; npm run test passes 1116 tests in 129 files, with the new wizard rules, wizard and page suites at 31/31. Checked against the real local NestJS backend and Atlas test data: a temporary future ZT900 (CAI-JFK, Economy $450, 20 seats) and a verified USER were inserted, then removed. At 375 px the three steps, fields, bag row, summary and total ($450 fare + $30 bag = $480) had no horizontal overflow; confirming sent POST /api/flight-bookings (201) with the passenger, DOB, passport and 20 kg bag, returned a PENDING_PAYMENT booking whose holdExpiresAt was exactly 10 minutes after createdAt and totalCents 48000, and redirected to /checkout/flight/<id>. The checkout page itself stopped at its existing "Card payments are not set up yet" guard because NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is not configured in this environment, so the hold countdown was verified from the response and database instead. With the cabin set to zero available seats the summary showed "Not enough seats left in flight segment 1" and stayed on the page; with emailVerified=false the verify banner appeared and Confirm was disabled; submitting empty passenger fields showed each field error with aria-invalid. Cleanup deleted the temporary flight, cabins, user and booking and restored the airline's original (absent) baggage policy. No shared database records, real payments or emails were used.
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT (CI fix, fx.service.spec)
+Prompt:
+Fix the red develop CI: make backend/src/fx/fx.service.spec.ts independent of the time of day, test-only change.
+How the output was used:
+Used the change after reading it: the spec now runs on a fixed midday clock with fixed TODAY and YESTERDAY. The failure was reproduced by pinning the clock to 23:58 UTC.
+
+Date: 2026-12-03
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (deployment, SCRUM-214)
+Prompt:
+Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
+How the output was used:
+Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+================================================
+Date: 2026-12-03
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Claude Haiku 5.5 and Claude Sonnet 5.5)
+Related Requirement: PAY-03 (SCRUM-181, M2 S2: refund status component)
+Prompt:
+Frontend only. Build a component that shows the amount and state of a refund on a cancelled booking from GET /api/refunds/:id, handling loading and not-found. Use only theme tokens and shared components, and verify it before pushing.
+How the output was used:
+Added components/RefundStatus.tsx (takes a refundId, uses useApi and the generated RefundResponseDto type): status badge, a sentence per state (pending, refunded, failed), the reason when present, a "Refund not found" notice with no retry on 404, and an error alert with Try again for other failures. No new CSS or packages. No page uses it yet; the booking detail tickets will.
+Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest run 1125/1125 passed (9 new tests); disabling the 404 branch made a test fail. A subagent drove the production build against the real backend (in-memory MongoDB, refund rows created through the model, real login cookie, throwaway page and test deleted afterwards): all three states with the right amount, badge and sentence, JPY without decimals, the reason line, a missing id and another traveller's refund both "Refund not found", an error alert with Try again after the backend was stopped, no horizontal scroll at 375 and 320 px in light and dark, guest redirected to login. Not checked in the browser: clicking Try again, the loading state, the error alert at phone width.
