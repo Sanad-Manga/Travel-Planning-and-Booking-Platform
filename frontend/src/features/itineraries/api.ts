@@ -50,3 +50,42 @@ export function deleteDay(id: string, dayId: string): Promise<void> {
 export function moveDay(id: string, dayId: string, position: number): Promise<Itinerary> {
   return api<Itinerary>(`${itineraryPath(id)}/days/reorder`, { method: 'PATCH', body: { dayId, position } });
 }
+
+export type BudgetEntry = Itinerary['budgets'][number];
+export type TransportCost = Itinerary['transportCosts'][number];
+export type BudgetCategory = BudgetEntry['category'];
+export type TransportMode = TransportCost['mode'];
+export type SummaryCategory = BudgetSummary['totals'][number]['byCategory'][number]['category'];
+export type NewBudgetBody = Required<BodyOf<'/api/itineraries/{id}/days/{dayId}/budgets', 'post'>>;
+/** The day of a budget entry cannot be changed. */
+export type BudgetChanges = BodyOf<'/api/budgets/{id}', 'patch'>;
+export type TransportBody = BodyOf<'/api/itineraries/{id}/transport-costs', 'post'>;
+
+const budgetPath = (entryId: string) => `/api/budgets/${encodeURIComponent(entryId)}`;
+const transportPath = (entryId: string) => `/api/transport-costs/${encodeURIComponent(entryId)}`;
+
+/** ITN-14. */
+export function addBudget(id: string, dayId: string, body: NewBudgetBody): Promise<unknown> {
+  return api(`${dayPath(id, dayId)}/budgets`, { method: 'POST', body });
+}
+
+export function updateBudget(entryId: string, body: BudgetChanges): Promise<unknown> {
+  return api(budgetPath(entryId), { method: 'PATCH', body });
+}
+
+export function deleteBudget(entryId: string): Promise<void> {
+  return api<void>(budgetPath(entryId), { method: 'DELETE' });
+}
+
+/** ITN-16. */
+export function addTransportCost(id: string, body: TransportBody): Promise<unknown> {
+  return api(`${itineraryPath(id)}/transport-costs`, { method: 'POST', body });
+}
+
+export function updateTransportCost(entryId: string, body: TransportBody): Promise<unknown> {
+  return api(transportPath(entryId), { method: 'PATCH', body });
+}
+
+export function deleteTransportCost(entryId: string): Promise<void> {
+  return api<void>(transportPath(entryId), { method: 'DELETE' });
+}

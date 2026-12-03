@@ -6073,6 +6073,15 @@ How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
 
 Date: 2026-12-03
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Sonnet 5.5), with one subagent as browser tester and one as code reviewer
+Related Requirement: ITN-14, ITN-16 (SCRUM-183)
+Prompt:
+Do Jira SCRUM-183: build a budget tab in the itinerary editor that shows budget entries, transport cost entries and a summary by category and by day. Add, edit and delete both entry types (delete through the confirm dialog), keep amounts as non-negative integer cents with totals through formatMoney, show loading, error with retry and empty states, put backend field errors on the fields, use only theme tokens and shared components, write tests first, and check it against the real backend on an in-memory MongoDB and in a real browser including 375 px.
+How the output was used:
+Added the page /itineraries/[id]/budget, the budget and transport cost forms, the totals view, a Days/Budget tab nav (also added to the existing itinerary editor) and the API calls. No backend change. After the code review, fixed a save in flight being able to close another form, a deleted day staying in the list, lost keyboard focus after some deletes and a misleading message for out-of-date totals; after the browser test, fixed the missing spacing around the totals.
+Verification: frontend lint, typecheck, build and the full vitest run (1160 tests in 131 files) pass. Checked against the real NestJS backend on an in-memory MongoDB (not the team database) and in a real browser at 375 px, 320 px and desktop, light and dark. Totals with activity costs or linked bookings, a screen reader and a physical phone were not checked.
+
 Student: Abdulrahman Mohamad
 Tool: OpenCode (DeepSeek V4.1 Flash)
 Related Requirement: FLT-19 (SCRUM-59), FLT-21 (SCRUM-60), FLT-22 (SCRUM-58) follow-up
