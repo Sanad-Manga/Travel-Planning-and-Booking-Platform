@@ -41,9 +41,6 @@ export function emptyPassenger(): PassengerDraft {
 /** One blank passenger per traveller carried from the search; at least one and never more than a booking holds. */
 export function emptyPassengers(count: number): PassengerDraft[] {
   const safe = Number.isSafeInteger(count) && count > 0 ? Math.min(count, MAX_PASSENGERS) : 1;
-/** One blank passenger per traveller carried from the search; at least one, at most the DTO's 300. */
-export function emptyPassengers(count: number): PassengerDraft[] {
-  const safe = Number.isSafeInteger(count) && count > 0 ? Math.min(count, 300) : 1;
   return Array.from({ length: safe }, emptyPassenger);
 }
 

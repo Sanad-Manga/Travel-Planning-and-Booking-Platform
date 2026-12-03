@@ -6068,3 +6068,13 @@ Prompt:
 The frontend CI job was cancelled after 10 minutes while actions/setup-node restored the npm cache ("Egress is over the account limit"). Explain why, make the cache non-blocking if a change is needed, then commit and push without re-running the whole suite.
 How the output was used:
 The run was not a test or build failure: the account's Actions cache egress quota was exhausted, so the ~188 MB npm cache download stalled at 69.2% and setup-node stayed inside its own step until the frontend job's 10-minute timeout cancelled it. The npm cache is only an optimisation, so ci.yml no longer uses setup-node's built-in cache: npm. Both jobs now install Node first and restore ~/.npm with a separate actions/cache@v4 step that has timeout-minutes: 3 and continue-on-error: true, so a refused or stalled cache download is skipped and npm ci installs from the registry instead of blocking the job. The mongodb-binaries cache in the backend job got the same bound and tolerance, and the lock-file keys and restore-keys still scope the caches per job and OS. The workflow was parsed with the frontend's js-yaml after the edit; no tests were re-run because no application code changed.
+
+================================================
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: Copilot SDK (VS Code)
+Related Requirement: GEN (frontend CI follow-up)
+Prompt:
+Continue on the current frontend branch: repair the duplicate passenger helper and duplicate searchParams import introduced by the develop merge, preserve the current passenger cap, run focused checks only, then commit and push without rerunning the full suite.
+How the output was used:
+Removed the malformed duplicate `emptyPassengers` declaration and restored its use of the shared `MAX_PASSENGERS` limit; removed the duplicate `searchParams` import while preserving `MAX_PASSENGERS` and the existing wizard imports. Kept the previously committed bounded, optional npm cache restore in the CI workflow. Focused wizard tests passed (16/16), frontend typecheck and lint on the changed files passed. Left the unrelated untracked `frontend/AGENTS.md` untouched.
