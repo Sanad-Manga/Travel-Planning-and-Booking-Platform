@@ -8,6 +8,7 @@ import { TextField } from '@/components/TextField';
 import {
   CABIN_CLASSES,
   CABIN_LABELS,
+  MAX_PASSENGERS,
   validateSearchForm,
   type SearchFormErrors,
   type SearchFormValues,
@@ -87,6 +88,7 @@ export function SearchForm({ initial, onSearch }: SearchFormProps) {
           label="Passengers"
           type="number"
           min={1}
+          max={MAX_PASSENGERS}
           step={1}
           inputMode="numeric"
           required
