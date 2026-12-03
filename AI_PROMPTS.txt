@@ -6049,3 +6049,14 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+================================================
+Date: 2026-12-03
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Claude Haiku 5.5 and Claude Sonnet 5.5)
+Related Requirement: PAY-03 (SCRUM-181, M2 S2: refund status component)
+Prompt:
+Frontend only. Build a component that shows the amount and state of a refund on a cancelled booking from GET /api/refunds/:id, handling loading and not-found. Use only theme tokens and shared components, and verify it before pushing.
+How the output was used:
+Added components/RefundStatus.tsx (takes a refundId, uses useApi and the generated RefundResponseDto type): status badge, a sentence per state (pending, refunded, failed), the reason when present, a "Refund not found" notice with no retry on 404, and an error alert with Try again for other failures. No new CSS or packages. No page uses it yet; the booking detail tickets will.
+Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest run 1125/1125 passed (9 new tests); disabling the 404 branch made a test fail. A subagent drove the production build against the real backend (in-memory MongoDB, refund rows created through the model, real login cookie, throwaway page and test deleted afterwards): all three states with the right amount, badge and sentence, JPY without decimals, the reason line, a missing id and another traveller's refund both "Refund not found", an error alert with Try again after the backend was stopped, no horizontal scroll at 375 and 320 px in light and dark, guest redirected to login. Not checked in the browser: clicking Try again, the loading state, the error alert at phone width.
