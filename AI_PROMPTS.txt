@@ -6059,6 +6059,7 @@ Do Jira SCRUM-183: build a budget tab in the itinerary editor that shows budget 
 How the output was used:
 Added the page /itineraries/[id]/budget, the budget and transport cost forms, the totals view, a Days/Budget tab nav (also added to the existing itinerary editor) and the API calls. No backend change. After the code review, fixed a save in flight being able to close another form, a deleted day staying in the list, lost keyboard focus after some deletes and a misleading message for out-of-date totals; after the browser test, fixed the missing spacing around the totals.
 Verification: frontend lint, typecheck, build and the full vitest run (1160 tests in 131 files) pass. Checked against the real NestJS backend on an in-memory MongoDB (not the team database) and in a real browser at 375 px, 320 px and desktop, light and dark. Totals with activity costs or linked bookings, a screen reader and a physical phone were not checked.
+
 ================================================
 Date: 2026-12-03
 Student: Abdelrahman ElGabarty
