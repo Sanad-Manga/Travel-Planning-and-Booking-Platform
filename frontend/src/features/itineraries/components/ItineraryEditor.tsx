@@ -26,10 +26,12 @@ import {
   type Itinerary,
   type ItineraryDay,
 } from '../api';
+import type { ActivityFormValues } from '../activityForm';
 import { dayDeletionMessage } from '../dayDeletionMessage';
 import { formatCalendarDate, formatDayCount } from '../format';
 import { useCityNames } from '../useCities';
 import { useCountries } from '../useCountries';
+import { ActivityList } from './ActivityList';
 import { DayCard, editButtonId, moveButtonId } from './DayCard';
 import { DayForm } from './DayForm';
 import { ItineraryNotFound, isMissing } from './ItineraryNotFound';
@@ -71,6 +73,10 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
   // Held here because a city group, and the form inside it, is rebuilt when its first day changes.
   const [draft, setDraft] = useState<{ cityId: string; notes: string } | null>(null);
   const closedEditorRef = useRef<string | null>(null);
+  // One activity form is open at a time. Held here for the same reason as the day draft.
+  const [activityForm, setActivityForm] = useState<{ dayId: string; activityId: string | null } | null>(null);
+  const [activityDraft, setActivityDraft] = useState<ActivityFormValues | null>(null);
+  const activityReturnFocusRef = useRef<string | null>(null);
   const [moving, setMoving] = useState(false);
   const movedRef = useRef<MovedDay | null>(null);
 
@@ -90,6 +96,23 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
     document.getElementById(editButtonId(closedEditorRef.current))?.focus();
     closedEditorRef.current = null;
   }, [editingId]);
+
+  useEffect(() => {
+    if (activityForm !== null || !activityReturnFocusRef.current) return;
+    document.getElementById(activityReturnFocusRef.current)?.focus();
+    activityReturnFocusRef.current = null;
+  }, [activityForm]);
+
+  function openActivityForm(dayId: string, activityId: string | null) {
+    setActivityDraft(null);
+    setActivityForm({ dayId, activityId });
+  }
+
+  function closeActivityForm(focusId: string) {
+    activityReturnFocusRef.current = focusId;
+    setActivityDraft(null);
+    setActivityForm(null);
+  }
 
   function openEditor(dayId: string) {
     setDraft(null);
@@ -229,7 +252,19 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
                       onMove={(direction) => void move(day, direction)}
                       onEdit={() => openEditor(day.id)}
                       onDelete={() => void remove(day, data)}
-                    />
+                    >
+                      <ActivityList
+                        itineraryId={id}
+                        day={day}
+                        currency={budget?.platformCurrency}
+                        open={activityForm?.dayId === day.id ? activityForm : null}
+                        draft={activityDraft}
+                        onOpen={(activityId) => openActivityForm(day.id, activityId)}
+                        onClose={closeActivityForm}
+                        onDraftChange={setActivityDraft}
+                        onChanged={() => Promise.all([mutate(), reloadBudget()])}
+                      />
+                    </DayCard>
                   )}
                 </li>
               ))}
