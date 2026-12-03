@@ -6049,3 +6049,14 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+
+================================================
+Date: 2026-12-03
+Student: Hessain Elrefaey
+Tool: Copilot SDK in VS Code
+Related Requirement: HTL-08 (SCRUM-136, SCRUM-134)
+Prompt:
+Implement HTL-08 on a new branch from latest develop: add the hotel moderator room-status page at /hotel/status. Let the moderator select an inclusive date range, show each room's per-date Available, Booked (with reservation reference when assigned), or Blocked status, and include loading, error/retry, and empty states. Use the existing GET /api/hotels/:id/availability endpoint and generated API types. Add focused tests and AI_PROMPTS.txt entry; test, commit, push, and provide the frontend-template PR description.
+How the output was used:
+Added the /hotel/status route and a moderator page with date-range validation, paginated room/day statuses, reservation details (including pending-payment holds without references), blocked-reason labels, loading/error/retry and empty states. Added focused component tests and typed endpoint helpers. Branch feature/HTL-08-hotel-status-page starts from origin/develop.
+Verification: frontend npm run lint, npm run typecheck and npm run build pass; focused hotel frontend tests pass (3 files, 8 tests); backend npm run build passes; hotel-room-status.e2e-spec.ts passes (27 tests) using the installed local mongod binary with MongoMemoryServer. The full frontend npm test run did not complete successfully in this environment: the parallel run exhausted memory and reported unrelated existing test timeouts; the serial retry stalled after an existing AuthProvider test failure and was stopped. A 375 px browser check and authenticated UI check against a running backend were not completed because no browser client is connected and no test moderator session was available. No live database, seed data, real payments, or secrets were used.
