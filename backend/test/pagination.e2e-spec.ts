@@ -282,6 +282,13 @@ describe('pagination on every list endpoint (GEN-05, whole app)', () => {
       total: 25,
     },
     {
+      // HTL-03..06: the moderator's own rooms (the same hotel and 25 rooms as the rows above)
+      swagger: '/api/hotels/{id}/rooms',
+      url: `/api/hotels/${roomsHotelId.toHexString()}/rooms`,
+      auth: 'hotelModerator',
+      total: 25,
+    },
+    {
       // HTL-22: the moderator's own hotel reservations (25 seeded below)
       swagger: '/api/hotels/{id}/reservations',
       url: `/api/hotels/${roomsHotelId.toHexString()}/reservations`,

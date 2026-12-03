@@ -5294,6 +5294,123 @@
       }
     },
     "/api/hotels/{id}/rooms": {
+      "get": {
+        "description": "Paginated (page, limit; 10 per page by default). Each room has its name, type, beds, maximum occupancy, price per night in integer cents and whether it is on sale.",
+        "operationId": "RoomsController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "page",
+                    "limit",
+                    "total",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RoomResponseDto"
+                      }
+                    },
+                    "page": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "example": 10
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page or limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a hotel moderator, or not the moderator's own hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "List the rooms of my hotel, active and inactive, ordered by name (hotel moderator, own hotel only)",
+        "tags": [
+          "hotels"
+        ]
+      },
       "post": {
         "operationId": "RoomsController_create",
         "parameters": [
@@ -5374,6 +5491,302 @@
           }
         ],
         "summary": "Add a room to a hotel (hotel moderator, own hotel only). The room number/name must be unique within the hotel.",
+        "tags": [
+          "hotels"
+        ]
+      }
+    },
+    "/api/hotels/{id}/rooms/{roomId}": {
+      "get": {
+        "description": "Use an availability range `id` as `rangeId` in PATCH .../availability to change that range (HTL-05).",
+        "operationId": "RoomsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed. `details` has one entry per broken field: { field, message }.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "error": "Bad Request",
+                  "message": "Validation failed",
+                  "details": [
+                    {
+                      "field": "email",
+                      "message": "email must be valid"
+                    },
+                    {
+                      "field": "password",
+                      "message": "password must be at least 8 characters"
+                    }
+                  ],
+                  "path": "/api/auth/register",
+                  "timestamp": "2026-11-13T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a hotel moderator, or not the moderator's own hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The room does not exist in the moderator’s hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Open one room of my hotel with its availability ranges and blocked dates (hotel moderator, own hotel only)",
+        "tags": [
+          "hotels"
+        ]
+      },
+      "patch": {
+        "operationId": "RoomsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body, invalid value (maxOccupancy < 1, price <= 0 or not an integer), or an unknown field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a hotel moderator, or not the moderator's own hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The room does not exist in the moderator’s hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Edit a room: any subset of beds, maxOccupancy and pricePerNightCents (hotel moderator, own hotel only). Existing reservations keep the price they were made with.",
+        "tags": [
+          "hotels"
+        ]
+      },
+      "delete": {
+        "operationId": "RoomsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The room is deleted"
+          },
+          "400": {
+            "description": "Validation failed. `details` has one entry per broken field: { field, message }.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "error": "Bad Request",
+                  "message": "Validation failed",
+                  "details": [
+                    {
+                      "field": "email",
+                      "message": "email must be valid"
+                    },
+                    {
+                      "field": "password",
+                      "message": "password must be at least 8 characters"
+                    }
+                  ],
+                  "path": "/api/auth/register",
+                  "timestamp": "2026-11-13T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a hotel moderator, or not the moderator's own hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The room does not exist in the moderator’s hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The room has been reserved before (any status)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Delete a room (hotel moderator, own hotel only). Allowed only for a room that was never reserved (no reservation of any status mentions it); otherwise deactivate it with PATCH .../availability { isActive: false }.",
         "tags": [
           "hotels"
         ]
@@ -5590,202 +6003,6 @@
           }
         ],
         "summary": "One of three actions per request (hotel moderator, own hotel only). (1) HTL-05, change a range: rangeId plus startDate and/or endDate; dates that stop being available must have no confirmed reservation. (2) HTL-06, block dates: block { startDate, endDate }; rejected if a CONFIRMED reservation or an unexpired PENDING_PAYMENT hold overlaps them. (3) HTL-06, take the room out of sale or back: isActive false/true; deactivating is rejected while such a reservation has not ended yet; inactive rooms are skipped by search.",
-        "tags": [
-          "hotels"
-        ]
-      }
-    },
-    "/api/hotels/{id}/rooms/{roomId}": {
-      "patch": {
-        "operationId": "RoomsController_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "roomId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateRoomDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoomResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Empty body, invalid value (maxOccupancy < 1, price <= 0 or not an integer), or an unknown field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not logged in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not a hotel moderator, or not the moderator's own hotel",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The room does not exist in the moderator’s hotel",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "summary": "Edit a room: any subset of beds, maxOccupancy and pricePerNightCents (hotel moderator, own hotel only). Existing reservations keep the price they were made with.",
-        "tags": [
-          "hotels"
-        ]
-      },
-      "delete": {
-        "operationId": "RoomsController_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "roomId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "The room is deleted"
-          },
-          "400": {
-            "description": "Validation failed. `details` has one entry per broken field: { field, message }.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "error": "Bad Request",
-                  "message": "Validation failed",
-                  "details": [
-                    {
-                      "field": "email",
-                      "message": "email must be valid"
-                    },
-                    {
-                      "field": "password",
-                      "message": "password must be at least 8 characters"
-                    }
-                  ],
-                  "path": "/api/auth/register",
-                  "timestamp": "2026-11-13T10:00:00.000Z"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not logged in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not a hotel moderator, or not the moderator's own hotel",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The room does not exist in the moderator’s hotel",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The room has been reserved before (any status)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "summary": "Delete a room (hotel moderator, own hotel only). Allowed only for a room that was never reserved (no reservation of any status mentions it); otherwise deactivate it with PATCH .../availability { isActive: false }.",
         "tags": [
           "hotels"
         ]
@@ -16546,50 +16763,6 @@
           }
         }
       },
-      "CreateRoomDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 50,
-            "description": "Room number or name, unique within the hotel (case-insensitive).",
-            "example": "101"
-          },
-          "type": {
-            "type": "string",
-            "maxLength": 50,
-            "description": "Room type, free text.",
-            "example": "Double"
-          },
-          "beds": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 20,
-            "example": 2
-          },
-          "maxOccupancy": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "Maximum number of guests (>= 1).",
-            "example": 3
-          },
-          "pricePerNightCents": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 10000000,
-            "description": "Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.",
-            "example": 8500
-          }
-        },
-        "required": [
-          "name",
-          "type",
-          "beds",
-          "maxOccupancy",
-          "pricePerNightCents"
-        ]
-      },
       "RoomResponseDto": {
         "type": "object",
         "properties": {
@@ -16653,25 +16826,6 @@
           "updatedAt"
         ]
       },
-      "CreateAvailabilityDto": {
-        "type": "object",
-        "properties": {
-          "startDate": {
-            "type": "string",
-            "description": "First bookable night (check-in day), YYYY-MM-DD.",
-            "example": "2026-12-01"
-          },
-          "endDate": {
-            "type": "string",
-            "description": "Check-out day, YYYY-MM-DD, must be after startDate. The night of endDate itself is NOT included (the range is [startDate, endDate)).",
-            "example": "2026-12-15"
-          }
-        },
-        "required": [
-          "startDate",
-          "endDate"
-        ]
-      },
       "AvailabilityResponseDto": {
         "type": "object",
         "properties": {
@@ -16704,31 +16858,6 @@
           "startDate",
           "endDate"
         ]
-      },
-      "UpdateRoomDto": {
-        "type": "object",
-        "properties": {
-          "beds": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 20,
-            "example": 2
-          },
-          "maxOccupancy": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "Maximum number of guests (>= 1).",
-            "example": 3
-          },
-          "pricePerNightCents": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 10000000,
-            "description": "Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.",
-            "example": 8500
-          }
-        }
       },
       "BlockedRangeResponseDto": {
         "type": "object",
@@ -16763,6 +16892,173 @@
           "startDate",
           "endDate"
         ]
+      },
+      "RoomDetailsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6730a1f2c3d4e5f607182940"
+          },
+          "hotelId": {
+            "type": "string",
+            "example": "6730a1f2c3d4e5f607182930"
+          },
+          "name": {
+            "type": "string",
+            "example": "101"
+          },
+          "type": {
+            "type": "string",
+            "example": "Double"
+          },
+          "beds": {
+            "type": "number",
+            "example": 2
+          },
+          "maxOccupancy": {
+            "type": "number",
+            "example": 3
+          },
+          "pricePerNightCents": {
+            "type": "number",
+            "description": "Integer cents of the platform currency.",
+            "example": 8500
+          },
+          "currency": {
+            "type": "string",
+            "example": "USD"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "false = taken out of sale."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-20T14:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-20T14:30:00.000Z"
+          },
+          "availability": {
+            "description": "When the room is bookable (HTL-04), oldest first. Use an `id` as `rangeId` to change a range (HTL-05).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityResponseDto"
+            }
+          },
+          "blockedRanges": {
+            "description": "Blocked dates (HTL-06), oldest first. A night inside a block is not bookable even if a range covers it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedRangeResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "hotelId",
+          "name",
+          "type",
+          "beds",
+          "maxOccupancy",
+          "pricePerNightCents",
+          "currency",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "availability",
+          "blockedRanges"
+        ]
+      },
+      "CreateRoomDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "description": "Room number or name, unique within the hotel (case-insensitive).",
+            "example": "101"
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 50,
+            "description": "Room type, free text.",
+            "example": "Double"
+          },
+          "beds": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "example": 2
+          },
+          "maxOccupancy": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum number of guests (>= 1).",
+            "example": 3
+          },
+          "pricePerNightCents": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.",
+            "example": 8500
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "beds",
+          "maxOccupancy",
+          "pricePerNightCents"
+        ]
+      },
+      "CreateAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "First bookable night (check-in day), YYYY-MM-DD.",
+            "example": "2026-12-01"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Check-out day, YYYY-MM-DD, must be after startDate. The night of endDate itself is NOT included (the range is [startDate, endDate)).",
+            "example": "2026-12-15"
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate"
+        ]
+      },
+      "UpdateRoomDto": {
+        "type": "object",
+        "properties": {
+          "beds": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "example": 2
+          },
+          "maxOccupancy": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum number of guests (>= 1).",
+            "example": 3
+          },
+          "pricePerNightCents": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.",
+            "example": 8500
+          }
+        }
       },
       "BlockRangeDto": {
         "type": "object",

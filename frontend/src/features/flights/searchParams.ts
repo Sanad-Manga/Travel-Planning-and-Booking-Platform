@@ -35,6 +35,13 @@ export const DEFAULT_ORDER: FlightSortOrder = 'asc';
 /** Ten per page, the same default as the rest of the app (contracts.md section 3). */
 export const PAGE_SIZE = 10;
 
+/**
+ * One booking holds at most nine travellers, the usual airline limit. The search, the passenger
+ * count in a shared link and the booking wizard all use this one number, so a link such as
+ * `?passengers=500` cannot build hundreds of forms.
+ */
+export const MAX_PASSENGERS = 9;
+
 /** The controlled fields of the search form. Inputs are strings; the parser turns them into API values. */
 export interface SearchFormValues {
   departureAirport: string;
@@ -197,6 +204,8 @@ export function validateSearchForm(values: SearchFormValues): SearchFormErrors {
   if (!values.passengers.trim()) errors.passengers = 'Enter how many passengers are travelling.';
   else if (!/^\d+$/.test(values.passengers.trim()) || !Number.isSafeInteger(passengers) || passengers < 1) {
     errors.passengers = 'Passengers must be a whole number of 1 or more.';
+  } else if (passengers > MAX_PASSENGERS) {
+    errors.passengers = `A booking can hold at most ${MAX_PASSENGERS} passengers.`;
   }
 
   if (values.cabinClass && !isCabinClass(values.cabinClass)) errors.cabinClass = 'Choose a valid cabin.';

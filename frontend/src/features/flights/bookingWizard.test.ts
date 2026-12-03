@@ -23,6 +23,7 @@ import {
   type PassengerDraft,
 } from './bookingWizard';
 import type { FlightDetails } from '@/api/flights';
+import { MAX_PASSENGERS } from './searchParams';
 
 const DEPARTURE = '2026-12-01';
 
@@ -87,6 +88,11 @@ describe('flight booking wizard rules (FLT-19 / FLT-21 / FLT-22)', () => {
     expect(passengerCounts(drafts, DEPARTURE)).toEqual({ adults: 1, children: 1, infants: 1 });
     expect(emptyPassengers(2)).toHaveLength(2);
     expect(emptyPassengers(0)).toEqual([emptyPassenger()]);
+  });
+
+  it('never builds more forms than one booking can hold', () => {
+    expect(emptyPassengers(MAX_PASSENGERS)).toHaveLength(MAX_PASSENGERS);
+    expect(emptyPassengers(500)).toHaveLength(MAX_PASSENGERS);
   });
 
   it('requires a name, date of birth and passport/ID per passenger', () => {

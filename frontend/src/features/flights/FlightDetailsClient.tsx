@@ -175,7 +175,12 @@ export function FlightDetailsClient({ id, passengers = 1, initialFlight }: Fligh
                           {formatMoney(cabin.priceCents * passengers, flight.currency)} for {passengers} passengers
                         </span>
                       ) : null}
-                      {href && isBookable(flight.status) && cabin.availableSeats > 0 ? (
+                      {isBookable(flight.status) && cabin.availableSeats > 0 && cabin.availableSeats < passengers ? (
+                        <p className="flight-step-hint">
+                          Only {seatsText(cabin.availableSeats).toLowerCase()} for {passengers} passengers.
+                        </p>
+                      ) : null}
+                      {href && isBookable(flight.status) && cabin.availableSeats >= passengers ? (
                         <Link
                           className="btn btn-primary flight-details-book"
                           href={href}

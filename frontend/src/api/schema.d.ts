@@ -1031,7 +1031,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List the rooms of my hotel, active and inactive, ordered by name (hotel moderator, own hotel only)
+         * @description Paginated (page, limit; 10 per page by default). Each room has its name, type, beds, maximum occupancy, price per night in integer cents and whether it is on sale.
+         */
+        get: operations["RoomsController_list"];
         put?: never;
         /** Add a room to a hotel (hotel moderator, own hotel only). The room number/name must be unique within the hotel. */
         post: operations["RoomsController_create"];
@@ -1039,6 +1043,28 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/hotels/{id}/rooms/{roomId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open one room of my hotel with its availability ranges and blocked dates (hotel moderator, own hotel only)
+         * @description Use an availability range `id` as `rangeId` in PATCH .../availability to change that range (HTL-05).
+         */
+        get: operations["RoomsController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete a room (hotel moderator, own hotel only). Allowed only for a room that was never reserved (no reservation of any status mentions it); otherwise deactivate it with PATCH .../availability { isActive: false }. */
+        delete: operations["RoomsController_remove"];
+        options?: never;
+        head?: never;
+        /** Edit a room: any subset of beds, maxOccupancy and pricePerNightCents (hotel moderator, own hotel only). Existing reservations keep the price they were made with. */
+        patch: operations["RoomsController_update"];
         trace?: never;
     };
     "/api/hotels/{id}/rooms/{roomId}/availability": {
@@ -1057,24 +1083,6 @@ export interface paths {
         head?: never;
         /** One of three actions per request (hotel moderator, own hotel only). (1) HTL-05, change a range: rangeId plus startDate and/or endDate; dates that stop being available must have no confirmed reservation. (2) HTL-06, block dates: block { startDate, endDate }; rejected if a CONFIRMED reservation or an unexpired PENDING_PAYMENT hold overlaps them. (3) HTL-06, take the room out of sale or back: isActive false/true; deactivating is rejected while such a reservation has not ended yet; inactive rooms are skipped by search. */
         patch: operations["RoomsController_updateAvailability"];
-        trace?: never;
-    };
-    "/api/hotels/{id}/rooms/{roomId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a room (hotel moderator, own hotel only). Allowed only for a room that was never reserved (no reservation of any status mentions it); otherwise deactivate it with PATCH .../availability { isActive: false }. */
-        delete: operations["RoomsController_remove"];
-        options?: never;
-        head?: never;
-        /** Edit a room: any subset of beds, maxOccupancy and pricePerNightCents (hotel moderator, own hotel only). Existing reservations keep the price they were made with. */
-        patch: operations["RoomsController_update"];
         trace?: never;
     };
     "/api/airlines": {
@@ -3732,30 +3740,6 @@ export interface components {
              */
             checkOutTime?: string;
         };
-        CreateRoomDto: {
-            /**
-             * @description Room number or name, unique within the hotel (case-insensitive).
-             * @example 101
-             */
-            name: string;
-            /**
-             * @description Room type, free text.
-             * @example Double
-             */
-            type: string;
-            /** @example 2 */
-            beds: number;
-            /**
-             * @description Maximum number of guests (>= 1).
-             * @example 3
-             */
-            maxOccupancy: number;
-            /**
-             * @description Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.
-             * @example 8500
-             */
-            pricePerNightCents: number;
-        };
         RoomResponseDto: {
             /** @example 6730a1f2c3d4e5f607182940 */
             id: string;
@@ -3783,18 +3767,6 @@ export interface components {
             /** @example 2026-11-20T14:30:00.000Z */
             updatedAt: string;
         };
-        CreateAvailabilityDto: {
-            /**
-             * @description First bookable night (check-in day), YYYY-MM-DD.
-             * @example 2026-12-01
-             */
-            startDate: string;
-            /**
-             * @description Check-out day, YYYY-MM-DD, must be after startDate. The night of endDate itself is NOT included (the range is [startDate, endDate)).
-             * @example 2026-12-15
-             */
-            endDate: string;
-        };
         AvailabilityResponseDto: {
             /** @example 6730a1f2c3d4e5f607182950 */
             id: string;
@@ -3809,20 +3781,6 @@ export interface components {
              * @example 2026-12-15
              */
             endDate: string;
-        };
-        UpdateRoomDto: {
-            /** @example 2 */
-            beds?: number;
-            /**
-             * @description Maximum number of guests (>= 1).
-             * @example 3
-             */
-            maxOccupancy?: number;
-            /**
-             * @description Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.
-             * @example 8500
-             */
-            pricePerNightCents?: number;
         };
         BlockedRangeResponseDto: {
             /**
@@ -3841,6 +3799,87 @@ export interface components {
              * @example 2026-12-23
              */
             endDate: string;
+        };
+        RoomDetailsResponseDto: {
+            /** @example 6730a1f2c3d4e5f607182940 */
+            id: string;
+            /** @example 6730a1f2c3d4e5f607182930 */
+            hotelId: string;
+            /** @example 101 */
+            name: string;
+            /** @example Double */
+            type: string;
+            /** @example 2 */
+            beds: number;
+            /** @example 3 */
+            maxOccupancy: number;
+            /**
+             * @description Integer cents of the platform currency.
+             * @example 8500
+             */
+            pricePerNightCents: number;
+            /** @example USD */
+            currency: string;
+            /** @description false = taken out of sale. */
+            isActive: boolean;
+            /** @example 2026-11-20T14:30:00.000Z */
+            createdAt: string;
+            /** @example 2026-11-20T14:30:00.000Z */
+            updatedAt: string;
+            /** @description When the room is bookable (HTL-04), oldest first. Use an `id` as `rangeId` to change a range (HTL-05). */
+            availability: components["schemas"]["AvailabilityResponseDto"][];
+            /** @description Blocked dates (HTL-06), oldest first. A night inside a block is not bookable even if a range covers it. */
+            blockedRanges: components["schemas"]["BlockedRangeResponseDto"][];
+        };
+        CreateRoomDto: {
+            /**
+             * @description Room number or name, unique within the hotel (case-insensitive).
+             * @example 101
+             */
+            name: string;
+            /**
+             * @description Room type, free text.
+             * @example Double
+             */
+            type: string;
+            /** @example 2 */
+            beds: number;
+            /**
+             * @description Maximum number of guests (>= 1).
+             * @example 3
+             */
+            maxOccupancy: number;
+            /**
+             * @description Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.
+             * @example 8500
+             */
+            pricePerNightCents: number;
+        };
+        CreateAvailabilityDto: {
+            /**
+             * @description First bookable night (check-in day), YYYY-MM-DD.
+             * @example 2026-12-01
+             */
+            startDate: string;
+            /**
+             * @description Check-out day, YYYY-MM-DD, must be after startDate. The night of endDate itself is NOT included (the range is [startDate, endDate)).
+             * @example 2026-12-15
+             */
+            endDate: string;
+        };
+        UpdateRoomDto: {
+            /** @example 2 */
+            beds?: number;
+            /**
+             * @description Maximum number of guests (>= 1).
+             * @example 3
+             */
+            maxOccupancy?: number;
+            /**
+             * @description Price per night in integer cents of the platform currency (> 0). 8500 = 85.00.
+             * @example 8500
+             */
+            pricePerNightCents?: number;
         };
         BlockRangeDto: {
             /**
@@ -9481,6 +9520,67 @@ export interface operations {
             };
         };
     };
+    RoomsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["RoomResponseDto"][];
+                        /** @example 1 */
+                        page: number;
+                        /** @example 10 */
+                        limit: number;
+                        /** @example 0 */
+                        total: number;
+                        /** @example 0 */
+                        totalPages: number;
+                    };
+                };
+            };
+            /** @description Invalid page or limit */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not a hotel moderator, or not the moderator's own hotel */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     RoomsController_create: {
         parameters: {
             query?: never;
@@ -9542,7 +9642,7 @@ export interface operations {
             };
         };
     };
-    RoomsController_addAvailability: {
+    RoomsController_findOne: {
         parameters: {
             query?: never;
             header?: never;
@@ -9552,26 +9652,41 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAvailabilityDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AvailabilityResponseDto"];
+                    "application/json": components["schemas"]["RoomDetailsResponseDto"];
                 };
             };
-            /** @description Invalid or missing date, endDate not after startDate, unknown field */
+            /** @description Validation failed. `details` has one entry per broken field: { field, message }. */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "error": "Bad Request",
+                     *       "message": "Validation failed",
+                     *       "details": [
+                     *         {
+                     *           "field": "email",
+                     *           "message": "email must be valid"
+                     *         },
+                     *         {
+                     *           "field": "password",
+                     *           "message": "password must be at least 8 characters"
+                     *         }
+                     *       ],
+                     *       "path": "/api/auth/register",
+                     *       "timestamp": "2026-11-13T10:00:00.000Z"
+                     *     }
+                     */
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
@@ -9595,87 +9710,6 @@ export interface operations {
             };
             /** @description The room does not exist in the moderator’s hotel */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description The range overlaps an existing range of the room, or the room already has the maximum number of ranges */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    RoomsController_updateAvailability: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                roomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAvailabilityDto"];
-            };
-        };
-        responses: {
-            /** @description (1) the changed range, (2) the new blocked range, (3) the room. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AvailabilityResponseDto"] | components["schemas"]["BlockedRangeResponseDto"] | components["schemas"]["RoomResponseDto"];
-                };
-            };
-            /** @description Not exactly one action in the body, invalid or missing rangeId/date, endDate not after startDate, no date sent, isActive not a boolean, unknown field */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Not logged in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Not a hotel moderator, or not the moderator's own hotel */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description The room or the range does not exist in the moderator’s hotel */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Range edit: overlaps another range, or removes dates that have a confirmed reservation. Block: overlaps a CONFIRMED reservation, an unexpired PENDING_PAYMENT hold or another block. Deactivate: a CONFIRMED reservation or unexpired PENDING_PAYMENT hold has not ended yet */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9823,6 +9857,149 @@ export interface operations {
             };
             /** @description The room does not exist in the moderator’s hotel */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    RoomsController_addAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAvailabilityDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityResponseDto"];
+                };
+            };
+            /** @description Invalid or missing date, endDate not after startDate, unknown field */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not a hotel moderator, or not the moderator's own hotel */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The room does not exist in the moderator’s hotel */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The range overlaps an existing range of the room, or the room already has the maximum number of ranges */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    RoomsController_updateAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAvailabilityDto"];
+            };
+        };
+        responses: {
+            /** @description (1) the changed range, (2) the new blocked range, (3) the room. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityResponseDto"] | components["schemas"]["BlockedRangeResponseDto"] | components["schemas"]["RoomResponseDto"];
+                };
+            };
+            /** @description Not exactly one action in the body, invalid or missing rangeId/date, endDate not after startDate, no date sent, isActive not a boolean, unknown field */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not a hotel moderator, or not the moderator's own hotel */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The room or the range does not exist in the moderator’s hotel */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Range edit: overlaps another range, or removes dates that have a confirmed reservation. Block: overlaps a CONFIRMED reservation, an unexpired PENDING_PAYMENT hold or another block. Deactivate: a CONFIRMED reservation or unexpired PENDING_PAYMENT hold has not ended yet */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

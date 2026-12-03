@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SWRConfig } from 'swr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -137,23 +137,14 @@ describe('HotelDetailsClient (HTL-02 / HTL-15 / HTL-24)', () => {
     expect(screen.getByText('$255.00')).toBeInTheDocument();
   });
 
-  it('creates a booking for selected rooms with their guest allocation and continues to checkout', async () => {
-    const user = userEvent.setup();
+  it('shows available rooms and continues to the room booking page with the stay dates', async () => {
     renderHotel();
 
-    await user.click(await screen.findByRole('checkbox', { name: 'Select room 101' }));
-    await user.click(screen.getByRole('button', { name: 'Continue to booking' }));
-
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/checkout/hotel/booking-1'));
-    const request = fetchMock.mock.calls.find(([input]) => String(input) === '/api/hotel-bookings');
-    expect(request?.[1]).toMatchObject({
-      method: 'POST',
-      body: JSON.stringify({
-        checkIn: '2027-03-10',
-        checkOut: '2027-03-13',
-        rooms: [{ roomId: 'room-1', adults: 1, children: 0 }],
-      }),
-    });
+    expect(await screen.findByText('Double room 101')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose rooms and guests' }))
+      .toHaveAttribute('href', '/hotels/hotel-1/book?checkIn=2027-03-10&checkOut=2027-03-13');
+    expect(screen.queryByRole('checkbox', { name: 'Select room 101' })).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([input]) => String(input) === '/api/hotel-bookings')).toBe(false);
   });
 
   it('does not request rooms before dates are chosen', () => {
@@ -260,34 +251,4 @@ describe('HotelDetailsClient (HTL-02 / HTL-15 / HTL-24)', () => {
     expect(calls).toBe(2);
   });
 
-  it('shows booking field errors on the dates and in the selection panel, and clears them on change', async () => {
-    const user = userEvent.setup();
-    handlers.booking = () => Response.json({
-      statusCode: 400,
-      message: 'Validation failed',
-      details: [
-        { field: 'checkIn', message: 'Check-in must be today or later.' },
-        { field: 'checkOut', message: 'Check-out must be after check-in.' },
-        { field: 'rooms', message: 'Choose at least one room.' },
-      ],
-    }, { status: 400 });
-    renderHotel();
-
-    const roomCheckbox = await screen.findByRole('checkbox', { name: 'Select room 101' });
-    await user.click(roomCheckbox);
-    await user.click(screen.getByRole('button', { name: 'Continue to booking' }));
-
-    expect(await screen.findByText('Check-in must be today or later.')).toBeInTheDocument();
-    expect(screen.getByText('Check-out must be after check-in.')).toBeInTheDocument();
-    expect(screen.getByText('Choose at least one room.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Check-in')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('Check-out')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.queryByText('We couldn’t start your booking')).not.toBeInTheDocument();
-    expect(mocks.push).not.toHaveBeenCalled();
-
-    await user.click(roomCheckbox);
-
-    expect(screen.queryByText('Check-in must be today or later.')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Check-in')).not.toHaveAttribute('aria-invalid');
-  });
 });

@@ -74,10 +74,12 @@ describe('flight search URL and form rules (FLT-11, FLT-12, FLT-15)', () => {
     });
   });
 
-  it('accepts whole passengers only', () => {
+  it('accepts whole passengers only, within one booking', () => {
     expect(validateSearchForm({ ...form, passengers: '0' })).toMatchObject({ passengers: 'Passengers must be a whole number of 1 or more.' });
     expect(validateSearchForm({ ...form, passengers: '1.5' })).toMatchObject({ passengers: 'Passengers must be a whole number of 1 or more.' });
+    expect(validateSearchForm({ ...form, passengers: '10' })).toMatchObject({ passengers: 'A booking can hold at most 9 passengers.' });
     expect(validateSearchForm({ ...form, passengers: '3' })).toEqual({});
+    expect(validateSearchForm({ ...form, passengers: '9' })).toEqual({});
   });
 
   it('turns a valid form into the query the API and URL share', () => {

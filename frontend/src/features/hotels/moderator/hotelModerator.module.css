@@ -115,6 +115,104 @@
   grid-column: 1 / -1;
 }
 
+.statusDateForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  min-width: 0;
+}
+
+.statusDateSubmit {
+  white-space: nowrap;
+}
+
+.statusLoading {
+  margin-top: var(--space-4);
+}
+
+.statusRange {
+  margin: var(--space-4) 0;
+  color: var(--muted);
+}
+
+.statusRoomList {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.statusRoom {
+  min-width: 0;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-4);
+}
+
+.statusRoomHeader {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.statusRoomHeader h2,
+.statusRoomHeader p {
+  margin: 0;
+}
+
+.statusDayGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statusDay {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.statusDayHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.statusDayHeader time {
+  font-weight: var(--font-weight-medium);
+}
+
+.statusDayDetails {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted);
+}
+
+.statusDayDetails p {
+  margin: 0;
+}
+
+.statusDayDetails code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 @media (max-width: 48rem) {
   .area {
     grid-template-columns: minmax(0, 1fr);
@@ -147,5 +245,21 @@
 
   .formWide {
     grid-column: auto;
+  }
+
+  .statusDateForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statusDateSubmit {
+    width: 100%;
+  }
+
+  .statusRoom {
+    padding: var(--space-3);
+  }
+
+  .statusDayGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
   }
 }
