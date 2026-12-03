@@ -11,6 +11,9 @@ export function createFlight(body: CreateFlightBody): Promise<FlightCreated> {
 }
 
 export type FlightDetails = ResponseOf<'/api/flights/{id}', 'get'>;
+export type FlightRosterBooking = Schema<'FlightRosterBookingDto'>;
+export type FlightRosterQuery = QueryOf<'/api/flights/{id}/bookings'>;
+export type FlightRosterPage = ResponseOf<'/api/flights/{id}/bookings'>;
 export type MyFlight = Schema<'FlightResponseDto'>;
 export type MyFlightsQuery = QueryOf<'/api/flights/mine'>;
 export type MyFlightsPage = ResponseOf<'/api/flights/mine'>;
@@ -23,6 +26,13 @@ export type UpdateCabinBody = BodyOf<'/api/flights/{id}/cabins/{cabinId}', 'patc
 export type FlightCancellation = ResponseOf<'/api/flights/{id}/cancel', 'post'>;
 
 export const flightKey = (id: string) => `/api/flights/${encodeURIComponent(id)}`;
+export const flightRosterKey = (id: string, query?: FlightRosterQuery) =>
+  withQuery(`/api/flights/${encodeURIComponent(id)}/bookings`, query);
+export function listFlightRoster(id: string, query: FlightRosterQuery = {}): Promise<FlightRosterPage> {
+  return api<FlightRosterPage>(flightRosterKey(id, query));
+}
+export const flightPassengerExportPath = (id: string) =>
+  `/api/flights/${encodeURIComponent(id)}/passengers/export`;
 export const myFlightsKey = (query?: MyFlightsQuery) => withQuery('/api/flights/mine', query);
 export function listMyFlights(query: MyFlightsQuery = {}): Promise<MyFlightsPage> {
   return api<MyFlightsPage>(myFlightsKey(query));
