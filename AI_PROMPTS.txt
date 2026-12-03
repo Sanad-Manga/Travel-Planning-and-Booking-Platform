@@ -6071,6 +6071,15 @@ Prompt:
 Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
+Date: 2026-12-02
+Student: Hessain Elrefaey
+Tool: Copilot SDK
+Related Requirement: HTL-16 / HTL-18
+Prompt:
+User provided the HTL-16/18 ticket specification and asked: "do this ticket for me please."
+How the output was used:
+Added the registered-traveller `/hotels/[id]/book` route. Hotel details now shows date-bound available-room previews linking to the booking page, where travellers select rooms, assign adults and children ages 0-17, and see the combined stay total. Capacity and reservation-adult rules are validated before submitting one POST /api/hotel-bookings; backend errors are displayed, and a successful hold continues to `/checkout/hotel/[id]`, where the existing checkout countdown is shown. Added route, selection, total, validation, error and checkout-navigation tests.
+Verification: In frontend/, npm run lint, npm run typecheck, npm run build, and the focused hotel-booking tests (16 tests) passed. The authenticated live hold and 375 px browser checks were not run because no registered traveler session was available.
 
 Date: 2026-12-03
 Student: Abdulrahman Mohamad
