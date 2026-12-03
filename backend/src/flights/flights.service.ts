@@ -54,13 +54,19 @@ export class FlightsService {
       throw new NotFoundException('Flight not found');
     }
 
-    const [departureAirport, arrivalAirport, cabins, cancellationTiers] =
-      await Promise.all([
-        this.referenceData.findAirportById(flight.departureAirport),
-        this.referenceData.findAirportById(flight.arrivalAirport),
-        this.cabins.findForFlight(flight._id),
-        this.airlines.getCancellationTiers(flight.airlineId.toString()),
-      ]);
+    const [
+      departureAirport,
+      arrivalAirport,
+      cabins,
+      cancellationTiers,
+      baggagePolicy,
+    ] = await Promise.all([
+      this.referenceData.findAirportById(flight.departureAirport),
+      this.referenceData.findAirportById(flight.arrivalAirport),
+      this.cabins.findForFlight(flight._id),
+      this.airlines.getCancellationTiers(flight.airlineId.toString()),
+      this.airlines.getBaggagePolicy(flight.airlineId.toString()),
+    ]);
 
     if (!departureAirport || !arrivalAirport) {
       throw new InternalServerErrorException(
@@ -103,6 +109,13 @@ export class FlightsService {
           maxBagWeightKg: cabin.maxBagWeightKg,
         },
       })),
+      baggagePolicy: baggagePolicy
+        ? {
+            maxExtraBags: baggagePolicy.maxExtraBags,
+            extraBagPriceCents: baggagePolicy.extraBagPriceCents,
+            currency: baggagePolicy.currency,
+          }
+        : null,
       cancellationPolicy: { cancellationTiers },
     };
   }

@@ -1485,7 +1485,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List the cabins of your own flight with ids and seat totals - FLT-04
+         * @description Paginated, dearest cabin first. Each row has the cabin id (needed to edit it), total, booked, held and available seats, price in integer cents and baggage. Read only: it also works on a cancelled or departed flight.
+         */
+        get: operations["FlightCabinsController_list"];
         put?: never;
         /**
          * Add a cabin category to your own flight - FLT-04
@@ -4142,6 +4146,20 @@ export interface components {
             availableSeats: number;
             baggageAllowance: components["schemas"]["FlightCabinBaggageAllowanceDto"];
         };
+        FlightBaggagePolicyDto: {
+            /**
+             * @description Most extra bags one passenger may add on each flight segment (0 = extra bags are not offered)
+             * @example 2
+             */
+            maxExtraBags: number;
+            /**
+             * @description Price of one extra bag per passenger per flight segment, in integer cents
+             * @example 3000
+             */
+            extraBagPriceCents: number;
+            /** @example USD */
+            currency: string;
+        };
         FlightCancellationTierDto: {
             /**
              * @description Minimum whole days before departure for this tier
@@ -4200,6 +4218,8 @@ export interface components {
              */
             status: "SCHEDULED" | "CANCELLED" | "DEPARTED";
             cabins: components["schemas"]["FlightDetailsCabinDto"][];
+            /** @description The airline extra-bag policy, or null when the airline does not sell extra bags */
+            baggagePolicy: components["schemas"]["FlightBaggagePolicyDto"] | null;
             cancellationPolicy: components["schemas"]["FlightCancellationPolicyDto"];
         };
         CreateFlightDto: {
@@ -4822,34 +4842,6 @@ export interface components {
              */
             infants: number;
         };
-        CreateCabinDto: {
-            /**
-             * @description One of the fixed set. Each class can be used once per flight.
-             * @example ECONOMY
-             * @enum {string}
-             */
-            cabinClass: "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS" | "FIRST";
-            /**
-             * @description Seats on sale (whole number > 0)
-             * @example 180
-             */
-            totalSeats: number;
-            /**
-             * @description Per-passenger fare in integer cents (> 0): 45000 = 450.00
-             * @example 45000
-             */
-            priceCents: number;
-            /**
-             * @description Free checked bags per passenger (0 is allowed)
-             * @example 1
-             */
-            freeBags: number;
-            /**
-             * @description Maximum weight in kg of each bag (> 0). Extra bags (FLT-08) use the same limit.
-             * @example 23
-             */
-            maxBagWeightKg: number;
-        };
         CabinResponseDto: {
             /** @example 674a1b2c3d4e5f6a7b8c9d0f */
             id: string;
@@ -4895,6 +4887,34 @@ export interface components {
             createdAt: string;
             /** @example 2026-11-11T10:00:00.000Z */
             updatedAt: string;
+        };
+        CreateCabinDto: {
+            /**
+             * @description One of the fixed set. Each class can be used once per flight.
+             * @example ECONOMY
+             * @enum {string}
+             */
+            cabinClass: "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS" | "FIRST";
+            /**
+             * @description Seats on sale (whole number > 0)
+             * @example 180
+             */
+            totalSeats: number;
+            /**
+             * @description Per-passenger fare in integer cents (> 0): 45000 = 450.00
+             * @example 45000
+             */
+            priceCents: number;
+            /**
+             * @description Free checked bags per passenger (0 is allowed)
+             * @example 1
+             */
+            freeBags: number;
+            /**
+             * @description Maximum weight in kg of each bag (> 0). Extra bags (FLT-08) use the same limit.
+             * @example 23
+             */
+            maxBagWeightKg: number;
         };
         UpdateCabinDto: {
             /**
@@ -11414,6 +11434,76 @@ export interface operations {
             };
             /** @description Not enough seats left, or the flight is cancelled, departed or its airline is deactivated */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FlightCabinsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CabinResponseDto"][];
+                        /** @example 1 */
+                        page: number;
+                        /** @example 10 */
+                        limit: number;
+                        /** @example 0 */
+                        total: number;
+                        /** @example 0 */
+                        totalPages: number;
+                    };
+                };
+            };
+            /** @description Invalid flight id, page or limit */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not an airline moderator, or the flight belongs to another airline */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Flight or cabin not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
