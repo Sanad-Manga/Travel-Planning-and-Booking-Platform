@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { baggageText, isBookable, passengersFrom, seatsText } from './flightDetails';
+import { MAX_PASSENGERS } from './searchParams';
 
 describe('flight details helpers (FLT-17)', () => {
   it('reads the seats left in plain words, including sold out', () => {
@@ -23,6 +24,8 @@ describe('flight details helpers (FLT-17)', () => {
   it('keeps a valid passenger count and falls back to one for anything else', () => {
     expect(passengersFrom('2')).toBe(2);
     expect(passengersFrom(' 4 ')).toBe(4);
+    expect(passengersFrom('500')).toBe(MAX_PASSENGERS);
+    expect(passengersFrom(String(MAX_PASSENGERS + 1))).toBe(MAX_PASSENGERS);
     expect(passengersFrom('0')).toBe(1);
     expect(passengersFrom('2.5')).toBe(1);
     expect(passengersFrom('-3')).toBe(1);
