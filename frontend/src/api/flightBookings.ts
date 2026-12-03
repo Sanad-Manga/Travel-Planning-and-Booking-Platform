@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
-import type { BodyOf, ResponseOf, Schema } from './types';
+import { withQuery } from './types';
+import type { BodyOf, QueryOf, ResponseOf, Schema } from './types';
 
 /**
  * FLT-19 / FLT-21 / FLT-22: creating a flight booking.
@@ -13,6 +14,41 @@ export type CreateFlightBookingBody = BodyOf<'/api/flight-bookings', 'post'>;
 export type FlightBooking = ResponseOf<'/api/flight-bookings', 'post'>;
 export type BookingPassenger = Schema<'BookingPassengerDto'>;
 export type ExtraBag = Schema<'ExtraBagDto'>;
+export type FlightBookingsQuery = QueryOf<'/api/flight-bookings'>;
+export type FlightBookingsPage = ResponseOf<'/api/flight-bookings'>;
+export type FlightBookingListItem = Schema<'FlightBookingListRowDto'>;
+export type FlightBookingGroup = FlightBookingListItem['group'];
+export type FlightBookingDetails = ResponseOf<'/api/flight-bookings/{id}'>;
+
+export const flightBookingsListKey = (query?: FlightBookingsQuery) => withQuery('/api/flight-bookings', query);
+export const flightBookingKey = (id: string) => `/api/flight-bookings/${encodeURIComponent(id)}`;
+export const flightBookingETicketPath = (id: string) => `${flightBookingKey(id)}/e-ticket`;
+
+export function listFlightBookings(query: FlightBookingsQuery = {}): Promise<FlightBookingsPage> {
+  return api<FlightBookingsPage>(flightBookingsListKey(query));
+}
+
+export function getFlightBooking(id: string): Promise<FlightBookingDetails> {
+  return api<FlightBookingDetails>(flightBookingKey(id));
+}
+
+/** Search a traveler's paginated list only when the direct detail endpoint says the booking is closed. */
+export async function findFlightBookingInPages<T extends { id: string }>(
+  id: string,
+  getPage: (page: number) => Promise<{ items: T[]; totalPages: number }>,
+): Promise<T | undefined> {
+  let totalPages = 1;
+  for (let page = 1; page <= totalPages; page += 1) {
+    const result = await getPage(page);
+    if (!Number.isSafeInteger(result.totalPages) || result.totalPages < 0 || !Array.isArray(result.items)) {
+      throw new TypeError('The flight booking list returned an invalid page.');
+    }
+    const booking = result.items.find((item) => item.id === id);
+    if (booking) return booking;
+    totalPages = result.totalPages;
+  }
+  return undefined;
+}
 
 /** POST /api/flight-bookings (role USER, verified email). */
 export function createFlightBooking(body: CreateFlightBookingBody): Promise<FlightBooking> {

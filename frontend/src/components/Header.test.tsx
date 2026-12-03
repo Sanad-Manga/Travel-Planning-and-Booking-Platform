@@ -154,7 +154,7 @@ describe('Header (GEN-14)', () => {
     it('a USER sees the travel links and My bookings, no area links', () => {
       as('USER');
       render(<Header />);
-      expect(screen.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/bookings');
+      expect(screen.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/bookings/flights');
       expect(screen.getByRole('link', { name: 'Flights' })).toBeInTheDocument();
       for (const name of ['Admin', 'Airline', 'Hotel']) expect(screen.queryByRole('link', { name })).toBeNull();
     });

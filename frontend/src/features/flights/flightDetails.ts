@@ -1,4 +1,5 @@
 import type { FlightDetails } from '@/api/flights';
+import { MAX_PASSENGERS } from './searchParams';
 
 /**
  * FLT-17: small, testable readings of the public flight-details answer. The page itself only lays them
@@ -29,12 +30,13 @@ export function isBookable(status: string): boolean {
 
 /**
  * FLT-17: the passenger count carried from the search (`/flights/<id>?passengers=2`). Anything that is
- * not a whole number of at least 1 falls back to one traveller instead of breaking the booking link.
+ * not a whole number of at least 1 falls back to one traveller instead of breaking the booking link,
+ * and a hand-edited link cannot ask for more than one booking may hold.
  */
 export function passengersFrom(value: unknown): number {
   if (typeof value !== 'string') return 1;
   const text = value.trim();
   if (!/^\d+$/.test(text)) return 1;
   const count = Number(text);
-  return Number.isSafeInteger(count) && count >= 1 ? count : 1;
+  return Number.isSafeInteger(count) && count >= 1 ? Math.min(count, MAX_PASSENGERS) : 1;
 }
