@@ -35,6 +35,7 @@ import { ActivityList } from './ActivityList';
 import { DayCard, editButtonId, moveButtonId } from './DayCard';
 import { DayForm } from './DayForm';
 import { ItineraryNotFound, isMissing } from './ItineraryNotFound';
+import { ItineraryTabs } from './ItineraryTabs';
 import { VisibilityBadge } from './VisibilityBadge';
 
 export const MAX_DAYS = 60;
@@ -64,7 +65,7 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
   const confirm = useConfirm();
   const toast = useToast();
   const { data, error, isLoading, mutate } = useApi<Itinerary>(itineraryPath(id), { fallbackData: initial });
-  // Only the currency name is needed here; the budget itself is the budget tab (SCRUM-183).
+  // Only the currency name is needed here; the budget itself is on the budget tab.
   const { data: budget, error: budgetError, mutate: reloadBudget } = useApi<BudgetSummary>(data ? budgetSummaryPath(id) : null);
   const cityName = useCityNames();
   const { nameOf: countryName } = useCountries();
@@ -195,6 +196,7 @@ export function ItineraryEditor({ id, initial }: { id: string; initial?: Itinera
           </Link>
         }
       />
+      <ItineraryTabs id={data.id} current="days" />
       <p>
         <VisibilityBadge visibility={data.visibility} isHidden={data.isHidden} />
       </p>

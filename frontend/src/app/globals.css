@@ -1840,10 +1840,26 @@ a.btn {
   background: var(--primary);
   color: var(--surface);
 }
+.booking-party {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.booking-party .field-hint {
+  margin: 0;
+}
 .booking-passenger-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-2) var(--space-4);
+}
+.booking-passenger-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
 }
 .booking-bag-row {
   display: grid;
@@ -1967,65 +1983,41 @@ a.btn {
 .add-day {
   max-width: 40rem;
 }
-.activities {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: var(--border-width) solid var(--border);
-}
-.activity-list {
-  display: grid;
-  gap: var(--space-4);
-  width: 100%;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.activity-name {
-  margin-bottom: var(--space-1);
-  font-size: var(--font-size-base);
-  overflow-wrap: anywhere;
-}
-.activity-time {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.activity-cost {
-  margin: 0 0 var(--space-2);
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
-}
-.activity-photos {
+/* ITN-14/16: the itinerary's tabs and the budget tab */
+.itinerary-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  list-style: none;
-  margin: 0 0 var(--space-2);
-  padding: 0;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
 }
-.activity-photos img {
-  display: block;
-  object-fit: cover;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius);
+.itinerary-tabs .btn {
+  min-height: var(--touch-target);
 }
-.activity-form {
-  width: 100%;
-  max-width: 36rem;
+.itinerary-tabs .btn[aria-current='page'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: var(--font-weight-bold);
 }
-.activity-form > .field-hint {
-  margin: 0 0 var(--space-3);
+.budget-block {
+  margin-bottom: var(--space-8);
 }
-.activity .image-uploader {
-  margin-top: var(--space-4);
+.budget-block > .field-hint {
+  margin-bottom: var(--space-3);
 }
-.activity-form-pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  column-gap: var(--space-3);
+.budget-block .budget-block {
+  margin-bottom: var(--space-4);
+}
+.budget-total {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.entry-form {
+  max-width: 40rem;
+  margin-bottom: var(--space-4);
 }
 textarea.field-input {
   resize: vertical;

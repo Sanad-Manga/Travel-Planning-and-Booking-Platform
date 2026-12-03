@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
-import type { BodyOf, Page, ResponseOf, Schema } from '@/api/types';
+import { withQuery } from '@/api/types';
+import type { BodyOf, Page, QueryOf, ResponseOf, Schema } from '@/api/types';
 
 export type CreateFlightBody = BodyOf<'/api/flights', 'post'>;
 export type FlightCreated = ResponseOf<'/api/flights', 'post'>;
@@ -10,6 +11,9 @@ export function createFlight(body: CreateFlightBody): Promise<FlightCreated> {
 }
 
 export type FlightDetails = ResponseOf<'/api/flights/{id}', 'get'>;
+export type MyFlight = Schema<'FlightResponseDto'>;
+export type MyFlightsQuery = QueryOf<'/api/flights/mine'>;
+export type MyFlightsPage = ResponseOf<'/api/flights/mine'>;
 export type UpdateFlightBody = BodyOf<'/api/flights/{id}', 'patch'>;
 // The committed Swagger snapshot does not list GET /flights/:id/cabins yet, so its page is typed from the cabin schema.
 export type Cabin = Schema<'CabinResponseDto'>;
@@ -19,6 +23,10 @@ export type UpdateCabinBody = BodyOf<'/api/flights/{id}/cabins/{cabinId}', 'patc
 export type FlightCancellation = ResponseOf<'/api/flights/{id}/cancel', 'post'>;
 
 export const flightKey = (id: string) => `/api/flights/${encodeURIComponent(id)}`;
+export const myFlightsKey = (query?: MyFlightsQuery) => withQuery('/api/flights/mine', query);
+export function listMyFlights(query: MyFlightsQuery = {}): Promise<MyFlightsPage> {
+  return api<MyFlightsPage>(myFlightsKey(query));
+}
 /** All cabins of one flight (a flight has at most four, one per class). */
 export const cabinsKey = (id: string) => `/api/flights/${encodeURIComponent(id)}/cabins?limit=50`;
 

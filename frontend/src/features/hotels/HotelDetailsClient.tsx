@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { hotelDetailsKey, type HotelDetails } from '@/api/hotels';
 import { useApi } from '@/api/useApi';
 import { Alert } from '@/components/Alert';
@@ -31,7 +31,6 @@ function amenityLabel(value: string): string {
 
 export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: HotelDetailsClientProps) {
   const dateId = useId();
-  const [bookingFieldErrors, setBookingFieldErrors] = useState<Record<string, string>>({});
   const dateError = stayDateError(checkIn, checkOut);
   const validStay = Boolean(checkIn && checkOut && !dateError);
   const detail = useApi<HotelDetails>(
@@ -174,14 +173,7 @@ export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: Hote
                   required
                   min={today}
                   defaultValue={checkIn}
-                  aria-invalid={bookingFieldErrors.checkIn ? true : undefined}
-                  aria-describedby={bookingFieldErrors.checkIn ? `${dateId}-check-in-error` : undefined}
                 />
-                {bookingFieldErrors.checkIn ? (
-                  <p id={`${dateId}-check-in-error`} className="field-error">
-                    {bookingFieldErrors.checkIn}
-                  </p>
-                ) : null}
               </div>
               <div className={styles.dateField}>
                 <label htmlFor={`${dateId}-check-out`}>Check-out</label>
@@ -193,14 +185,7 @@ export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: Hote
                   required
                   min={minimumCheckOut}
                   defaultValue={checkOut}
-                  aria-invalid={bookingFieldErrors.checkOut ? true : undefined}
-                  aria-describedby={bookingFieldErrors.checkOut ? `${dateId}-check-out-error` : undefined}
                 />
-                {bookingFieldErrors.checkOut ? (
-                  <p id={`${dateId}-check-out-error`} className="field-error">
-                    {bookingFieldErrors.checkOut}
-                  </p>
-                ) : null}
               </div>
               <button type="submit" className="btn btn-primary">Show available rooms</button>
             </form>
@@ -214,7 +199,7 @@ export function HotelDetailsClient({ id, checkIn, checkOut, initialHotel }: Hote
                 checkIn={checkIn}
                 checkOut={checkOut}
                 initialRooms={hotel.rooms ?? undefined}
-                onFieldErrors={setBookingFieldErrors}
+                mode="preview"
               />
             ) : (
               <EmptyState

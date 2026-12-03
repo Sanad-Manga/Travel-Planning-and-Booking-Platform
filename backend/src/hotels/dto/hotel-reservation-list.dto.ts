@@ -31,6 +31,12 @@ export class HotelReservationRowDto {
   @ApiProperty({ example: '2027-03-13', description: 'Check-out day (YYYY-MM-DD), the first day after the stay.' })
   checkOut: string;
 
+  @ApiProperty({ example: 25_500, description: 'Reservation total in cents.' })
+  totalCents: number;
+
+  @ApiProperty({ example: 'USD' })
+  currency: string;
+
   @ApiProperty({ enum: BookingStatus, example: BookingStatus.CONFIRMED })
   status: BookingStatus;
 }

@@ -34,10 +34,21 @@ export type HotelReviewsResponse = ResponseOf<'/api/hotels/{id}/reviews'>;
 export type AvailableHotelRoom = Schema<'FreeRoomItemDto'>;
 export type AvailableHotelRoomsQuery = QueryOf<'/api/hotels/{id}/rooms/available'>;
 export type AvailableHotelRooms = ResponseOf<'/api/hotels/{id}/rooms/available'>;
+export type HotelReservationsQuery = QueryOf<'/api/hotels/{id}/reservations'>;
+export type HotelReservation = Schema<'HotelReservationRowDto'>;
+export type HotelReservationsPage = ResponseOf<'/api/hotels/{id}/reservations'>;
+export type HotelRoomStatusQuery = QueryOf<'/api/hotels/{id}/availability'>;
+export type HotelRoomStatusItem = Schema<'RoomStatusItemDto'>;
+export type HotelRoomStatusDay = Schema<'RoomDayStatusDto'>;
+export type HotelRoomStatusPage = ResponseOf<'/api/hotels/{id}/availability'>;
 export type CreateHotelBookingRequest = BodyOf<'/api/hotel-bookings', 'post'>;
 export type HotelBooking = ResponseOf<'/api/hotel-bookings', 'post'>;
 
 const hotelPath = (id: string) => `/api/hotels/${encodeURIComponent(id)}`;
+
+export const hotelRoomStatusEndpoint = (id: string) => `${hotelPath(id)}/availability`;
+export const hotelRoomStatusKey = (id: string, query: HotelRoomStatusQuery) =>
+  withQuery(hotelRoomStatusEndpoint(id), query);
 
 export const hotelDetailsKey = (id: string, query?: HotelDetailsQuery) =>
   withQuery(hotelPath(id), query);
@@ -47,6 +58,11 @@ export const hotelReviewsKey = (id: string, query?: HotelReviewsQuery) =>
 
 export const availableHotelRoomsKey = (id: string, query?: AvailableHotelRoomsQuery) =>
   withQuery(`${hotelPath(id)}/rooms/available`, query);
+
+export const hotelReservationsEndpoint = (id: string) => `${hotelPath(id)}/reservations`;
+
+export const hotelReservationsKey = (id: string, query?: HotelReservationsQuery) =>
+  withQuery(hotelReservationsEndpoint(id), query);
 
 export function getHotelDetails(
   id: string,
