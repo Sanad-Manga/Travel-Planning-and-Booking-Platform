@@ -63,6 +63,27 @@ The app refuses to start if `MONGODB_URI` is missing or still the placeholder.
 | `npm run lint` | ESLint check only, fails on problems (no `console.log` allowed) |
 | `npm run lint:fix` | ESLint with auto-fix, edits files |
 
+## Deployment
+
+The frontend runs on Vercel. The API runs on a separate host that keeps one Node process running with a persistent disk: it runs scheduled jobs (flight status every minute, daily jobs at midnight UTC) and stores uploaded images on disk, and Vercel's serverless functions provide neither.
+
+### API host
+- Root directory `backend`, Node 22 or newer. Build: `npm ci && npm run build`. Start: `npm run start:prod`.
+- Environment variables: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `NODE_ENV=production`, `FRONTEND_URL` (the Vercel URL), `STRIPE_SECRET_KEY` (test key), `STRIPE_WEBHOOK_SECRET`, `UPLOAD_STORAGE_ROOT` (a folder on the persistent disk), and as needed `FX_API_KEY`, `PLATFORM_CURRENCY`, `HOLD_MINUTES`, `SMTP_*`.
+- Leave `COOKIE_SECURE` unset. Set `PORT` only if the host does not set it.
+- Atlas Network Access must allow the host.
+- In the Stripe dashboard (test mode) add the webhook `https://<api-host>/api/payments/webhook` and copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+
+### Frontend (Vercel)
+- Import the repository, set Root Directory to `frontend` (framework: Next.js).
+- Environment variables: `BACKEND_URL` (the API URL, no trailing slash) and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (publishable test key only). Both are read at build time, so redeploy after changing them.
+- The browser only talks to the Vercel URL: `/api/*` and `/uploads/*` are forwarded to the API.
+
+### Check after deploying
+1. Log in on the Vercel URL and reload: you stay signed in.
+2. Upload a logo, restart the API, and the logo is still there.
+3. Pay a test booking: it turns CONFIRMED.
+
 ## Demo setup (Swagger walk-through)
 
 Do these once, in this order, on an empty database:
