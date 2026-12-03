@@ -95,6 +95,79 @@
   padding: var(--space-6);
 }
 
+.flightsList {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flightCard {
+  margin-top: 0;
+}
+
+.flightHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.flightTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.flightTitle a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.flightTitle a:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}
+
+.flightTitle a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.flightRoute {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}
+
+.flightSchedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.flightSchedule > div {
+  min-width: 0;
+}
+
+.flightSchedule dt {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.flightSchedule dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.flightPagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
 @media (max-width: 48rem) {
   .area {
     grid-template-columns: minmax(0, 1fr);
@@ -118,5 +191,9 @@
 
   .card {
     padding: var(--space-4);
+  }
+
+  .flightSchedule {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
