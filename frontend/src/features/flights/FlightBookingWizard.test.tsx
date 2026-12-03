@@ -6,6 +6,7 @@ import { swrDefaults } from '@/api/useApi';
 import type { FlightDetails } from '@/api/flights';
 import { ApiError } from '@/lib/api';
 import { FlightBookingWizard } from './FlightBookingWizard';
+import { MAX_PASSENGERS } from './searchParams';
 
 const auth = vi.hoisted(() => ({
   user: { id: 'user-1', role: 'USER', email: 'amina@example.com', emailVerified: true } as {
@@ -94,6 +95,27 @@ describe('FlightBookingWizard (FLT-19 / FLT-21 / FLT-22)', () => {
     renderWizard({ passengers: 2 });
     expect(screen.getByRole('heading', { name: 'Passenger 1' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Passenger 2' })).toBeInTheDocument();
+  });
+
+  it('adds and removes passengers inside the form', () => {
+    renderWizard();
+    expect(screen.getByRole('button', { name: 'Remove passenger 1' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add passenger' }));
+    expect(screen.getByRole('heading', { name: 'Passenger 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove passenger 1' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove passenger 1' }));
+    expect(screen.queryByRole('heading', { name: 'Passenger 2' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Passenger 1' })).toBeInTheDocument();
+  });
+
+  it('caps a hand-edited passenger count at the booking maximum', () => {
+    renderWizard({ passengers: 500 });
+
+    expect(screen.getAllByRole('heading', { name: /^Passenger \d+$/ })).toHaveLength(MAX_PASSENGERS);
+    expect(screen.getByRole('heading', { name: `Passenger ${MAX_PASSENGERS}` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add passenger' })).toBeDisabled();
   });
 
   it('keeps the traveller on step 1 until every required field is filled', () => {
