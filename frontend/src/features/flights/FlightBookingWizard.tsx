@@ -23,6 +23,7 @@ import {
   baggageFeeCents,
   baggageLimits,
   buildBookingBody,
+  emptyPassenger,
   emptyPassengers,
   estimatedTotalCents,
   isEmailNotVerified,
@@ -41,7 +42,7 @@ import {
   type PassengerDraft,
   type WizardErrors,
 } from './bookingWizard';
-import { CABIN_LABELS, formatDuration } from './searchParams';
+import { CABIN_LABELS, MAX_PASSENGERS, formatDuration } from './searchParams';
 
 export interface FlightBookingWizardProps {
   /** The outbound flight in the address bar (`/flights/<id>/book`). */
@@ -194,6 +195,19 @@ export function FlightBookingWizard({
   const fareTotal = fares.reduce((total, fare) => total + segmentFareTotalCents(fare, counts), 0);
   const totalCents = estimatedTotalCents(fares, counts, bagFee);
   const unverified = user?.emailVerified === false || serverUnverified;
+
+  /** Add or remove a traveller here, so the party size is not fixed by the link that opened the page. */
+  function addPassenger() {
+    setDrafts((current) => (current.length >= MAX_PASSENGERS ? current : [...current, emptyPassenger()]));
+    setErrors({});
+    setProblem(null);
+  }
+
+  function removePassenger(index: number) {
+    setDrafts((current) => (current.length <= 1 ? current : current.filter((_draft, draftIndex) => draftIndex !== index)));
+    setErrors({});
+    setProblem(null);
+  }
 
   function setPassenger(index: number, field: keyof Omit<PassengerDraft, 'bagWeights'>, value: string) {
     setDrafts((current) =>
@@ -403,6 +417,19 @@ export function FlightBookingWizard({
             Enter every traveller exactly as shown on their passport or ID. The date of birth sets the fare type on
             the departure date.
           </p>
+          <div className="booking-party">
+            <p className="field-hint" role="status">
+              {drafts.length} of {MAX_PASSENGERS} travellers
+            </p>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={addPassenger}
+              disabled={drafts.length >= MAX_PASSENGERS}
+            >
+              Add passenger
+            </button>
+          </div>
           {errors.passengers ? <Alert variant="error">{errors.passengers}</Alert> : null}
           {drafts.map((draft, index) => {
             const type = passengerTypeFor(draft.dateOfBirth.trim(), outboundDate);
@@ -445,6 +472,17 @@ export function FlightBookingWizard({
                 <p className="field-hint" role="status">
                   {passengerTypeLabel(type)}
                 </p>
+                <div className="booking-passenger-actions">
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => removePassenger(index)}
+                    disabled={drafts.length <= 1}
+                    aria-label={`Remove passenger ${index + 1}`}
+                  >
+                    Remove passenger
+                  </button>
+                </div>
               </Card>
             );
           })}

@@ -5905,6 +5905,28 @@ Verification: lint and typecheck clean, vitest 807/807 passed. In the browser wi
 Date: 2026-11-29
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BLG-02 (SCRUM-194, M2: blog post page)
+
+Prompt:
+Frontend: build the post page /blog/[slug], statically generated (ISR) with metadata. Acceptance: content, author and tags shown; metadata for sharing; not-found handled. Checked at phone width. Branch it from the SCRUM-193 branch, which is pushed but not merged yet.
+
+How the output was used:
+Added features/blog/publicFetch.ts (cookie-less fetch with next.revalidate for public data only, 404 becomes null, other errors become ApiError; serverApi is always no-store and keeps backendUrl private, so the lead is asked to export it), the route app/blog/[slug]/page.tsx (revalidate = 60, generateStaticParams returns [] so each post is built on its first visit; [slug] holds the post id because posts have no slug; notFound() for an unknown id, a draft or a hidden post; generateMetadata with title, description from the first 160 characters of the text, canonical, Open Graph article with published time, author, tags and first image, and a Twitter card), app/blog/[slug]/not-found.tsx (noindex, link back to the blog), features/blog/PostView.tsx (title, author, date, tags linking to tag pages, text as escaped paragraphs, image gallery, like and comment counts, the first page of comments) and describePost.ts. A first version exported the description helper from page.tsx, which Next.js does not allow; it was moved to its own file. Liking, commenting and reporting are not on this page: this ticket only shows them.
+Verification: lint, typecheck and build clean (the route builds as SSG/ISR); vitest 815/815 passed (9 new tests). Ran a production build (next start) against the real local backend at 375 px with throwaway data (2 test accounts, a published post with an image, a comment and a like, and a draft; all deleted and the accounts deactivated afterwards): content, author, date, tags, image, "1 like · 1 comment" and the comment showed, HTML typed in the text appeared as text, Open Graph and Twitter tags were in the page head, no horizontal scroll; the draft, an unknown id and a malformed id answered 404 with the "Post not found" page and noindex; repeated requests were cache HITs with s-maxage=60, and after editing the title through the API the page kept the old title until the 60-second window passed, served one STALE copy and then showed the new title.
+Date: 2026-12-01
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BLG-02, BLG-08, BLG-09 (SCRUM-193 review fix)
+
+Prompt:
+Review on SCRUM-193: the error state of the blog list has no Retry. Every error state needs one; because the list is server-rendered, use a "Try again" link to the same URL or a client component that calls router.refresh(), and add a test that it is present.
+
+How the output was used:
+Added features/blog/RetryAlert.tsx, a small client component that shows the shared Alert with its "Try again" button and calls router.refresh(), so the server renders the same path and query again without a full reload. BlogResults uses it for both /blog and /blog/tag/[tag]. Tests: the /blog error test now opens ?q=nile&page=2, checks the button and that it refreshes instead of navigating; a new tag-page test checks the same on a backend failure.
+Verification: lint and typecheck clean, vitest 807/807 passed. In the browser with the backend stopped, /blog?q=nile&page=2 showed the error with Try again; after starting the backend, clicking it reloaded the same URL and showed the search result instead of the error.
+Date: 2026-11-29
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
 Related Requirement: BLG-01, BLG-03, BLG-04, BLG-08, BLG-10 (SCRUM-196, M2: post editor, tags, images and my posts)
 
 Prompt:
@@ -6050,7 +6072,6 @@ Work on deployment with the frontend on Vercel and the backend on Railway: add t
 How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
 
-================================================
 Date: 2026-12-03
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
@@ -6062,9 +6083,7 @@ Frontend: build /hotel/rooms and /hotel/rooms/[roomId] for the hotel moderator: 
 How the output was used:
 Backend: GET /api/hotels/:id/rooms (paginated RoomResponseDto, ordered by name, active and inactive) and GET /api/hotels/:id/rooms/:roomId (RoomDetailsResponseDto with availability ranges and blocks, each with its id), both own-hotel moderator only with the same 403/404 rules as the other room routes, Swagger docs and test/room-reads.e2e-spec.ts (9 tests, including that the public .../rooms/available route still wins over :roomId; a comment in the controller explains the controller order). Regenerated frontend/openapi/openapi.json and schema.d.ts. Frontend: api/rooms.ts; features/hotels/rooms with roomFormRules.ts (zod rules matching the backend limits; the price is typed as money and turned into integer cents on the digits, not with floats), RoomForm (add; edit keeps name and type read-only; a 409 shows "already exists" on the name field), DateRangeForm (start and end date, end after start, 409 explained per action), RoomsList (DataTable with type, beds, guests, price and sale status, empty state, add form, opens the new room), RoomDetail (edit details, list and add bookable dates, change a range by its id, list and add blocked dates, take off sale or back on sale, delete with a confirmation; when the backend refuses to delete a booked room it offers to take it off sale instead; "Room not found" for another hotel's room); pages app/hotel/rooms and app/hotel/rooms/[roomId], which take priority over the /hotel/[section] placeholder. A file named roomForm.ts clashed with RoomForm.tsx on Windows (case-insensitive file names) and was renamed roomFormRules.ts.
 Verification: frontend typecheck, lint clean, vitest 1138/1138 (22 new tests in three files). Backend lint and typecheck clean, unit tests 1327/1327, all 17 hotel and room e2e files 358/358. Not checked: the room pages in a browser against the real backend, because no hotel moderator login was available; the backend routes were checked by the e2e tests and the pages by component tests with the API mocked.
-================================================
 
-================================================
 Date: 2026-12-03
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
@@ -6075,4 +6094,89 @@ CI failed on the SCRUM-199 branch: pagination.e2e-spec.ts says every GET that ta
 
 How the output was used:
 Added a row for GET /api/hotels/{id}/rooms to the route table in backend/test/pagination.e2e-spec.ts, reusing the hotel and 25 rooms the HTL-08 row already seeds (hotel moderator, total 25), so the test also checks the real paging of the new list. One row added to a shared test file, flagged in the PR. Verification: pagination.e2e-spec.ts 405/405 passed.
-================================================
+Date: 2026-12-03
+Student: Ahmed Sanad
+Tool: Copilot
+Related Requirement: HTL-20/17
+Prompt:
+Implement the hotel reservations list and server-loaded reservation details, including Upcoming, Past and Cancelled groups, pending-payment countdown and payment link, room and guest breakdown, confirmation reference, and notification state.
+How the output was used:
+Used the output to add the authenticated hotel reservations list and server-loaded details page, link the bookings hub to the new pages, and add focused tests. The backend list, details, payment confirmation and notification endpoints were reused.
+
+Date: 2026-12-03
+Student: Ahmed Sanad
+Tool: Copilot
+Related Requirement: HTL-21
+Prompt:
+Implement hotel reservation cancellation preview and confirmation on the reservation details page. Show the tier-based refund preview, require confirmation before cancelling, report the cancellation/refund result, handle backend errors including retrying a refund after a partial failure, and support phone-width layouts.
+
+How the output was used:
+Added the cancellation preview and confirmation flow using the existing hotel booking endpoints, showed the applied refund percentage and estimated amounts, updated the details cache after cancellation, and added focused tests for successful cancellation, zero-refund policies, ineligible reservations, and safe refund retries.
+Date: 2026-12-02
+Student: Hessain Elrefaey
+Tool: Copilot SDK
+Related Requirement: HTL-16 / HTL-18
+Prompt:
+User provided the HTL-16/18 ticket specification and asked: "do this ticket for me please."
+How the output was used:
+Added the registered-traveller `/hotels/[id]/book` route. Hotel details now shows date-bound available-room previews linking to the booking page, where travellers select rooms, assign adults and children ages 0-17, and see the combined stay total. Capacity and reservation-adult rules are validated before submitting one POST /api/hotel-bookings; backend errors are displayed, and a successful hold continues to `/checkout/hotel/[id]`, where the existing checkout countdown is shown. Added route, selection, total, validation, error and checkout-navigation tests.
+Verification: In frontend/, npm run lint, npm run typecheck, npm run build, and the focused hotel-booking tests (16 tests) passed. The authenticated live hold and 375 px browser checks were not run because no registered traveler session was available.
+
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: Copilot
+Related Requirement: FLT-25 / FLT-23 (My flight bookings list and details)
+Prompt:
+Implement the frontend FLT-25/23 flight bookings list and details ticket on a new branch from the latest origin/develop. Build /bookings/flights with Upcoming, Past and Cancelled groups, page-size-10 pagination and empty/loading/error states; build /bookings/flights/[id] with server loading, a 401 client fallback, booking status, itinerary, passengers, amounts, pending-payment countdown and Pay link, and confirmed e-ticket download. Use generated API types and existing formatting/auth helpers, respect owner-only API behavior, handle closed bookings and inaccessible IDs without leaking ownership, update navigation, add focused tests, verify the full suite/typecheck/lint/build and phone layout, add this AI_PROMPTS.txt record, commit each logical change separately, and push the branch.
+How the output was used:
+Implemented typed booking API helpers, the grouped list and detail pages, server/client auth fallback, and a paginated owner-list fallback when the details endpoint returns 409 for a closed booking. Added component, API, route and navigation tests, and linked “My bookings” to the flight bookings page. Runtime validation passed all five checks: typecheck, lint, 1,139 Vitest tests, production build and an HTTP 200 probe of the home page. Visually checked the list and details pages at a 375px viewport using a temporary mock API response because the backend was unavailable; both fit without horizontal overflow, including the booking card, itinerary, passenger and amounts sections.
+Tool: Copilot SDK
+Related Requirement: FLT-30 (SCRUM-205)
+Prompt:
+Implement the airline moderator “My flights” page at /airline/flights on a new branch from the latest origin/develop, using the existing GET /flights/mine contract. Show all flights for the moderator’s airline, including Scheduled, Cancelled and Departed, with status badges and pagination; include a useful empty state. Use generated API types and existing airline-area patterns, add focused tests, verify the list at phone width, update AI_PROMPTS.txt, commit the logical changes separately, push the branch, and provide a detailed PR description.
+How the output was used:
+Added the generated-type-based /api/flights/mine helper and /airline/flights page. The list shows all returned statuses, route, departure and arrival in airport-local time, status badges and links to the existing flight view; it includes pagination, empty/loading/error states, and a client retry fallback after a server-side 401. Added “My flights” to airline navigation. No backend/API changes were needed. The focused FLT-30 tests passed (17 tests); full frontend validation passed: 1,127 tests across 132 files, typecheck, lint and production build. Visually checked the list at 375px with temporary sample API data because the backend was unavailable; there was no horizontal page overflow.
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Sonnet 5.5), with one subagent as browser tester and one as code reviewer
+Related Requirement: ITN-14, ITN-16 (SCRUM-183)
+Prompt:
+Do Jira SCRUM-183: build a budget tab in the itinerary editor that shows budget entries, transport cost entries and a summary by category and by day. Add, edit and delete both entry types (delete through the confirm dialog), keep amounts as non-negative integer cents with totals through formatMoney, show loading, error with retry and empty states, put backend field errors on the fields, use only theme tokens and shared components, write tests first, and check it against the real backend on an in-memory MongoDB and in a real browser including 375 px.
+How the output was used:
+Added the page /itineraries/[id]/budget, the budget and transport cost forms, the totals view, a Days/Budget tab nav (also added to the existing itinerary editor) and the API calls. No backend change. After the code review, fixed a save in flight being able to close another form, a deleted day staying in the list, lost keyboard focus after some deletes and a misleading message for out-of-date totals; after the browser test, fixed the missing spacing around the totals.
+Verification: frontend lint, typecheck, build and the full vitest run (1160 tests in 131 files) pass. Checked against the real NestJS backend on an in-memory MongoDB (not the team database) and in a real browser at 375 px, 320 px and desktop, light and dark. Totals with activity costs or linked bookings, a screen reader and a physical phone were not checked.
+
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: FLT-19 (SCRUM-59), FLT-21 (SCRUM-60), FLT-22 (SCRUM-58) follow-up
+Prompt:
+On the current flight booking wizard branch, fix the lead's review notes: travellers must be able to add or remove passengers inside the booking form instead of the party size being fixed by the link; a hand-edited link such as passengers=500 must not build hundreds of forms; and on /flights/[id] the Book action must be hidden when the cabin has fewer seats than the party size. Verify against a local database rather than the shared Atlas one, commit the fix on this branch, push it, and give the fix PR description.
+How the output was used:
+Added MAX_PASSENGERS = 9 in features/flights/searchParams.ts as the one booking limit: search validation rejects a larger party and the passengers input has max=9, passengersFrom caps a hand-edited link, and emptyPassengers caps the forms built by the wizard. FlightBookingWizard now has an Add passenger button (disabled at 9), a Remove passenger button on every traveller card (disabled at 1), and a live "N of 9 travellers" count; both actions clear field and server errors so a removed traveller cannot leave a stale message. Fare type still comes from the date of birth, so there are no separate adult/child/infant buttons. FlightDetailsClient now shows "Only N seats left for M passengers." and hides Book when 0 < availableSeats < passengers; Book still shows when availableSeats >= passengers. Tests were extended for the cap, add/remove, equal-seat Book and insufficient-seat hiding, plus globals.css got the small booking-party and booking-passenger-actions layout rules.
+Verification: frontend npm run test passes 1121 tests in 129 files, and npm run lint, typecheck and build pass. Checked against a local MongoDB 8.2.6 single-node replica set on port 27018 (transactions need a replica set; the shared Atlas database was not used), seeded with the repo reference data and a temporary LT900 (CAI-JFK, Economy $450, 20 seats) plus a verified USER. With 4 seats left, /flights/<id>?passengers=9 showed "Only 4 seats left for 9 passengers." and no Book action; with passengers=4 it showed Book and no warning. /flights/<id>/book?passengers=500 rendered exactly 9 travellers and disabled Add passenger. Adding a third traveller kept the first two entries, and removing the second kept the first and promoted the third with its values intact. Confirming a 2-traveller booking with one 20 kg bag sent POST /api/flight-bookings (201), created a PENDING_PAYMENT booking with totalCents 93000 and holdExpiresAt exactly 10 minutes after createdAt, moved heldSeats to 2 and redirected to /checkout/flight/<id>; the checkout page again stopped at its existing "Card payments are not set up yet" guard because no Stripe key is configured. With only 2 seats left, a 3-traveller confirm returned 409 and the form showed "Not enough seats left in flight segment 1" without leaving the page. At 375 px both pages had no horizontal overflow, the party controls and all 9 remove buttons stayed inside the viewport, and the screenshots were checked. Temporary flight, cabins, user, booking and both local verification databases were removed afterwards; no shared database records, real payments or emails were used.
+
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: OpenCode (DeepSeek V4.1 Flash)
+Related Requirement: GEN (CI)
+Prompt:
+The frontend CI job was cancelled after 10 minutes while actions/setup-node restored the npm cache ("Egress is over the account limit"). Explain why, make the cache non-blocking if a change is needed, then commit and push without re-running the whole suite.
+How the output was used:
+The run was not a test or build failure: the account's Actions cache egress quota was exhausted, so the ~188 MB npm cache download stalled at 69.2% and setup-node stayed inside its own step until the frontend job's 10-minute timeout cancelled it. The npm cache is only an optimisation, so ci.yml no longer uses setup-node's built-in cache: npm. Both jobs now install Node first and restore ~/.npm with a separate actions/cache@v4 step that has timeout-minutes: 3 and continue-on-error: true, so a refused or stalled cache download is skipped and npm ci installs from the registry instead of blocking the job. The mongodb-binaries cache in the backend job got the same bound and tolerance, and the lock-file keys and restore-keys still scope the caches per job and OS. The workflow was parsed with the frontend's js-yaml after the edit; no tests were re-run because no application code changed.
+
+Date: 2026-12-03
+Student: Abdulrahman Mohamad
+Tool: Copilot SDK (VS Code)
+Related Requirement: GEN (frontend CI follow-up)
+Prompt:
+Continue on the current frontend branch: repair the duplicate passenger helper and duplicate searchParams import introduced by the develop merge, preserve the current passenger cap, run focused checks only, then commit and push without rerunning the full suite.
+How the output was used:
+Removed the malformed duplicate `emptyPassengers` declaration and restored its use of the shared `MAX_PASSENGERS` limit; removed the duplicate `searchParams` import while preserving `MAX_PASSENGERS` and the existing wizard imports. Kept the previously committed bounded, optional npm cache restore in the CI workflow. Focused wizard tests passed (16/16), frontend typecheck and lint on the changed files passed. Left the unrelated untracked `frontend/AGENTS.md` untouched.
+Date: 2026-12-03
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Claude Haiku 5.5 and Claude Sonnet 5.5)
+Related Requirement: PAY-03 (SCRUM-181, M2 S2: refund status component)
+Prompt:
+Frontend only. Build a component that shows the amount and state of a refund on a cancelled booking from GET /api/refunds/:id, handling loading and not-found. Use only theme tokens and shared components, and verify it before pushing.
+How the output was used:
+Added components/RefundStatus.tsx (takes a refundId, uses useApi and the generated RefundResponseDto type): status badge, a sentence per state (pending, refunded, failed), the reason when present, a "Refund not found" notice with no retry on 404, and an error alert with Try again for other failures. No new CSS or packages. No page uses it yet; the booking detail tickets will.
+Verification: npm run lint, npx tsc --noEmit, npm run build clean; npx vitest run 1125/1125 passed (9 new tests); disabling the 404 branch made a test fail. A subagent drove the production build against the real backend (in-memory MongoDB, refund rows created through the model, real login cookie, throwaway page and test deleted afterwards): all three states with the right amount, badge and sentence, JPY without decimals, the reason line, a missing id and another traveller's refund both "Refund not found", an error alert with Try again after the backend was stopped, no horizontal scroll at 375 and 320 px in light and dark, guest redirected to login. Not checked in the browser: clicking Try again, the loading state, the error alert at phone width.
