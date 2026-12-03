@@ -29,7 +29,7 @@ describe('navLinksFor (ACC-04)', () => {
 
   it('a USER also sees My bookings', () => {
     expect(labels('USER')).toEqual(['Home', 'Flights', 'Hotels', 'Itineraries', 'Blog', 'My bookings']);
-    expect(navLinksFor('USER').find((l) => l.label === 'My bookings')?.href).toBe('/bookings');
+    expect(navLinksFor('USER').find((l) => l.label === 'My bookings')?.href).toBe('/bookings/flights');
   });
 
   it.each([
