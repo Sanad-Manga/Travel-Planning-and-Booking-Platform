@@ -6040,3 +6040,12 @@ Prompt:
 Fix the red develop CI: make backend/src/fx/fx.service.spec.ts independent of the time of day, test-only change.
 How the output was used:
 Used the change after reading it: the spec now runs on a fixed midday clock with fixed TODAY and YESTERDAY. The failure was reproduced by pinning the clock to 23:58 UTC.
+
+Date: 2026-12-03
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (deployment, SCRUM-214)
+Prompt:
+Work on deployment with the frontend on Vercel and the backend on Railway: add the steps to the README and change the backend prepare script so the install works when only backend/ is present.
+How the output was used:
+Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
