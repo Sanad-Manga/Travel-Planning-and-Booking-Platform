@@ -43,6 +43,7 @@ import {
   type WizardErrors,
 } from './bookingWizard';
 import { CABIN_LABELS, MAX_PASSENGERS, formatDuration } from './searchParams';
+import { CABIN_LABELS, formatDuration } from './searchParams';
 
 export interface FlightBookingWizardProps {
   /** The outbound flight in the address bar (`/flights/<id>/book`). */
