@@ -37,6 +37,7 @@ const flight: FlightDetails = {
       baggageAllowance: { freeBags: 2, maxBagWeightKg: 32 },
     },
   ],
+  baggagePolicy: { maxExtraBags: 2, extraBagPriceCents: 3000, currency: 'USD' },
   cancellationPolicy: {
     cancellationTiers: [
       { daysBeforeThreshold: 14, refundPercent: 100 },

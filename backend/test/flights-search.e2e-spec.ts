@@ -160,7 +160,10 @@ describe('flight search (FLT-11) over HTTP (e2e)', () => {
       .collection('airlines')
       .updateOne(
         { _id: new Types.ObjectId(airline.id) },
-        { $set: { isActive: true }, $unset: { cancellationTiers: '' } },
+        {
+          $set: { isActive: true },
+          $unset: { cancellationTiers: '', baggagePolicy: '' },
+        },
       );
   });
 
@@ -178,6 +181,11 @@ describe('flight search (FLT-11) over HTTP (e2e)', () => {
             { daysBeforeThreshold: 14, refundPercent: 100 },
           ],
         })
+        .expect(200);
+      await http()
+        .put(`/api/airlines/${airline.id}/baggage-policy`)
+        .set('Cookie', modCookie)
+        .send({ extraBagPriceCents: 3000, maxExtraBags: 2 })
         .expect(200);
 
       const res = await http().get(`/api/flights/${id}`).expect(200);
@@ -217,6 +225,11 @@ describe('flight search (FLT-11) over HTTP (e2e)', () => {
             baggageAllowance: { freeBags: 2, maxBagWeightKg: 32 },
           },
         ],
+        baggagePolicy: {
+          maxExtraBags: 2,
+          extraBagPriceCents: 3000,
+          currency: 'USD',
+        },
         cancellationPolicy: {
           cancellationTiers: [
             { daysBeforeThreshold: 14, refundPercent: 100 },
@@ -226,12 +239,13 @@ describe('flight search (FLT-11) over HTTP (e2e)', () => {
       });
     });
 
-    it('returns an empty cancellation policy and cabins when none are configured', async () => {
+    it('returns an empty cancellation policy, no baggage policy and no cabins when none are configured', async () => {
       const id = await createFlight();
 
       const res = await http().get(`/api/flights/${id}`).expect(200);
 
       expect(res.body.cabins).toEqual([]);
+      expect(res.body.baggagePolicy).toBeNull();
       expect(res.body.cancellationPolicy.cancellationTiers).toEqual([]);
     });
 

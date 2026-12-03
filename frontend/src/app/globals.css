@@ -1789,6 +1789,130 @@ a.btn {
 }
 
 /* =============================================================================================
+   FLIGHT BOOKING WIZARD (FLT-19 / FLT-21 / FLT-22): the three steps, the passenger and bag fields,
+   and the summary with its total. Everything stacks to one column at 375 px.
+   ============================================================================================= */
+.booking-loading,
+.booking-summary {
+  display: grid;
+  gap: var(--space-4);
+}
+.booking-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+.booking-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.booking-step-current {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+.booking-step-done {
+  color: var(--foreground);
+}
+.booking-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  font-size: var(--font-size-xs);
+}
+.booking-step-current .booking-step-number {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+}
+.booking-passenger-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+.booking-bag-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+.booking-flight {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.booking-flight + .booking-flight {
+  margin-top: var(--space-3);
+}
+.booking-flight-name {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+.booking-flight-times {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.booking-passenger-list {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.booking-passenger-list li {
+  display: grid;
+  gap: var(--space-1);
+}
+.booking-passenger-name {
+  font-weight: var(--font-weight-bold);
+}
+.booking-total {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.booking-total > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.booking-total dt {
+  color: var(--muted);
+}
+.booking-total dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.booking-total-row {
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--border);
+  font-weight: var(--font-weight-bold);
+}
+.booking-total-row dt {
+  color: var(--foreground);
+}
+
+/* =============================================================================================
    CHECKOUT (PAY-01 / PAY-02): the cards above the payment form keep the standard gap between them.
    ============================================================================================= */
 .checkout > .card {

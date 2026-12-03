@@ -49,6 +49,7 @@ const details: FlightDetails = {
       baggageAllowance: { freeBags: 1, maxBagWeightKg: 23 },
     },
   ],
+  baggagePolicy: null,
   cancellationPolicy: { tiers: [] } as unknown as FlightDetails['cancellationPolicy'],
 };
 
