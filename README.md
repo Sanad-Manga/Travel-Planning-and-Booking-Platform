@@ -68,7 +68,10 @@ The app refuses to start if `MONGODB_URI` is missing or still the placeholder.
 The frontend runs on Vercel. The API runs on a separate host that keeps one Node process running with a persistent disk: it runs scheduled jobs (flight status every minute, daily jobs at midnight UTC) and stores uploaded images on disk, and Vercel's serverless functions provide neither.
 
 ### API host
-- Root directory `backend`, Node 22 or newer. Build: `npm ci && npm run build`. Start: `npm run start:prod`.
+- Host: Railway. New project from the GitHub repository, branch `develop`; service Root Directory `backend`, Node 22 or newer. Build: `npm ci --include=dev && npm run build`. Start: `npm run start:prod`.
+- Add a volume mounted at `/data` and set `UPLOAD_STORAGE_ROOT=/data/uploads`.
+- Generate a public domain under the service's networking settings; that is `<api-host>`.
+- The seed scripts read `backend/.env`, so run `npm run seed` and `npm run seed:admin` from a local checkout pointed at the same database.
 - Environment variables: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `NODE_ENV=production`, `FRONTEND_URL` (the Vercel URL), `STRIPE_SECRET_KEY` (test key), `STRIPE_WEBHOOK_SECRET`, `UPLOAD_STORAGE_ROOT` (a folder on the persistent disk), and as needed `FX_API_KEY`, `PLATFORM_CURRENCY`, `HOLD_MINUTES`, `SMTP_*`.
 - Leave `COOKIE_SECURE` unset. Set `PORT` only if the host does not set it.
 - Atlas Network Access must allow the host.
