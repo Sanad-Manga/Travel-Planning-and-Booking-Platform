@@ -393,3 +393,76 @@ describe('ItineraryBudget: transport costs (ITN-16)', () => {
     expect(form('Add a transport cost')).toBeInTheDocument();
   });
 });
+
+describe('ItineraryBudget: slow, failed and outdated requests', () => {
+  /** Holds the next write open until `release` is called. */
+  function holdWrites() {
+    const answer = fetchMock.getMockImplementation()!;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => (init?.method && init.method !== 'GET' ? gate.then(() => answer(url, init)) : answer(url, init)));
+    return () => release();
+  }
+
+  it('does not let another form or Cancel interrupt a save that is running', async () => {
+    mount();
+    await section('Total in USD');
+    await click('Edit budget entry: Food, day 1, $25.00');
+    const release = holdWrites();
+    const edit = form('Edit budget entry');
+    await click('Save entry', edit);
+    await click('Cancel', edit);
+    expect(form('Edit budget entry')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add transport cost' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Edit transport cost: Flight/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Delete budget entry: Food/ })).toBeDisabled();
+    release();
+    await vi.waitFor(() => expect(screen.queryByRole('form')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Add transport cost' })).toBeEnabled();
+    expect(writes()).toHaveLength(1);
+  });
+
+  it('re-reads the days when the backend says the chosen day is gone', async () => {
+    mount();
+    await section('Total in USD');
+    await click(/Edit transport cost: Flight, day 2/);
+    const edit = form('Edit transport cost');
+    days = [dayOf('d1', 'cairo')];
+    writeError = () => apiError(400, 'Validation failed', [{ field: 'dayId', message: 'dayId must be a day of this itinerary' }]);
+    await click('Save transport cost', edit);
+    const dayBox = within(edit).getByRole('combobox', { name: /Day/ });
+    await vi.waitFor(() => expect(within(dayBox).queryByRole('option', { name: /Day 2/ })).not.toBeInTheDocument());
+    expect(dayBox).toHaveValue('');
+    expect(dayBox).toHaveAccessibleDescription('dayId must be a day of this itinerary');
+  });
+
+  it('keeps the keyboard in the section after deleting a row while its add form is open', async () => {
+    mount();
+    await section('Total in USD');
+    await click('Add budget entry');
+    await click('Delete budget entry: Food, day 1, $25.00');
+    await click('Delete entry', screen.getByRole('alertdialog'));
+    await screen.findByText('No budget entries yet');
+    expect(screen.getByRole('heading', { name: 'Budget entries' })).toHaveFocus();
+  });
+
+  it('keeps the keyboard in the section when the deleted row was already gone', async () => {
+    mount();
+    await section('Total in USD');
+    writeError = () => apiError(404, 'Budget entry not found');
+    await click('Delete budget entry: Food, day 1, $25.00');
+    budgets = [];
+    await click('Delete entry', screen.getByRole('alertdialog'));
+    await screen.findByText('No budget entries yet');
+    expect(screen.getByRole('button', { name: 'Add budget entry' })).toHaveFocus();
+  });
+
+  it('says the totals are out of date when they cannot be refreshed after a change', async () => {
+    mount();
+    await section('Total in USD');
+    summaryError = () => apiError(500, 'rates down');
+    await click('Delete budget entry: Food, day 1, $25.00');
+    await click('Delete entry', screen.getByRole('alertdialog'));
+    expect(await screen.findByText('Budget totals could not be refreshed, so they may be out of date.')).toBeInTheDocument();
+  });
+});

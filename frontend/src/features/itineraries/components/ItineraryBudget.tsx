@@ -41,6 +41,7 @@ type Kind = 'budget' | 'transport';
 type OpenForm = { kind: Kind; entryId: string | null } | null;
 
 const addButtonId = (kind: Kind) => `${kind}-add`;
+const headingId = (kind: Kind) => `${kind}-heading`;
 const editButtonId = (kind: Kind, entryId: string) => `${kind}-edit-${entryId}`;
 
 /**
@@ -54,6 +55,9 @@ export function ItineraryBudget({ id }: { id: string }) {
   const { data: summary, error: summaryError, mutate: reloadSummary } = useApi<BudgetSummary>(data ? budgetSummaryPath(id) : null);
   const cityName = useCityNames();
   const [open, setOpen] = useState<OpenForm>(null);
+  // While a form is saving, nothing may replace or close it: its answer belongs to that form.
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const returnFocusRef = useRef<string | null>(null);
 
   // The form or row that had the keyboard is gone: hand it to the button that stands for it.
@@ -99,6 +103,10 @@ export function ItineraryBudget({ id }: { id: string }) {
     setOpen({ kind, entryId });
   }
 
+  function cancelForm(kind: Kind, entryId: string | null) {
+    if (!savingRef.current) closeForm(kind, entryId);
+  }
+
   function closeForm(kind: Kind, entryId: string | null) {
     returnFocusRef.current = entryId ? editButtonId(kind, entryId) : addButtonId(kind);
     setOpen(null);
@@ -111,21 +119,34 @@ export function ItineraryBudget({ id }: { id: string }) {
 
   /** Saves from the open form. A 404 means the entry or day went away meanwhile: say so and show what is there now. */
   async function save(kind: Kind, entryId: string | null, request: () => Promise<unknown>, done: string) {
+    savingRef.current = true;
+    setSaving(true);
     try {
-      await request();
-    } catch (failure) {
-      if (!(failure instanceof ApiError && failure.statusCode === 404)) throw failure;
-      report(failure);
+      try {
+        await request();
+      } catch (failure) {
+        if (!(failure instanceof ApiError)) throw failure;
+        // A transport cost on a deleted day is a 400 on `dayId`: re-read, so the dead day leaves the list.
+        if (failure.details.some((detail) => detail.field === 'dayId')) await refresh();
+        if (failure.statusCode !== 404) throw failure;
+        report(failure);
+        await refresh();
+        closeForm(kind, null);
+        return;
+      }
       await refresh();
-      closeForm(kind, null);
-      return;
+      closeForm(kind, entryId);
+      toast.success(done);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
-    await refresh();
-    closeForm(kind, entryId);
-    toast.success(done);
   }
 
   async function remove(kind: Kind, entryId: string, message: string, request: () => Promise<void>, done: string) {
+    const closesForm = open?.kind === kind && open.entryId === entryId;
+    // The deleted row takes its buttons with it. The section's add button is hidden while its add form is open.
+    const afterRemoval = open?.kind === kind && open.entryId === null ? headingId(kind) : addButtonId(kind);
     try {
       const deleted = await confirm({
         title: kind === 'budget' ? 'Delete this budget entry?' : 'Delete this transport cost?',
@@ -136,11 +157,12 @@ export function ItineraryBudget({ id }: { id: string }) {
         onConfirm: request,
       });
       if (!deleted) return;
-      if (open?.kind === kind && open.entryId === entryId) setOpen(null);
-      returnFocusRef.current = addButtonId(kind);
+      if (closesForm) setOpen(null);
+      returnFocusRef.current = afterRemoval;
       toast.success(done);
     } catch (failure) {
       report(failure);
+      if (failure instanceof ApiError && failure.statusCode === 404) returnFocusRef.current = afterRemoval;
     }
     await refresh();
   }
@@ -158,10 +180,10 @@ export function ItineraryBudget({ id }: { id: string }) {
 
   const rowButtons = (kind: Kind, noun: string, entryId: string, name: string, onDelete: () => void) => (
     <div className="row-actions">
-      <button type="button" id={editButtonId(kind, entryId)} className="btn btn-sm" aria-label={`Edit ${noun}: ${name}`} onClick={() => openForm(kind, entryId)}>
+      <button type="button" id={editButtonId(kind, entryId)} className="btn btn-sm" aria-label={`Edit ${noun}: ${name}`} disabled={saving} onClick={() => openForm(kind, entryId)}>
         Edit
       </button>
-      <button type="button" className="btn btn-sm btn-quiet-danger" aria-label={`Delete ${noun}: ${name}`} onClick={onDelete}>
+      <button type="button" className="btn btn-sm btn-quiet-danger" aria-label={`Delete ${noun}: ${name}`} disabled={saving} onClick={onDelete}>
         Delete
       </button>
     </div>
@@ -187,20 +209,22 @@ export function ItineraryBudget({ id }: { id: string }) {
         <>
           {summaryError ? (
             <Alert variant="error" hint={toFriendlyError(summaryError).hint} onRetry={() => void reloadSummary()}>
-              Budget totals could not be loaded.
+              {summary ? 'Budget totals could not be refreshed, so they may be out of date.' : 'Budget totals could not be loaded.'}
             </Alert>
           ) : null}
-          {summary ? <BudgetTotals summary={summary} /> : summaryError ? null : <Spinner label="Loading totals" />}
+          <div className="budget-block">{summary ? <BudgetTotals summary={summary} /> : summaryError ? null : <Spinner label="Loading totals" />}</div>
 
           <section className="budget-block" aria-label="Budget entries">
-            <h2>Budget entries</h2>
+            <h2 id={headingId('budget')} tabIndex={-1}>
+              Budget entries
+            </h2>
             {showBudgetForm ? (
               <BudgetEntryForm
                 key={open.entryId ?? 'new'}
                 entry={editedBudget}
                 days={dayOptions}
                 defaultCurrency={defaultCurrency}
-                onCancel={() => closeForm('budget', open.entryId)}
+                onCancel={() => cancelForm('budget', open.entryId)}
                 onSave={({ dayId, ...changes }) =>
                   editedBudget
                     ? save('budget', editedBudget.id, () => updateBudget(editedBudget.id, changes), 'Budget entry saved.')
@@ -210,7 +234,7 @@ export function ItineraryBudget({ id }: { id: string }) {
             ) : null}
             {showBudgetForm && !editedBudget ? null : (
               <p>
-                <button type="button" id={addButtonId('budget')} className="btn" onClick={() => openForm('budget', null)}>
+                <button type="button" id={addButtonId('budget')} className="btn" disabled={saving} onClick={() => openForm('budget', null)}>
                   Add budget entry
                 </button>
               </p>
@@ -237,14 +261,16 @@ export function ItineraryBudget({ id }: { id: string }) {
           </section>
 
           <section className="budget-block" aria-label="Transport costs">
-            <h2>Transport costs</h2>
+            <h2 id={headingId('transport')} tabIndex={-1}>
+              Transport costs
+            </h2>
             {showTransportForm ? (
               <TransportCostForm
                 key={open.entryId ?? 'new'}
                 entry={editedTransport}
                 days={dayOptions}
                 defaultCurrency={defaultCurrency}
-                onCancel={() => closeForm('transport', open.entryId)}
+                onCancel={() => cancelForm('transport', open.entryId)}
                 onSave={(body) =>
                   editedTransport
                     ? save('transport', editedTransport.id, () => updateTransportCost(editedTransport.id, body), 'Transport cost saved.')
@@ -254,7 +280,7 @@ export function ItineraryBudget({ id }: { id: string }) {
             ) : null}
             {showTransportForm && !editedTransport ? null : (
               <p>
-                <button type="button" id={addButtonId('transport')} className="btn" onClick={() => openForm('transport', null)}>
+                <button type="button" id={addButtonId('transport')} className="btn" disabled={saving} onClick={() => openForm('transport', null)}>
                   Add transport cost
                 </button>
               </p>

@@ -19,6 +19,9 @@ export interface DayOption {
 
 type Errors = Record<string, string>;
 
+/** A day deleted elsewhere is no longer a choice, so it counts as not chosen. */
+const existingDay = (days: DayOption[], dayId: string) => (days.some((day) => day.id === dayId) ? dayId : '');
+
 /** What both entry forms share: the card, the field errors, the message above the buttons and the one-at-a-time save. */
 function useEntrySave(fields: readonly string[]) {
   const [errors, setErrors] = useState<Errors>({});
@@ -113,7 +116,8 @@ interface BudgetEntryFormProps {
 
 /** ITN-14: add or edit one daily budget entry. The day is chosen only when adding. */
 export function BudgetEntryForm({ entry, days, defaultCurrency, onSave, onCancel }: BudgetEntryFormProps) {
-  const [dayId, setDayId] = useState(entry?.dayId ?? '');
+  const [pickedDay, setDayId] = useState(entry?.dayId ?? '');
+  const dayId = existingDay(days, pickedDay);
   const [category, setCategory] = useState<string>(entry?.category ?? '');
   const [amount, setAmount] = useState(entry ? centsToPrice(entry.amountCents) : '');
   const [pickedCurrency, setCurrency] = useState<string | null>(entry?.currency ?? null);
@@ -165,7 +169,8 @@ interface TransportCostFormProps {
 /** ITN-16: add or edit one intercity transport cost. */
 export function TransportCostForm({ entry, days, defaultCurrency, onSave, onCancel }: TransportCostFormProps) {
   const [mode, setMode] = useState<string>(entry?.mode ?? '');
-  const [dayId, setDayId] = useState(entry?.dayId ?? '');
+  const [pickedDay, setDayId] = useState(entry?.dayId ?? '');
+  const dayId = existingDay(days, pickedDay);
   const [fromCityId, setFrom] = useState(entry?.fromCityId ?? '');
   const [toCityId, setTo] = useState(entry?.toCityId ?? '');
   const [amount, setAmount] = useState(entry ? centsToPrice(entry.amountCents) : '');

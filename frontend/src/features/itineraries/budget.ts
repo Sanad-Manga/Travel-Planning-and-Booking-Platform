@@ -31,8 +31,8 @@ export const MODE_LABELS: Record<TransportMode, string> = {
 /** Typed whole units ("25.50") to the integer cents the API wants. Never goes through a float. */
 export function parseAmount(text: string): { cents: number; error?: undefined } | { cents?: undefined; error: string } {
   const cents = priceToCents(text);
-  if (cents === null) return { error: 'Enter an amount of 0 or more, like 25 or 25.50.' };
-  if (cents > AMOUNT_MAX_CENTS) return { error: 'Enter an amount of at most 1,000,000,000.' };
+  if (cents === null) return { error: 'Enter an amount of 0 or more, like 25 or 25.50, without commas.' };
+  if (cents > AMOUNT_MAX_CENTS) return { error: 'Enter an amount of at most 1000000000.' };
   return { cents };
 }
 

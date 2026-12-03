@@ -13,11 +13,11 @@ describe('parseAmount (ITN-14, ITN-16)', () => {
     expect(parseAmount(text)).toEqual({ cents });
   });
 
-  it.each(['', '  ', '-1', '1.234', '1,50', 'ten', '1e3'])('refuses "%s"', (text) => {
-    expect(parseAmount(text)).toEqual({ error: 'Enter an amount of 0 or more, like 25 or 25.50.' });
+  it.each(['', '  ', '-1', '1.234', '1,50', '1,000', 'ten', '1e3'])('refuses "%s"', (text) => {
+    expect(parseAmount(text)).toEqual({ error: 'Enter an amount of 0 or more, like 25 or 25.50, without commas.' });
   });
 
   it("refuses more than the backend's cap", () => {
-    expect(parseAmount('1000000000.01')).toEqual({ error: 'Enter an amount of at most 1,000,000,000.' });
+    expect(parseAmount('1000000000.01')).toEqual({ error: 'Enter an amount of at most 1000000000.' });
   });
 });
