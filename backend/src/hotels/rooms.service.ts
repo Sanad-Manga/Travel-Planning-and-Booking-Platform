@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Connection, Model, Types } from 'mongoose';
-import { AuthenticatedUser, Role } from '../common';
+import { AuthenticatedUser, PaginatedResponse, PaginationDto, Role, paginate } from '../common';
+import { RoomDetailsResponseDto } from './dto/room-details-response.dto';
 import { AvailabilityResponseDto } from './dto/availability-response.dto';
 import { BlockedRangeResponseDto } from './dto/blocked-range-response.dto';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
@@ -12,7 +13,7 @@ import { RoomResponseDto } from './dto/room-response.dto';
 import { rangeOverlaps, todayUtc } from './hotel-availability.rules';
 import { FAR_FUTURE_DATE, ROOM_MAX_AVAILABILITY_RANGES, ROOM_MAX_BLOCKED_RANGES } from './hotels.constants';
 import { RoomReservations } from './room-reservations';
-import { Room } from './schemas/room.schema';
+import { Room, RoomDocument } from './schemas/room.schema';
 
 @Injectable()
 export class RoomsService {
@@ -21,6 +22,32 @@ export class RoomsService {
     @InjectConnection() private readonly connection: Connection,
     private readonly reservations: RoomReservations,
   ) {}
+
+  /**
+   * HTL-03..06: the rooms of the moderator's OWN hotel, active and inactive, ordered by name, paginated.
+   * Any other hotel id (also unknown or malformed) answers 403, the same rule as every other room route.
+   */
+  async list(hotelId: string, query: PaginationDto, actor: AuthenticatedUser): Promise<PaginatedResponse<RoomResponseDto>> {
+    this.assertOwnHotel(hotelId, actor, 'list rooms of');
+    return paginate(this.rooms, { hotelId: new Types.ObjectId(hotelId) }, query, {
+      map: (room: RoomDocument) => RoomResponseDto.from(room),
+      sort: { name: 1, _id: 1 },
+      projection: { availability: 0, blockedRanges: 0 },
+    });
+  }
+
+  /**
+   * HTL-03..06: one room of the moderator's OWN hotel with its availability ranges and blocks, so the moderator
+   * can see and edit them (a range's id is the `rangeId` of HTL-05). 403 for another hotel; 404 for a room that
+   * is not in the moderator's hotel, like the other room routes.
+   */
+  async findOne(hotelId: string, roomId: string, actor: AuthenticatedUser): Promise<RoomDetailsResponseDto> {
+    this.assertOwnHotel(hotelId, actor, 'see rooms of');
+    if (!Types.ObjectId.isValid(roomId)) throw new NotFoundException('Room not found');
+    const room = await this.rooms.findOne({ _id: new Types.ObjectId(roomId), hotelId: new Types.ObjectId(hotelId) }).exec();
+    if (!room) throw new NotFoundException('Room not found');
+    return RoomDetailsResponseDto.fromRoom(room);
+  }
 
   /**
    * HTL-03: a hotel moderator adds a room to THEIR hotel. Same rule as HTL-01: any other hotel id
