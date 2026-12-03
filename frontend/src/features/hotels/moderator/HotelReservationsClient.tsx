@@ -10,6 +10,7 @@ import { Pagination } from '@/components/Pagination';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/components/AuthProvider';
 import { formatCalendarDate } from '@/features/itineraries/format';
+import { toFriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
 import styles from './hotelModerator.module.css';
 
@@ -64,6 +65,8 @@ export function HotelReservationsClient() {
     hotelId ? hotelReservationsEndpoint(hotelId) : null,
     status ? { status } : {},
   );
+  const friendly = list.error ? toFriendlyError(list.error) : null;
+  const statusError = friendly?.fieldErrors.status;
 
   if (loading && !hotelId) {
     return <p role="status" aria-busy="true">Loading your hotel reservations…</p>;
@@ -96,11 +99,14 @@ export function HotelReservationsClient() {
             id={filterId}
             className="field-input"
             value={status}
+            aria-invalid={statusError ? true : undefined}
+            aria-describedby={statusError ? `${filterId}-error` : undefined}
             onChange={(event) => setStatus(isReservationStatus(event.target.value) ? event.target.value : '')}
           >
             <option value="">All statuses</option>
             {STATUSES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </select>
+          {statusError ? <span className="field-error" id={`${filterId}-error`}>{statusError}</span> : null}
         </div>
       </section>
 
@@ -115,7 +121,7 @@ export function HotelReservationsClient() {
           rowKey={(reservation) => reservation.id}
           isLoading={list.isLoading}
           error={list.error}
-          onRetry={() => void list.revalidate()}
+          onRetry={friendly?.retryable ? () => void list.revalidate() : undefined}
           emptyTitle={filtered ? 'No reservations match this status' : 'No reservations found'}
         />
         {!list.error && list.data && list.data.total > 0 ? (

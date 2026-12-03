@@ -125,4 +125,23 @@ describe('HotelReservationsClient (HTL-22)', () => {
 
     expect(await screen.findByText('Mona Adel')).toBeInTheDocument();
   });
+
+  it('associates a backend status validation error with the filter', async () => {
+    fetchMock
+      .mockResolvedValueOnce(response({} as HotelReservationsPage, 503))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        statusCode: 400,
+        message: 'Validation failed',
+        details: [{ field: 'status', message: 'Choose a supported status.' }],
+      }), { status: 400 }));
+    mount();
+
+    fireEvent.change(await screen.findByLabelText('Reservation status'), { target: { value: 'CONFIRMED' } });
+
+    const filter = screen.getByLabelText('Reservation status');
+    expect(await screen.findByText('Choose a supported status.')).toBeInTheDocument();
+    expect(filter).toHaveAttribute('aria-invalid', 'true');
+    expect(filter).toHaveAttribute('aria-describedby');
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
 });
