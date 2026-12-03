@@ -6073,6 +6073,15 @@ How the output was used:
 Used the README steps and the one-line change after reading them. The install failure was reproduced on a copy of backend/ alone, and the install and build passed with the change. Not yet run on Railway or Vercel.
 
 Date: 2026-12-03
+Student: Hessain Elrefaey
+Tool: Copilot SDK in VS Code
+Related Requirement: HTL-08 (SCRUM-136, SCRUM-134)
+Prompt:
+Implement HTL-08 on a new branch from latest develop: add the hotel moderator room-status page at /hotel/status. Let the moderator select an inclusive date range, show each room's per-date Available, Booked (with reservation reference when assigned), or Blocked status, and include loading, error/retry, and empty states. Use the existing GET /api/hotels/:id/availability endpoint and generated API types. Add focused tests and AI_PROMPTS.txt entry; test, commit, push, and provide the frontend-template PR description.
+How the output was used:
+Added the /hotel/status route and a moderator page with date-range validation, paginated room/day statuses, reservation details (including pending-payment holds without references), blocked-reason labels, loading/error/retry and empty states. Added focused component tests and typed endpoint helpers. Branch feature/HTL-08-hotel-status-page starts from origin/develop.
+Verification: frontend npm run lint, npm run typecheck and npm run build pass; focused hotel frontend tests pass (3 files, 8 tests); the full frontend suite passes using `npm test -- --maxWorkers=2` (130 files, 1,121 tests); backend npm run build passes; hotel-room-status.e2e-spec.ts passes (27 tests) using the installed local mongod binary with MongoMemoryServer. The backend responds locally, but the browser receives 401 as a guest and redirects to login; no hotel-moderator account was available, so the authenticated status-page walkthrough and 375 px check of the actual page remain unverified. No live database, seed data, real payments, or secrets were used.
+Date: 2026-12-03
 Student: Yusuf Eser
 Tool: Claude Code (Claude Opus 5.5)
 Related Requirement: HTL-03, HTL-04, HTL-05, HTL-06 (SCRUM-199, M2: hotel rooms, availability, blocking and delete)
