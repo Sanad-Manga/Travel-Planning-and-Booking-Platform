@@ -4,9 +4,10 @@ import { useAuth } from '@/components/AuthProvider';
 import { Card } from '@/components/Card';
 import { ChangePasswordForm } from '@/components/ChangePasswordForm';
 import { PageHeader } from '@/components/PageHeader';
+import { DeactivateAccount } from './DeactivateAccount';
 import { ProfileForm } from './ProfileForm';
 
-/** ACC-08 / ACC-09: the sections of /account. Rendered inside RequireAuth, so there is always a user. */
+/** ACC-08 / ACC-09 / ACC-12: the sections of /account. Rendered inside RequireAuth, so there is always a user. */
 export function AccountSections() {
   const { user } = useAuth();
   return (
@@ -22,7 +23,11 @@ export function AccountSections() {
         <Card title="Password">
           <ChangePasswordForm embedded />
         </Card>
-        {/* SCRUM-149 (ACC-12): the "Deactivate account" section goes here, as a third Card. */}
+        {user?.role === 'USER' ? (
+          <Card title="Deactivate account">
+            <DeactivateAccount />
+          </Card>
+        ) : null}
       </div>
     </>
   );

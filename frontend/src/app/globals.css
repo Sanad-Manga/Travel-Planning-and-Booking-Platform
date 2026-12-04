@@ -2177,3 +2177,9 @@ textarea.field-input {
   margin: 0 auto;
   padding: var(--space-12) var(--space-4);
 }
+
+/* Deactivate my account (ACC-12) */
+.deactivate-account {
+  display: grid;
+  gap: var(--space-4);
+}
