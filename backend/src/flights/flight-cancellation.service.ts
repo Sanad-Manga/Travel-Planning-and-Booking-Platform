@@ -317,7 +317,7 @@ export class FlightCancellationService {
         booking.totalCents > 0
           ? `The airline cancelled flight ${flight.flightNumber}, so your booking has been cancelled. You are being refunded in full.`
           : `The airline cancelled flight ${flight.flightNumber}, so your booking has been cancelled.`,
-      link: `/flight-bookings/${booking._id.toString()}`,
+      link: `/bookings/flights/${booking._id.toString()}`,
     });
     result.passengersNotified++;
   }

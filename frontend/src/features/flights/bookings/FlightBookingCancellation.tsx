@@ -45,20 +45,24 @@ export function FlightBookingCancellation({
   bookingStatus,
   onCancelled,
   onCancellationPendingRefund,
+  refundDueCents,
 }: {
   id: string;
   bookingStatus: FlightBookingCancellationResponse['status'];
   onCancelled: (result: FlightBookingCancellationResponse) => void;
   onCancellationPendingRefund: () => void;
+  /** Set when the loaded booking is cancelled and its refund was never issued. */
+  refundDueCents?: number;
 }) {
+  const due = (refundDueCents ?? 0) > 0 ? (refundDueCents as number) : null;
   const confirm = useConfirm();
   const [result, setResult] = useState<FlightBookingCancellationResponse | null>(null);
-  const [actionError, setActionError] = useState<FriendlyError | null>(null);
+  const [actionError, setActionError] = useState<FriendlyError | null>(due === null ? null : refundFailure());
   const [amountChanged, setAmountChanged] = useState(false);
   const [previewInvalidated, setPreviewInvalidated] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [canRetryRefund, setCanRetryRefund] = useState(false);
-  const [retryAmountCents, setRetryAmountCents] = useState<number | null>(null);
+  const [canRetryRefund, setCanRetryRefund] = useState(due !== null);
+  const [retryAmountCents, setRetryAmountCents] = useState<number | null>(due);
   const [previewRefreshError, setPreviewRefreshError] = useState<FriendlyError | null>(null);
   const canPreview = bookingStatus === 'CONFIRMED' && !result && !canRetryRefund;
   const preview = useSWR<FlightBookingCancellationResponse, ApiError>(
