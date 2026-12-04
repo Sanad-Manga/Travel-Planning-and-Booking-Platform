@@ -103,6 +103,10 @@
   justify-content: flex-start;
 }
 
+.cancellationAction {
+  justify-self: start;
+}
+
 .eticketDownload {
   display: grid;
   gap: var(--space-3);
@@ -145,6 +149,7 @@
 }
 
 @media (max-width: 40rem) {
+  .cancellationAction,
   .eticketDownload,
   .eticketAction {
     width: 100%;

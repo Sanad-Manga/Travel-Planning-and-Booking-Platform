@@ -19,10 +19,13 @@ export type FlightBookingsPage = ResponseOf<'/api/flight-bookings'>;
 export type FlightBookingListItem = Schema<'FlightBookingListRowDto'>;
 export type FlightBookingGroup = FlightBookingListItem['group'];
 export type FlightBookingDetails = ResponseOf<'/api/flight-bookings/{id}'>;
+export type FlightBookingCancellationBody = BodyOf<'/api/flight-bookings/{id}/cancel', 'post'>;
+export type FlightBookingCancellation = ResponseOf<'/api/flight-bookings/{id}/cancel', 'post'>;
 
 export const flightBookingsListKey = (query?: FlightBookingsQuery) => withQuery('/api/flight-bookings', query);
 export const flightBookingKey = (id: string) => `/api/flight-bookings/${encodeURIComponent(id)}`;
 export const flightBookingETicketPath = (id: string) => `${flightBookingKey(id)}/e-ticket`;
+export const flightBookingCancellationKey = (id: string) => `${flightBookingKey(id)}/cancel`;
 
 export function listFlightBookings(query: FlightBookingsQuery = {}): Promise<FlightBookingsPage> {
   return api<FlightBookingsPage>(flightBookingsListKey(query));
@@ -30,6 +33,19 @@ export function listFlightBookings(query: FlightBookingsQuery = {}): Promise<Fli
 
 export function getFlightBooking(id: string): Promise<FlightBookingDetails> {
   return api<FlightBookingDetails>(flightBookingKey(id));
+}
+
+export function previewFlightBookingCancellation(id: string): Promise<FlightBookingCancellation> {
+  const body: FlightBookingCancellationBody = { confirm: false };
+  return api<FlightBookingCancellation>(flightBookingCancellationKey(id), { method: 'POST', body });
+}
+
+export function cancelFlightBooking(
+  id: string,
+  expectedRefundAmountCents: number,
+): Promise<FlightBookingCancellation> {
+  const body: FlightBookingCancellationBody = { confirm: true, expectedRefundAmountCents };
+  return api<FlightBookingCancellation>(flightBookingCancellationKey(id), { method: 'POST', body });
 }
 
 /** Search a traveler's paginated list only when the direct detail endpoint says the booking is closed. */
