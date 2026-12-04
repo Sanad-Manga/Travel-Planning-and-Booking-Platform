@@ -13,6 +13,8 @@ async function bootstrap() {
   const config = app.get(ConfigService);
 
   setupApp(app, config.get<string>('frontendUrl'));
+  const proxyHops = config.get<number>('trustProxyHops') ?? 0;
+  if (proxyHops > 0) app.getHttpAdapter().getInstance().set('trust proxy', proxyHops);
   setupSwagger(app);
 
   const port = config.get<number>('port') ?? 3001;
