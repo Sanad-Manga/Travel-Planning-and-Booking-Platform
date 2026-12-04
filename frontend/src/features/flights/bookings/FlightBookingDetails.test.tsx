@@ -46,7 +46,7 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
     expect(screen.getByText('Awaiting payment')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', '/checkout/flight/booking-1');
-    expect(screen.queryByRole('link', { name: 'Download e-ticket (PDF)' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Download e-ticket (PDF)' })).not.toBeInTheDocument();
     const config = useApiMock.mock.calls[0]?.[1];
     expect(config?.refreshInterval).toBeTypeOf('function');
     expect((config?.refreshInterval as (latest: typeof pending) => number)(pending)).toBe(5000);
@@ -66,13 +66,25 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
 
     expect(screen.getByText('Your flight booking is confirmed')).toBeInTheDocument();
     expect(screen.getAllByText('FLT-9F2C41A7B3D84E60').length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: 'Download e-ticket (PDF)' })).toHaveAttribute(
-      'href',
-      '/api/flight-bookings/booking-1/e-ticket',
-    );
+    expect(screen.getByRole('button', { name: 'Download e-ticket (PDF)' })).toBeEnabled();
     expect(screen.getByText('Amina Example')).toBeInTheDocument();
     expect(screen.getByText('Extra baggage')).toBeInTheDocument();
     expect(screen.getByText('$30.00')).toBeInTheDocument();
+  });
+
+  it('does not offer an e-ticket for a confirmed legacy booking without a reference', () => {
+    const legacy = { ...flightBookingSummary, bookingReference: undefined };
+    useApiMock.mockReturnValue({
+      data: legacy,
+      error: undefined,
+      isLoading: false,
+      isValidating: false,
+      mutate,
+    });
+
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={legacy} /></ConfirmProvider>);
+
+    expect(screen.queryByRole('button', { name: 'Download e-ticket (PDF)' })).not.toBeInTheDocument();
   });
 
   it('shows expired list data without offering payment', () => {

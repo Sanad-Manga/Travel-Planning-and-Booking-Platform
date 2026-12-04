@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, setUnauthorizedHandler } from './api';
+import { ApiError, api, apiFile, setUnauthorizedHandler } from './api';
 import { toFriendlyError } from './apiError';
 
 const fetchMock = vi.fn();
@@ -78,6 +78,58 @@ describe('api (ACC-10): requests', () => {
     const error = await api('/x').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TypeError);
     expect(toFriendlyError(error).message).toMatch(/couldn.t reach the server/i);
+  });
+});
+
+describe('apiFile (FLT-23): cookie-authenticated downloads', () => {
+  it('downloads the response as a blob and reads its attachment filename', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('%PDF-ticket', {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="e-ticket-FLT-123.pdf"',
+      },
+    }));
+
+    const file = await apiFile('/api/flight-bookings/booking-1/e-ticket');
+
+    expect(file.filename).toBe('e-ticket-FLT-123.pdf');
+    await expect(file.blob.text()).resolves.toBe('%PDF-ticket');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/flight-bookings/booking-1/e-ticket',
+      expect.objectContaining({
+        method: 'GET',
+        credentials: 'include',
+        headers: { Accept: 'application/pdf, application/json' },
+      }),
+    );
+  });
+
+  it('uses the shared session refresh and retry flow for a PDF download', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(401, errorBody(401)))
+      .mockResolvedValueOnce(json(200, {}))
+      .mockResolvedValueOnce(new Response('%PDF-ticket', { status: 200 }));
+
+    const file = await apiFile('/api/flight-bookings/booking-1/e-ticket');
+
+    await expect(file.blob.text()).resolves.toBe('%PDF-ticket');
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init.method])).toEqual([
+      ['/api/flight-bookings/booking-1/e-ticket', 'GET'],
+      ['/api/auth/refresh', 'POST'],
+      ['/api/flight-bookings/booking-1/e-ticket', 'GET'],
+    ]);
+    expect(fetchMock.mock.calls[0][1].credentials).toBe('include');
+    expect(fetchMock.mock.calls[2][1].credentials).toBe('include');
+  });
+
+  it('maps a failed PDF response through the shared ApiError handling', async () => {
+    fetchMock.mockResolvedValueOnce(json(409, errorBody(409, { message: 'An e-ticket is available only after confirmation' })));
+
+    await expect(apiFile('/api/flight-bookings/booking-1/e-ticket')).rejects.toMatchObject({
+      statusCode: 409,
+      message: 'An e-ticket is available only after confirmation',
+    });
   });
 });
 

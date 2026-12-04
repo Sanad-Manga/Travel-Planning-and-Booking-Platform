@@ -107,6 +107,17 @@
   justify-self: start;
 }
 
+.eticketDownload {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  width: 100%;
+}
+
+.eticketAction {
+  justify-self: start;
+}
+
 .passenger {
   display: grid;
   gap: var(--space-2);
@@ -138,7 +149,9 @@
 }
 
 @media (max-width: 40rem) {
-  .cancellationAction {
+  .cancellationAction,
+  .eticketDownload,
+  .eticketAction {
     width: 100%;
   }
 }

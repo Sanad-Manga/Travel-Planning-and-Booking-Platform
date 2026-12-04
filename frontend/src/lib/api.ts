@@ -95,8 +95,8 @@ export async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message, details, response.headers.get('Retry-After'), body);
 }
 
-function send(path: string, { method = 'GET', body, signal }: ApiOptions): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+function send(path: string, { method = 'GET', body, signal }: ApiOptions, accept = 'application/json'): Promise<Response> {
+  const headers: Record<string, string> = { Accept: accept };
   const isMultipart = typeof FormData !== 'undefined' && body instanceof FormData;
   if (body !== undefined && !isMultipart) headers['Content-Type'] = 'application/json';
   return fetch(url(path), {
@@ -128,19 +128,56 @@ async function parse<T>(response: Response): Promise<T> {
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
+async function authenticatedResponse(path: string, options: ApiOptions, accept?: string): Promise<Response> {
   const { retryOn401 = true, redirectOn401 = true } = options;
-  let response = await send(path, options);
+  let response = await send(path, options, accept);
 
   if (response.status === 401 && retryOn401 && url(path) !== '/api/auth/refresh') {
     if (await refreshSession()) {
-      response = await send(path, options); // the one retry
+      response = await send(path, options, accept); // the one retry
     }
     if (response.status === 401 && redirectOn401) redirectToLogin();
   } else if (response.status === 401 && redirectOn401 && url(path) !== '/api/auth/refresh') {
     redirectToLogin();
   }
 
+  return response;
+}
+
+export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
+  const response = await authenticatedResponse(path, options);
   if (!response.ok) throw await toApiError(response);
   return parse<T>(response);
+}
+
+export interface ApiFile {
+  blob: Blob;
+  filename?: string;
+}
+
+function attachmentFilename(header: string | null): string | undefined {
+  if (!header) return undefined;
+  const extended = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(header);
+  const standard = /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(header);
+  const raw = extended?.[1] ?? standard?.[1] ?? standard?.[2];
+  if (!raw) return undefined;
+  let filename = raw.trim();
+  if (extended) {
+    try {
+      filename = decodeURIComponent(filename);
+    } catch {
+      filename = raw.trim();
+    }
+  }
+  filename = filename.split(/[\\/]/).pop()?.replace(/[\u0000-\u001f\u007f]/g, '').trim() ?? '';
+  return filename || undefined;
+}
+
+export async function apiFile(path: string, options: ApiOptions = {}): Promise<ApiFile> {
+  const response = await authenticatedResponse(path, options, 'application/pdf, application/json');
+  if (!response.ok) throw await toApiError(response);
+  return {
+    blob: await response.blob(),
+    filename: attachmentFilename(response.headers.get('Content-Disposition')),
+  };
 }
