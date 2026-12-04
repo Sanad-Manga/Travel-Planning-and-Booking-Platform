@@ -277,7 +277,7 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
         await db.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/hotel-bookings/${id.toHexString()}`,
+          link: `/bookings/hotels/${id.toHexString()}`,
         }),
       ).toBe(1);
       expect(
@@ -295,7 +295,7 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
           expect.objectContaining({
             type: 'BOOKING_CANCELLED',
             title: 'Hotel reservation cancelled',
-            link: `/hotel-bookings/${id.toHexString()}`,
+            link: `/bookings/hotels/${id.toHexString()}`,
           }),
         ]),
       );
@@ -322,7 +322,7 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
         await db.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/hotel-bookings/${id.toHexString()}`,
+          link: `/bookings/hotels/${id.toHexString()}`,
         }),
       ).toBe(1);
     });

@@ -430,7 +430,7 @@ describe('airline cancels a flight (FLT-06) over HTTP (e2e)', () => {
       expect(cancelled.map((n) => n.userId.toString()).sort()).toEqual(
         [travelerId, otherTravelerId].sort(),
       );
-      expect(cancelled[0].link).toMatch(/^\/flight-bookings\//);
+      expect(cancelled[0].link).toMatch(/^\/bookings\/flights\//);
 
       const search = await http()
         .get('/api/flights/search')

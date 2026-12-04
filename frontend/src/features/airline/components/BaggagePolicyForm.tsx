@@ -9,12 +9,14 @@ import { toFriendlyError, type FriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
 import { setBaggagePolicy, type BaggagePolicy } from '../api';
 import { validateBaggage, type BaggageFormErrors } from '../baggageForm';
-import { priceToCents } from '../cabinForm';
+import { centsToPrice, priceToCents } from '../cabinForm';
 
 /** FLT-08: set the price of an extra bag and how many a passenger may add. Saving replaces the whole policy. */
-export function BaggagePolicyForm({ airlineId }: { airlineId: string }) {
+export function BaggagePolicyForm({ airlineId, current }: { airlineId: string; current?: Pick<BaggagePolicy, 'extraBagPriceCents' | 'maxExtraBags'> }) {
   const toast = useToast();
-  const [values, setValues] = useState({ price: '', maxExtraBags: '' });
+  const [values, setValues] = useState(
+    current ? { price: centsToPrice(current.extraBagPriceCents), maxExtraBags: String(current.maxExtraBags) } : { price: '', maxExtraBags: '' },
+  );
   const [errors, setErrors] = useState<BaggageFormErrors>({});
   const [formError, setFormError] = useState<FriendlyError | null>(null);
   const [saved, setSaved] = useState<BaggagePolicy | null>(null);

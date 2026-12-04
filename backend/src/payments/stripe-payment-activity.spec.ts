@@ -1,6 +1,7 @@
 import { Model, Types } from 'mongoose';
 import { BookingType, PaymentStatus } from '../common';
 import { FakeStripeGateway } from './fake-stripe-gateway';
+import { RefundsService } from '../refunds';
 import { Payment } from './schemas/payment.schema';
 import { StripePaymentActivity } from './stripe-payment-activity';
 
@@ -29,7 +30,10 @@ class FakePaymentModel {
     return stored;
   }
 
-  findOne(filter: { bookingType: BookingType; bookingId: Types.ObjectId; status: { $in: PaymentStatus[] } }) {
+  findOne(filter: { stripePaymentIntentId?: string; bookingType: BookingType; bookingId: Types.ObjectId; status: { $in: PaymentStatus[] } }) {
+    if (filter.stripePaymentIntentId) {
+      return { exec: async () => this.rows.find((r) => r.stripePaymentIntentId === filter.stripePaymentIntentId) ?? null } as never;
+    }
     return {
       sort: () => ({
         exec: async () => {
@@ -55,11 +59,13 @@ describe('StripePaymentActivity', () => {
   let model: FakePaymentModel;
   let stripe: FakeStripeGateway;
   let activity: StripePaymentActivity;
+  const issue = jest.fn();
 
   beforeEach(() => {
     model = new FakePaymentModel();
     stripe = new FakeStripeGateway();
-    activity = new StripePaymentActivity(model as unknown as Model<Payment>, stripe);
+    issue.mockReset();
+    activity = new StripePaymentActivity(model as unknown as Model<Payment>, stripe, { issue } as unknown as RefundsService);
   });
 
   it('expires when nothing is in flight for the booking', async () => {
@@ -150,6 +156,38 @@ describe('StripePaymentActivity', () => {
     const pastCap = new Date(NOW.getTime() + 5 * 60_000 + 1);
     const result = await activity.prepareExpiry(BookingType.HOTEL, BOOKING_ID.toString(), pastCap);
     expect(result).toEqual({ outcome: 'PAID', paymentRef: 'pi_4' });
-    expect(row.status).toBe(PaymentStatus.SUCCEEDED);
+    expect(row.status).toBe(PaymentStatus.PROCESSING); // settled only once the booking's outcome is known
+  });
+
+  describe('settlePaid', () => {
+    const seedPaid = () =>
+      model.seed({
+        bookingType: BookingType.HOTEL,
+        bookingId: BOOKING_ID,
+        stripePaymentIntentId: 'pi_9',
+        status: PaymentStatus.REQUIRES_PAYMENT,
+        updatedAt: NOW,
+        createdAt: NOW,
+      });
+
+    it('refunds a paid booking that could not be confirmed', async () => {
+      const row = seedPaid();
+      await activity.settlePaid('pi_9', false);
+      expect(row.status).toBe(PaymentStatus.SUCCEEDED);
+      expect(issue).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not refund a confirmed booking', async () => {
+      seedPaid();
+      await activity.settlePaid('pi_9', true);
+      expect(issue).not.toHaveBeenCalled();
+    });
+
+    it('leaves the payment in flight when the refund fails, so it is tried again', async () => {
+      const row = seedPaid();
+      issue.mockRejectedValue(new Error('Stripe is down'));
+      await expect(activity.settlePaid('pi_9', false)).rejects.toThrow('Stripe is down');
+      expect(row.status).toBe(PaymentStatus.REQUIRES_PAYMENT);
+    });
   });
 });

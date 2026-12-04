@@ -208,7 +208,7 @@
             }
           },
           "409": {
-            "description": "Not awaiting payment, hold expired, policies not accepted, a payment is already in flight, or that booking type is not supported yet",
+            "description": "Not awaiting payment, hold expired, policies not accepted, a payment is in flight that cannot be resumed (Stripe is processing it, it succeeded, the amount changed or Stripe cannot be asked), or that booking type is not supported yet",
             "content": {
               "application/json": {
                 "schema": {
@@ -4446,7 +4446,7 @@
     },
     "/api/hotel-bookings/{id}/cancel-preview": {
       "get": {
-        "description": "Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, counted from now to the check-in moment (UTC, the check-in date at the hotel check-in time). Nothing is changed. Only a CONFIRMED reservation before check-in can be cancelled.",
+        "description": "Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, counted from now to the check-in moment (the check-in date at the hotel check-in time, in the hotel city’s time zone). Nothing is changed. Only a CONFIRMED reservation before check-in can be cancelled.",
         "operationId": "HotelBookingCancellationController_preview",
         "parameters": [
           {
@@ -6252,6 +6252,83 @@
           }
         ],
         "summary": "Edit my airline's name or code (airline moderator of that airline only) - FLT-01",
+        "tags": [
+          "airlines"
+        ]
+      }
+    },
+    "/api/airlines/{id}/policies": {
+      "get": {
+        "operationId": "AirlinesController_getPolicies",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "674a1b2c3d4e5f6a7b8c9d0e",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirlinePoliciesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not a valid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller is not a moderator of this airline",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such airline",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Read my airline baggage and cancellation policies (moderator of that airline only) - FLT-08, FLT-09",
         "tags": [
           "airlines"
         ]
@@ -16411,7 +16488,7 @@
           "checkInAt": {
             "type": "string",
             "example": "2027-03-10T15:00:00.000Z",
-            "description": "The moment the stay starts (UTC): the check-in date at the hotel check-in time, or 00:00 when the hotel set none. Cancelling is only possible before it."
+            "description": "The moment the stay starts, as a UTC timestamp: the check-in date at the hotel check-in time (00:00 when the hotel set none) in the hotel city’s time zone. Cancelling is only possible before it."
           },
           "daysBeforeCheckIn": {
             "type": "number",
@@ -17201,6 +17278,55 @@
           "updatedAt"
         ]
       },
+      "AirlineCancellationTierDto": {
+        "type": "object",
+        "properties": {
+          "daysBeforeThreshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 365,
+            "description": "Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.",
+            "example": 7
+          },
+          "refundPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Share of the booking total that is refunded, 0-100.",
+            "example": 50
+          }
+        },
+        "required": [
+          "daysBeforeThreshold",
+          "refundPercent"
+        ]
+      },
+      "AirlinePoliciesResponseDto": {
+        "type": "object",
+        "properties": {
+          "baggagePolicy": {
+            "nullable": true,
+            "description": "null while no baggage policy was ever saved",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BaggagePolicyResponseDto"
+              }
+            ]
+          },
+          "cancellationTiers": {
+            "description": "Largest threshold first; [] = no refunds",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AirlineCancellationTierDto"
+            }
+          }
+        },
+        "required": [
+          "baggagePolicy",
+          "cancellationTiers"
+        ]
+      },
       "UpdateAirlineDto": {
         "type": "object",
         "properties": {
@@ -17238,29 +17364,6 @@
         "required": [
           "extraBagPriceCents",
           "maxExtraBags"
-        ]
-      },
-      "AirlineCancellationTierDto": {
-        "type": "object",
-        "properties": {
-          "daysBeforeThreshold": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 365,
-            "description": "Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.",
-            "example": 7
-          },
-          "refundPercent": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100,
-            "description": "Share of the booking total that is refunded, 0-100.",
-            "example": 50
-          }
-        },
-        "required": [
-          "daysBeforeThreshold",
-          "refundPercent"
         ]
       },
       "SetCancellationPolicyDto": {
