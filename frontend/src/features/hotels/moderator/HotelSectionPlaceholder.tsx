@@ -7,7 +7,6 @@ const sections: Record<string, { title: string; description: string }> = {
   status: { title: 'Availability', description: 'Review and update room availability.' },
   policies: { title: 'Policies', description: 'Set check-in, check-out and cancellation policies.' },
   reservations: { title: 'Reservations', description: 'Review and manage guest reservations.' },
-  reviews: { title: 'Reviews', description: 'Read guest reviews for your hotel.' },
 };
 
 export function HotelSectionPlaceholder({ section }: { section: string }) {

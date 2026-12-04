@@ -7,7 +7,7 @@ export class ReplyToHotelReviewDto {
   @ApiProperty({
     example: 'Thank you for staying with us! We hope to welcome you again soon.',
     maxLength: HOTEL_REVIEW_REPLY_MAX_LENGTH,
-    description: 'Leading and trailing whitespace is removed. Replaces any previous reply.',
+    description: 'Leading and trailing whitespace is removed. A review can receive one reply only.',
   })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,

@@ -21,7 +21,7 @@ export class HotelReview {
   @Prop({ type: Boolean, default: false })
   isHidden: boolean;
 
-  /** HTL-26: the hotel moderator's reply. Replacing it (editing) is allowed; there is no reply history. */
+  /** HTL-26: the hotel's single moderator reply. */
   @Prop({ type: String, trim: true })
   reply?: string;
 

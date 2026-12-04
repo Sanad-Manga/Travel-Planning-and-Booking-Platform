@@ -804,7 +804,7 @@ describe('hotel bookings (HTL-16) over HTTP', () => {
     });
   });
 
-  it('lets the hotel moderator reply to (and edit) a review of their own hotel, visible publicly (HTL-26)', async () => {
+  it('lets the hotel moderator reply once to a review of their own hotel, visible publicly (HTL-26)', async () => {
     const stay = await completedStayFixture(day(-1), 1);
     const review = await http()
       .post(`/api/hotel-bookings/${stay.toHexString()}/review`)
@@ -834,12 +834,36 @@ describe('hotel bookings (HTL-16) over HTTP', () => {
       reply: 'Thank you for staying with us!',
     });
 
-    const edited = await http()
+    const duplicate = await http()
       .post(`/api/reviews/${review.body.id}/reply`)
       .set('Cookie', moderatorCookie)
       .send({ reply: 'Edited: thanks again!' })
-      .expect(200);
-    expect(edited.body.reply).toBe('Edited: thanks again!');
+      .expect(409);
+    expect(duplicate.body.message).toBe('This review has already been replied to');
+    const unchanged = await http().get(`/api/hotels/${hotelId.toHexString()}`).expect(200);
+    expect(unchanged.body.reviews[0].reply).toBe('Thank you for staying with us!');
+  });
+
+  it('allows only one concurrent moderator reply to a review (HTL-26)', async () => {
+    const stay = await completedStayFixture(day(-1), 1);
+    const review = await http()
+      .post(`/api/hotel-bookings/${stay.toHexString()}/review`)
+      .set('Cookie', travelerCookie)
+      .send({ rating: 5, comment: 'Great stay' })
+      .expect(201);
+    const reply = (text: string) =>
+      http()
+        .post(`/api/reviews/${review.body.id}/reply`)
+        .set('Cookie', moderatorCookie)
+        .send({ reply: text });
+
+    const responses = await Promise.all([reply('First reply'), reply('Second reply')]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    const rejected = responses.find((response) => response.status === 409);
+    expect(rejected?.body.message).toBe('This review has already been replied to');
+
+    const details = await http().get(`/api/hotels/${hotelId.toHexString()}`).expect(200);
+    expect(['First reply', 'Second reply']).toContain(details.body.reviews[0].reply);
   });
 
   it('rejects a reply from the wrong hotel moderator, a non-moderator, an unknown review, or an empty/over-long reply (HTL-26)', async () => {
@@ -980,5 +1004,8 @@ describe('hotel bookings (HTL-16) over HTTP', () => {
     expect(response.body.paths['/api/hotel-bookings/{id}/review'].post.summary).toContain('HTL-23');
     expect(response.body.paths['/api/reviews/{id}'].patch.summary).toContain('HTL-23');
     expect(response.body.paths['/api/reviews/{id}'].delete.summary).toContain('HTL-23');
+    const replyOperation = response.body.paths['/api/reviews/{id}/reply'].post;
+    expect(replyOperation.description).toContain('one reply only');
+    expect(replyOperation.responses['409'].description).toContain('already has a reply');
   });
 });
