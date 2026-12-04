@@ -103,6 +103,17 @@
   justify-content: flex-start;
 }
 
+.eticketDownload {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  width: 100%;
+}
+
+.eticketAction {
+  justify-self: start;
+}
+
 .passenger {
   display: grid;
   gap: var(--space-2);
@@ -131,4 +142,11 @@
 
 .pagination {
   margin-top: var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  .eticketDownload,
+  .eticketAction {
+    width: 100%;
+  }
 }

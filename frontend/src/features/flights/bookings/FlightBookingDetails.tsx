@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   findFlightBookingInPages,
-  flightBookingETicketPath,
   flightBookingKey,
   listFlightBookings,
   type FlightBookingDetails as FlightBookingSummary,
@@ -20,6 +19,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ApiError } from '@/lib/api';
 import { toFriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
+import { FlightETicketDownload } from './FlightETicketDownload';
 import { FlightBookingItinerary } from './FlightBookingItinerary';
 import styles from './flight-bookings.module.css';
 
@@ -226,9 +226,7 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
 
             {showingBooking.status === 'CONFIRMED' && showingBooking.bookingReference ? (
               <div className={styles.actions}>
-                <a className="btn btn-primary" href={flightBookingETicketPath(id)} download>
-                  Download e-ticket (PDF)
-                </a>
+                <FlightETicketDownload id={id} bookingReference={showingBooking.bookingReference} />
               </div>
             ) : null}
           </section>
