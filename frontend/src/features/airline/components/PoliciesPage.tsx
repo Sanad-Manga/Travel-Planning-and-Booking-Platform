@@ -1,23 +1,34 @@
 'use client';
 
+import { useState } from 'react';
+import useSWR from 'swr';
 import { Alert } from '@/components/Alert';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Card } from '@/components/Card';
 import { PageHeader } from '@/components/PageHeader';
 import { useAuth } from '@/components/AuthProvider';
 import { Skeleton } from '@/components/Skeleton';
-import { useApi } from '@/api/useApi';
+import { api, type ApiError } from '@/lib/api';
 import { toFriendlyError } from '@/lib/apiError';
 import { airlinePoliciesKey, type AirlinePolicies } from '../api';
 import { BaggagePolicyForm } from './BaggagePolicyForm';
 import { CancellationPolicyPanel } from './CancellationPolicyPanel';
+
+let visits = 0;
+const nextVisit = () => ++visits;
 
 /** FLT-08 / FLT-09: the airline moderator sets the baggage price and the cancellation refund tiers. */
 export function PoliciesPage() {
   const { user } = useAuth();
   const airlineId = user?.airlineId;
   // The forms start from the stored values, so they are shown only once those have loaded.
-  const policies = useApi<AirlinePolicies>(airlineId ? airlinePoliciesKey(airlineId) : null, { revalidateOnFocus: false });
+  // Each visit has its own cache entry: the forms copy these values, so an older answer must never fill them.
+  const [visit] = useState(nextVisit);
+  const policies = useSWR<AirlinePolicies, ApiError>(
+    airlineId ? [airlinePoliciesKey(airlineId), visit] : null,
+    ([path]: [string, number]) => api<AirlinePolicies>(path),
+    { revalidateOnFocus: false },
+  );
   const failure = policies.error ? toFriendlyError(policies.error) : null;
   return (
     <>

@@ -6241,3 +6241,12 @@ Prompt:
 Fix the audit finding: the airline policies page shows saved tiers and baggage as empty, so saving can wipe them.
 How the output was used:
 Used the change after reading it: a new moderator-only GET returns the stored policies and the forms start from them. Checked with unit, end-to-end and frontend tests.
+
+Date: 2026-12-04
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-08, FLT-09 (review of PR 282)
+Prompt:
+Review comment: on a second visit the policy forms start from cached values, so saving can overwrite newer data.
+How the output was used:
+Used the change after reading it. Checked with a new test for the second visit.

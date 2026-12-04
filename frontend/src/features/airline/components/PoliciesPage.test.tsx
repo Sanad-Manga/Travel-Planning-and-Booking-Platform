@@ -33,3 +33,30 @@ describe('PoliciesPage (FLT-08, FLT-09)', () => {
     expect(screen.getByDisplayValue('100')).toBeInTheDocument();
   });
 });
+
+describe('PoliciesPage on a second visit', () => {
+  it('starts from the current server values, not the cached ones', async () => {
+    let cents = 3000;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          baggagePolicy: { airlineId: 'a1', extraBagPriceCents: cents, currency: 'USD', maxExtraBags: 2 },
+          cancellationTiers: [],
+        }),
+      ),
+    );
+    const cache = new Map();
+    const page = () => (
+      <SWRConfig value={{ ...swrDefaults, provider: () => cache }}>
+        <PoliciesPage />
+      </SWRConfig>
+    );
+    const first = render(page());
+    expect(await screen.findByLabelText(/Price of one extra bag/)).toHaveValue('30.00');
+    first.unmount();
+    cents = 5000;
+    render(page());
+    expect(await screen.findByLabelText(/Price of one extra bag/)).toHaveValue('50.00');
+  });
+});
