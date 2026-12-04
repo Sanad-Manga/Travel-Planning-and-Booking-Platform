@@ -49,34 +49,51 @@ export function HotelReservationCancellation({
   bookingStatus,
   onCancelled,
   onCancellationPendingRefund,
+  refundDueCents,
 }: {
   id: string;
   bookingStatus: HotelBookingDetails['status'];
   onCancelled: (result: HotelCancellationResult) => void;
   onCancellationPendingRefund: () => void;
+  /** Set when the loaded reservation is cancelled and its refund was never issued. */
+  refundDueCents?: number;
 }) {
   const confirm = useConfirm();
   const [result, setResult] = useState<HotelCancellationResult | null>(null);
-  const [actionError, setActionError] = useState<FriendlyError | null>(null);
-  const [canRetryRefund, setCanRetryRefund] = useState(false);
+  const [actionError, setActionError] = useState<FriendlyError | null>(
+    (refundDueCents ?? 0) > 0 ? cancellationError(new ApiError(503, 'Service Unavailable')).error : null,
+  );
+  const [canRetryRefund, setCanRetryRefund] = useState((refundDueCents ?? 0) > 0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [amountChanged, setAmountChanged] = useState(false);
   const previewKey = bookingStatus === 'CONFIRMED' && !result ? hotelBookingCancellationPreviewKey(id) : null;
   const preview = useApi<HotelCancellationPreview>(previewKey);
   const previewError = preview.error ? toFriendlyError(preview.error) : null;
 
-  async function submitCancellation() {
+  async function submitCancellation(expectedRefundCents?: number) {
     setActionError(null);
     setIsSubmitting(true);
+    setAmountChanged(false);
     try {
-      const cancellation = await cancelHotelBooking(id);
+      const cancellation = await cancelHotelBooking(id, expectedRefundCents);
       setCanRetryRefund(false);
       setResult(cancellation);
       onCancelled(cancellation);
     } catch (failure) {
+      // 409 can mean the refund moved while the traveller was reading: show the new amount instead of the server text.
+      if (failure instanceof ApiError && failure.statusCode === 409 && expectedRefundCents !== undefined) {
+        const fresh = await preview.mutate().catch(() => undefined);
+        if (fresh && fresh.refundCents !== expectedRefundCents) {
+          setAmountChanged(true);
+          throw failure;
+        }
+      }
       const formatted = cancellationError(failure);
       setActionError(formatted.error);
       setCanRetryRefund(formatted.canRetryRefund);
       if (formatted.canRetryRefund) onCancellationPendingRefund();
+      // The amount changed since the dialog opened: show the new one before asking again.
+      if (failure instanceof ApiError && failure.statusCode === 409) void preview.mutate();
       throw failure;
     } finally {
       setIsSubmitting(false);
@@ -100,7 +117,7 @@ export function HotelReservationCancellation({
         confirmLabel: 'Cancel reservation',
         cancelLabel: 'Keep reservation',
         destructive: true,
-        onConfirm: submitCancellation,
+        onConfirm: () => submitCancellation(preview.data?.refundCents),
       });
     } catch {
       // submitCancellation shows the failure inline.
@@ -138,6 +155,11 @@ export function HotelReservationCancellation({
       <h2 id="cancellation-heading">Cancel reservation</h2>
       {preview.isLoading ? (
         <p role="status"><Spinner size="sm" label="Loading refund preview" /> Loading refund preview…</p>
+      ) : null}
+      {amountChanged && preview.data ? (
+        <Alert variant="info" title="Refund amount updated">
+          The refund changed while you were reviewing. Check the updated amount below and confirm again if you still want to cancel.
+        </Alert>
       ) : null}
       {previewError ? (
         <Alert
