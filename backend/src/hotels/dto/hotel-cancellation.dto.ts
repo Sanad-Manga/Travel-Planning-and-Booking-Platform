@@ -24,7 +24,7 @@ export class HotelCancellationPreviewDto {
 
   @ApiProperty({
     example: '2027-03-10T15:00:00.000Z',
-    description: 'The moment the stay starts (UTC): the check-in date at the hotel check-in time, or 00:00 when the hotel set none. Cancelling is only possible before it.',
+    description: 'The moment the stay starts, as a UTC timestamp: the check-in date at the hotel check-in time (00:00 when the hotel set none) in the hotel city’s time zone. Cancelling is only possible before it.',
   })
   checkInAt: string;
 

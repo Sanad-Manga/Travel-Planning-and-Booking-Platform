@@ -12,6 +12,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
+  assertHoldAllowed,
   AuthenticatedUser,
   BookingStatus,
   BookingType,
@@ -93,6 +94,7 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
     const holdExpiresAt = new Date(now.getTime() + HOLD_MINUTES * 60_000);
 
     const booking = await this.connection.transaction(async (session) => {
+      await assertHoldAllowed(this.connection, user.userId, now, session);
       const selectedRooms = await this.rooms
         // HTL-06: a room whose blocked range overlaps the stay is treated like an inactive one (409 below).
         .find({
