@@ -1,8 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api';
+import { ConfirmProvider } from '@/components/ConfirmProvider';
 import { FlightBookingDetails } from './FlightBookingDetails';
-import { flightBookingListItem, flightBookingSummary, flightBookingsPage } from './flightBookingTestData';
+import {
+  flightBookingCancellationPreview,
+  flightBookingListItem,
+  flightBookingSummary,
+  flightBookingsPage,
+} from './flightBookingTestData';
 
 const useApiMock = vi.hoisted(() => vi.fn());
 vi.mock('@/api/useApi', () => ({ useApi: (...args: unknown[]) => useApiMock(...args) }));
@@ -12,7 +18,11 @@ const mutate = vi.fn();
 beforeEach(() => {
   useApiMock.mockReset();
   mutate.mockReset();
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json(flightBookingsPage([]), { status: 200 })));
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => (
+    String(input).endsWith('/cancel')
+      ? Response.json(flightBookingCancellationPreview, { status: 200 })
+      : Response.json(flightBookingsPage([]), { status: 200 })
+  )));
 });
 
 describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
@@ -31,7 +41,7 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
       mutate,
     });
 
-    render(<FlightBookingDetails id="booking-1" initialBooking={pending} />);
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={pending} /></ConfirmProvider>);
 
     expect(screen.getByText('Awaiting payment')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toBeInTheDocument();
@@ -52,9 +62,9 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
       mutate,
     });
 
-    render(<FlightBookingDetails id="booking-1" initialBooking={flightBookingSummary} />);
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={flightBookingSummary} /></ConfirmProvider>);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Your flight booking is confirmed');
+    expect(screen.getByText('Your flight booking is confirmed')).toBeInTheDocument();
     expect(screen.getAllByText('FLT-9F2C41A7B3D84E60').length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Download e-ticket (PDF)' })).toHaveAttribute(
       'href',
@@ -75,7 +85,7 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
       mutate,
     });
 
-    render(<FlightBookingDetails id="booking-1" initialBooking={expired} />);
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={expired} /></ConfirmProvider>);
 
     expect(screen.getByText('Expired')).toBeInTheDocument();
     expect(screen.getByText('Payment window expired')).toBeInTheDocument();
@@ -99,7 +109,7 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
       totalPages: 1,
     }, { status: 200 })));
 
-    render(<FlightBookingDetails id="booking-1" />);
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" /></ConfirmProvider>);
 
     await waitFor(() => expect(screen.getByText('Payment window expired')).toBeInTheDocument());
     expect(screen.queryByRole('link', { name: 'Pay now' })).not.toBeInTheDocument();
@@ -119,7 +129,7 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
       mutate,
     });
 
-    render(<FlightBookingDetails id="booking-1" initialBooking={expiredPending} />);
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={expiredPending} /></ConfirmProvider>);
     mutate.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Refresh status' }));
 

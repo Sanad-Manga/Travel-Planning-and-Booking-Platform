@@ -103,6 +103,10 @@
   justify-content: flex-start;
 }
 
+.cancellationAction {
+  justify-self: start;
+}
+
 .passenger {
   display: grid;
   gap: var(--space-2);
@@ -131,4 +135,10 @@
 
 .pagination {
   margin-top: var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  .cancellationAction {
+    width: 100%;
+  }
 }
