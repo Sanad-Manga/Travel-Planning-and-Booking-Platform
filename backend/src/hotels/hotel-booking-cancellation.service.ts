@@ -9,6 +9,8 @@ import { HotelBookingResponseDto } from './dto/hotel-booking-response.dto';
 import { HotelCancellationPreviewDto, HotelCancellationResultDto } from './dto/hotel-cancellation.dto';
 import { checkInInstant, daysUntil } from './hotel-cancellation.rules';
 import { HotelsService } from './hotels.service';
+import { ReferenceDataService } from '../reference-data/reference-data.service';
+import { Hotel } from './schemas/hotel.schema';
 import { HotelBooking, HotelBookingLean } from './schemas/hotel-booking.schema';
 
 /**
@@ -27,6 +29,8 @@ export class HotelBookingCancellationService {
     private readonly bookingLifecycle: BookingLifecycle,
     private readonly refunds: RefundsService,
     private readonly notifications: NotificationsService,
+    @InjectModel(Hotel.name) private readonly hotels: Model<Hotel>,
+    private readonly referenceData: ReferenceDataService,
   ) {}
 
   /** What cancelling would refund right now. Changes nothing. */
@@ -145,13 +149,20 @@ export class HotelBookingCancellationService {
     return booking;
   }
 
+  /** A hotel has no zone of its own: use its city's airport. A city without one counts in UTC. */
+  private async timeZoneOf(hotelId: Types.ObjectId): Promise<string> {
+    const hotel = await this.hotels.findById(hotelId).select('cityId').lean<{ cityId: string }>().exec();
+    const airports = hotel ? await this.referenceData.listAirportsByCity(hotel.cityId) : [];
+    return airports[0]?.time_zone ?? 'UTC';
+  }
+
   private async plan(booking: HotelBookingLean, now: Date): Promise<HotelCancellationPreviewDto> {
     if (booking.status !== BookingStatus.CONFIRMED) {
       throw new ConflictException(`Only a CONFIRMED reservation can be cancelled; this one is ${booking.status}`);
     }
 
     const policies = await this.hotelsService.getPolicies(booking.hotelId.toString());
-    const startsAt = checkInInstant(booking.checkIn, policies.checkInTime);
+    const startsAt = checkInInstant(booking.checkIn, policies.checkInTime, await this.timeZoneOf(booking.hotelId));
     const daysBeforeCheckIn = daysUntil(startsAt, now);
     if (daysBeforeCheckIn <= 0) {
       throw new ConflictException('A reservation can only be cancelled before check-in; the check-in time has passed');

@@ -12,6 +12,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Connection, Model, PipelineStage, Types } from 'mongoose';
 import {
+  assertHoldAllowed,
   AuthenticatedUser,
   BookingStatus,
   BookingType,
@@ -1436,6 +1437,7 @@ export class FlightBookingsService {
     // Both legs and their seat counters commit together; any failed hold aborts the transaction.
     let booking: FlightBookingLean | undefined;
     await this.connection.transaction(async (session) => {
+      await assertHoldAllowed(this.connection, user.userId, now, session);
       const segments: FlightBookingSegment[] = [];
       let totalCents = 0;
       for (const [index, requested] of requestedSegments.entries()) {
