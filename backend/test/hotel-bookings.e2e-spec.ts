@@ -7,12 +7,13 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
 import { AuthModule } from '../src/auth/auth.module';
-import { BookingStatus, BookingType, HOLD_MINUTES, Role } from '../src/common';
+import { BookingStatus, BookingType, HOLD_MINUTES, PaymentStatus, Role } from '../src/common';
 import configuration from '../src/config/configuration';
 import { HOTEL_SEARCH_MAX_ROOMS } from '../src/hotels/hotels.constants';
 import { HotelBookingsService } from '../src/hotels/hotel-bookings.service';
 import { HotelBooking } from '../src/hotels/schemas/hotel-booking.schema';
 import { BookingLifecycle, BookingProviderRegistry } from '../src/payments';
+import { StripePaymentGateway } from '../src/payments/stripe-gateway';
 import { setupApp, setupSwagger } from '../src/setup-app';
 import { UpcomingBookingsRegistry } from '../src/users/upcoming-bookings';
 import { TEST_ACCESS_SECRET, TEST_REFRESH_SECRET } from './helpers/auth-test-app';
@@ -573,6 +574,36 @@ describe('hotel bookings (HTL-16) over HTTP', () => {
     expect(await provider.markConfirmed(second.body.id, 'pi_second')).toBe(true);
     const late = await db.collection('hotelBookings').findOne({ _id: new Types.ObjectId(first.body.id) });
     expect(late?.status).toBe(BookingStatus.EXPIRED);
+  });
+
+  it('refunds a late payment found by the sweep when the room has been taken', async () => {
+    // Payments and Refunds each have their own gateway instance, so fake the class itself.
+    const stripe = StripePaymentGateway.prototype;
+    jest.spyOn(stripe, 'cancelPaymentIntent').mockRejectedValue(new Error('already succeeded'));
+    jest.spyOn(stripe, 'retrievePaymentIntent').mockResolvedValue({ status: 'succeeded' });
+    const refund = jest.spyOn(stripe, 'createRefund').mockResolvedValue({ id: 're_sweep', status: 'succeeded' });
+    const hold = (cookie: string) =>
+      http().post('/api/hotel-bookings').set('Cookie', cookie).send(requestBody(roomIds.standard)).expect(201);
+    const first = await hold(travelerCookie);
+    const bookingId = new Types.ObjectId(first.body.id as string);
+    await db.collection('hotelBookings').updateOne({ _id: bookingId }, { $set: { holdExpiresAt: new Date(Date.now() - 1_000) } });
+    await hold(otherTravelerCookie);
+    await db.model('Payment').create({
+      bookingType: BookingType.HOTEL,
+      bookingId,
+      userId: new Types.ObjectId(travelerId),
+      stripePaymentIntentId: 'pi_sweep',
+      amountCents: first.body.totalCents,
+      currency: first.body.currency,
+      status: PaymentStatus.REQUIRES_PAYMENT,
+    });
+
+    await app.get(BookingLifecycle).sweepExpiredHolds();
+
+    expect(refund).toHaveBeenCalledTimes(1);
+    expect(await db.collection('hotelBookings').findOne({ _id: bookingId })).toMatchObject({ status: BookingStatus.EXPIRED });
+    expect(await db.model('Refund').countDocuments({ bookingId })).toBe(1);
+    jest.restoreAllMocks();
   });
 
   it('still confirms a late payment when the rooms are free', async () => {

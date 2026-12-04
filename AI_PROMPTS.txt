@@ -6241,3 +6241,12 @@ Prompt:
 Fix the audit finding: a hotel room whose hold expired can be held by someone else while a late payment still confirms the first booking.
 How the output was used:
 Used the change after reading it: a late payment confirms only if every room is still free, otherwise the reservation expires and the existing payment path refunds it. Checked with end-to-end tests; Stripe itself was not exercised.
+
+Date: 2026-12-04
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: HTL-16, PAY-01 (review of PR 280)
+Prompt:
+Review comment: when the expiry sweep finds the payment succeeded but the booking is refused, the money is never refunded.
+How the output was used:
+Used the change after reading it. Checked with unit and end-to-end tests with a faked Stripe; not tried against real Stripe.
