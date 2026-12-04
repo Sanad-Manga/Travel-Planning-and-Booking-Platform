@@ -46,7 +46,8 @@ export class PaymentsService {
     // confirms the booking exists and has a payment in flight.
     const payable = await this.getPayableOrThrow(bookingType, bookingId, user.userId);
     this.assertPayable(payable);
-    await this.assertNoPaymentInFlight(bookingType, bookingId);
+    const unfinished = await this.resumeUnfinishedPayment(bookingType, bookingId, payable);
+    if (unfinished) return unfinished;
     await this.policyAcceptance.assertAccepted(bookingType, bookingId);
 
     const intent = await this.createPaymentIntentOrThrow(payable.amountCents, payable.currency, {
@@ -249,6 +250,31 @@ export class PaymentsService {
   }
 
   /** Cheap fast-fail for the common case; NOT the real guarantee (see savePayment). */
+  /**
+   * A reloaded checkout has lost the client secret. If Stripe still waits for the customer on the
+   * same amount, hand the SAME intent back; anything else in flight stays a 409.
+   */
+  private async resumeUnfinishedPayment(
+    bookingType: BookingType,
+    bookingId: string,
+    payable: { amountCents: number; currency: string },
+  ): Promise<PaymentResponseDto | null> {
+    try {
+      await this.assertNoPaymentInFlight(bookingType, bookingId);
+      return null;
+    } catch (conflict) {
+      if (!(conflict instanceof ConflictException)) throw conflict;
+      const payment = await this.payments
+        .findOne({ bookingType, bookingId: new Types.ObjectId(bookingId), status: PaymentStatus.REQUIRES_PAYMENT })
+        .exec();
+      if (!payment || payment.amountCents !== payable.amountCents || payment.currency !== payable.currency) throw conflict;
+      const intent = await this.stripe.retrievePaymentIntent(payment.stripePaymentIntentId).catch(() => null);
+      const waiting = ['requires_payment_method', 'requires_confirmation', 'requires_action'];
+      if (!intent?.clientSecret || !waiting.includes(intent.status)) throw conflict;
+      return this.toResponse(payment, intent.clientSecret);
+    }
+  }
+
   private async assertNoPaymentInFlight(bookingType: BookingType, bookingId: string): Promise<void> {
     const inFlight = await this.payments
       .exists({
