@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCookieAuth,
@@ -11,7 +11,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthenticatedUser, CurrentUser, ErrorResponseDto, Role, Roles } from '../common';
-import { HotelCancellationPreviewDto, HotelCancellationResultDto } from './dto/hotel-cancellation.dto';
+import { CancelHotelBookingDto, HotelCancellationPreviewDto, HotelCancellationResultDto } from './dto/hotel-cancellation.dto';
 import { HotelBookingCancellationService } from './hotel-booking-cancellation.service';
 
 /** HTL-21: cancel a whole hotel reservation with a tier-based refund (owner only). */
@@ -58,7 +58,11 @@ export class HotelBookingCancellationController {
     type: ErrorResponseDto,
     description: 'The reservation is cancelled but its refund could not be issued yet (the payment provider is unavailable). Send the cancel request again to complete the refund.',
   })
-  cancel(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string): Promise<HotelCancellationResultDto> {
-    return this.cancellation.cancel(user, id);
+  cancel(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: CancelHotelBookingDto,
+  ): Promise<HotelCancellationResultDto> {
+    return this.cancellation.cancel(user, id, dto?.expectedRefundAmountCents);
   }
 }

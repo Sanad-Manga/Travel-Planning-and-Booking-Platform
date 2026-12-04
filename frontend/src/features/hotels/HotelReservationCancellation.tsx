@@ -49,26 +49,31 @@ export function HotelReservationCancellation({
   bookingStatus,
   onCancelled,
   onCancellationPendingRefund,
+  refundDueCents,
 }: {
   id: string;
   bookingStatus: HotelBookingDetails['status'];
   onCancelled: (result: HotelCancellationResult) => void;
   onCancellationPendingRefund: () => void;
+  /** Set when the loaded reservation is cancelled and its refund was never issued. */
+  refundDueCents?: number;
 }) {
   const confirm = useConfirm();
   const [result, setResult] = useState<HotelCancellationResult | null>(null);
-  const [actionError, setActionError] = useState<FriendlyError | null>(null);
-  const [canRetryRefund, setCanRetryRefund] = useState(false);
+  const [actionError, setActionError] = useState<FriendlyError | null>(
+    (refundDueCents ?? 0) > 0 ? cancellationError(new ApiError(503, 'Service Unavailable')).error : null,
+  );
+  const [canRetryRefund, setCanRetryRefund] = useState((refundDueCents ?? 0) > 0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const previewKey = bookingStatus === 'CONFIRMED' && !result ? hotelBookingCancellationPreviewKey(id) : null;
   const preview = useApi<HotelCancellationPreview>(previewKey);
   const previewError = preview.error ? toFriendlyError(preview.error) : null;
 
-  async function submitCancellation() {
+  async function submitCancellation(expectedRefundCents?: number) {
     setActionError(null);
     setIsSubmitting(true);
     try {
-      const cancellation = await cancelHotelBooking(id);
+      const cancellation = await cancelHotelBooking(id, expectedRefundCents);
       setCanRetryRefund(false);
       setResult(cancellation);
       onCancelled(cancellation);
@@ -77,6 +82,8 @@ export function HotelReservationCancellation({
       setActionError(formatted.error);
       setCanRetryRefund(formatted.canRetryRefund);
       if (formatted.canRetryRefund) onCancellationPendingRefund();
+      // The amount changed since the dialog opened: show the new one before asking again.
+      if (failure instanceof ApiError && failure.statusCode === 409) void preview.mutate();
       throw failure;
     } finally {
       setIsSubmitting(false);
@@ -100,7 +107,7 @@ export function HotelReservationCancellation({
         confirmLabel: 'Cancel reservation',
         cancelLabel: 'Keep reservation',
         destructive: true,
-        onConfirm: submitCancellation,
+        onConfirm: () => submitCancellation(preview.data?.refundCents),
       });
     } catch {
       // submitCancellation shows the failure inline.

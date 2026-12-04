@@ -54,14 +54,15 @@ const cancellation: HotelCancellationResult = {
   },
 };
 
-function mount(onCancelled = vi.fn(), onCancellationPendingRefund = vi.fn()) {
+function mount(onCancelled = vi.fn(), onCancellationPendingRefund = vi.fn(), refundDueCents?: number) {
   const user = userEvent.setup();
   render(
     <SWRConfig value={{ ...swrDefaults, provider: () => new Map(), dedupingInterval: 0 }}>
       <ConfirmProvider>
         <HotelReservationCancellation
           id="reservation-1"
-          bookingStatus="CONFIRMED"
+          bookingStatus={refundDueCents ? 'CANCELLED' : 'CONFIRMED'}
+          refundDueCents={refundDueCents}
           onCancelled={onCancelled}
           onCancellationPendingRefund={onCancellationPendingRefund}
         />
@@ -103,7 +104,7 @@ describe('HotelReservationCancellation (HTL-21)', () => {
     expect(onCancelled).toHaveBeenCalledWith(cancellation);
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/hotel-bookings/reservation-1/cancel',
-      expect.objectContaining({ method: 'POST' }),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ expectedRefundAmountCents: 12750 }) }),
     );
   });
 
@@ -153,6 +154,14 @@ describe('HotelReservationCancellation (HTL-21)', () => {
 
     await waitFor(() => expect(screen.getByText('Reservation cancelled')).toBeInTheDocument());
     expect(cancelAttempts).toBe(2);
+  });
+
+  it('still offers the refund retry after a reload', async () => {
+    const { user } = mount(vi.fn(), vi.fn(), 12750);
+
+    await user.click(screen.getByRole('button', { name: 'Retry refund' }));
+
+    expect(await screen.findByText('Reservation cancelled')).toBeInTheDocument();
   });
 
   it('shows an ineligible cancellation error without offering confirmation', async () => {
