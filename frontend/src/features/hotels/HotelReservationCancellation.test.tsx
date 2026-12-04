@@ -180,3 +180,22 @@ describe('HotelReservationCancellation (HTL-21)', () => {
     expect(screen.queryByRole('button', { name: 'Cancel reservation' })).not.toBeInTheDocument();
   });
 });
+
+it('shows the new amount, not the server text, when the refund changed before confirming', async () => {
+  let current = preview;
+  fetchMock.mockImplementation((input: RequestInfo | URL) => {
+    if (String(input).endsWith('/cancel-preview')) return Promise.resolve(Response.json(current));
+    current = { ...preview, refundCents: 0, nonRefundableCents: preview.totalCents };
+    return Promise.resolve(
+      Response.json({ statusCode: 409, message: 'The refund amount is now 0 cents; preview again' }, { status: 409 }),
+    );
+  });
+  const { user, onCancelled } = mount();
+
+  await user.click(await screen.findByRole('button', { name: 'Cancel reservation' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancel reservation' }));
+
+  expect(await screen.findByText('Refund amount updated')).toBeInTheDocument();
+  expect(screen.queryByText(/refund amount is now/)).not.toBeInTheDocument();
+  expect(onCancelled).not.toHaveBeenCalled();
+});

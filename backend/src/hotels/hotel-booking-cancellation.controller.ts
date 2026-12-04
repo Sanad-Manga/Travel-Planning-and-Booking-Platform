@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import {
+  ApiBody,
   ApiConflictResponse,
   ApiCookieAuth,
   ApiForbiddenResponse,
@@ -50,6 +51,7 @@ export class HotelBookingCancellationController {
       'created through the payments refund service; when no tier applies nothing is refunded and `refund` is null. ' +
       'If the refund cannot be issued (for example Stripe is down) the reservation stays CANCELLED, its rooms stay released and the answer is 503: send the same request again to complete the refund with the amount worked out at the first cancel.',
   })
+  @ApiBody({ type: CancelHotelBookingDto, required: false })
   @ApiOkResponse({ type: HotelCancellationResultDto })
   @ApiForbiddenResponse({ type: ErrorResponseDto, description: 'Only a registered traveler can cancel a hotel reservation' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: "No such reservation of yours (someone else's reservation answers 404 too)" })

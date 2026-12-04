@@ -384,6 +384,16 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
   });
 
   describe('a refund that failed is completed by cancelling again', () => {
+    it('answers 400 for a bad expectedRefundAmountCents', async () => {
+      const id = await paidReservation(20);
+      const response = await http()
+        .post(`/api/hotel-bookings/${id.toString()}/cancel`)
+        .set('Cookie', travelerCookie)
+        .send({ expectedRefundAmountCents: -1.5 })
+        .expect(400);
+      expect(response.body.details[0].field).toBe('expectedRefundAmountCents');
+    });
+
     it('refuses to cancel when the amount shown is no longer the refund, and changes nothing', async () => {
       const id = await paidReservation(20);
 

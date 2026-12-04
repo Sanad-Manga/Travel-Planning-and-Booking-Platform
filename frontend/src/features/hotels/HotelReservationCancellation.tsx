@@ -65,6 +65,7 @@ export function HotelReservationCancellation({
   );
   const [canRetryRefund, setCanRetryRefund] = useState((refundDueCents ?? 0) > 0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [amountChanged, setAmountChanged] = useState(false);
   const previewKey = bookingStatus === 'CONFIRMED' && !result ? hotelBookingCancellationPreviewKey(id) : null;
   const preview = useApi<HotelCancellationPreview>(previewKey);
   const previewError = preview.error ? toFriendlyError(preview.error) : null;
@@ -72,12 +73,21 @@ export function HotelReservationCancellation({
   async function submitCancellation(expectedRefundCents?: number) {
     setActionError(null);
     setIsSubmitting(true);
+    setAmountChanged(false);
     try {
       const cancellation = await cancelHotelBooking(id, expectedRefundCents);
       setCanRetryRefund(false);
       setResult(cancellation);
       onCancelled(cancellation);
     } catch (failure) {
+      // 409 can mean the refund moved while the traveller was reading: show the new amount instead of the server text.
+      if (failure instanceof ApiError && failure.statusCode === 409 && expectedRefundCents !== undefined) {
+        const fresh = await preview.mutate().catch(() => undefined);
+        if (fresh && fresh.refundCents !== expectedRefundCents) {
+          setAmountChanged(true);
+          throw failure;
+        }
+      }
       const formatted = cancellationError(failure);
       setActionError(formatted.error);
       setCanRetryRefund(formatted.canRetryRefund);
@@ -145,6 +155,11 @@ export function HotelReservationCancellation({
       <h2 id="cancellation-heading">Cancel reservation</h2>
       {preview.isLoading ? (
         <p role="status"><Spinner size="sm" label="Loading refund preview" /> Loading refund preview…</p>
+      ) : null}
+      {amountChanged && preview.data ? (
+        <Alert variant="info" title="Refund amount updated">
+          The refund changed while you were reviewing. Check the updated amount below and confirm again if you still want to cancel.
+        </Alert>
       ) : null}
       {previewError ? (
         <Alert
