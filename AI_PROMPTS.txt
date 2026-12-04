@@ -6236,6 +6236,11 @@ Implemented the typed flight-roster API helper, server-loaded `/airline/flights/
 Date: 2026-12-04
 Student: Ahmed Sanad
 Tool: Claude Code (Sonnet 5.5)
+Related Requirement: PAY-01 (audit of develop, should-fix)
+Prompt:
+Fix: reloading the checkout page after starting a payment leaves the booking unpayable until the hold ends.
+How the output was used:
+Used the change after reading it. Checked with unit tests using the fake Stripe gateway; not tried against real Stripe.
 Related Requirement: FLT-22, HTL-13, HTL-21, ACC-07 (audit of develop, should-fix)
 Prompt:
 Cap unpaid holds at 3 per user, block paying a flight booking that has no passengers, count hotel check-in and the cancellation cutoff in the hotel's local time, and let the password-reset rate limit see each visitor's address behind a proxy.
