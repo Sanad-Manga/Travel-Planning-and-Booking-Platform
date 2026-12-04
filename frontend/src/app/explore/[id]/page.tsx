@@ -6,8 +6,9 @@ import { PublicItineraryView } from '@/features/itineraries/explore/PublicItiner
 
 /**
  * ITN-21: a public itinerary, statically generated on its first visit and then served from the cache (ISR).
- * The first visit after 60 seconds refreshes it in the background, so an edit, or making the trip private,
- * takes up to a minute plus one visit to show. Only public data is cached; no cookies are sent.
+ * The owner making it private, public or deleting it drops the cached page at once (`refreshPublicPage`).
+ * Other changes (an edit, an admin hiding it) show after 60 seconds plus one visit. Only public data is
+ * cached; no cookies are sent.
  * The number must be written out here: Next.js reads it without running the file.
  */
 export const revalidate = 60;
