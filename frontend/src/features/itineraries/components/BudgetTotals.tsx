@@ -1,3 +1,4 @@
+import { Alert } from '@/components/Alert';
 import { Card } from '@/components/Card';
 import { DataTable } from '@/components/DataTable';
 import { EmptyState } from '@/components/EmptyState';
@@ -7,7 +8,7 @@ import { SUMMARY_LABELS } from '../budget';
 import { formatCalendarDate } from '../format';
 
 /** ITN-14: the totals by category and by day. The backend works them out, one block per currency, platform currency first. */
-export function BudgetTotals({ summary }: { summary: BudgetSummary }) {
+export function BudgetTotals({ summary, onRetry }: { summary: BudgetSummary; onRetry: () => void }) {
   if (summary.totals.length === 0) {
     return <EmptyState title="No costs yet" description="Add a budget entry or a transport cost to see the totals." />;
   }
@@ -19,6 +20,13 @@ export function BudgetTotals({ summary }: { summary: BudgetSummary }) {
         Totals include activity costs and bookings linked to a day.
         {summary.totals.length > 1 ? ' Amounts in different currencies are totalled separately.' : ''}
       </p>
+      {summary.convertedUnavailable ? (
+        <div className="budget-block">
+          <Alert variant="warning" hint="The totals below are in the original currencies. Try again in a few minutes." onRetry={onRetry}>
+            {summary.convertedUnavailableReason ?? 'A converted total is not available right now.'}
+          </Alert>
+        </div>
+      ) : null}
       {converted ? (
         <section className="budget-block" aria-label="Converted total">
           <Card title={`Converted total in ${converted.currency}`}>
