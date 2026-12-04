@@ -559,6 +559,32 @@ describe('hotel bookings (HTL-16) over HTTP', () => {
     expect(await db.collection('notifications').countDocuments({ userId: new Types.ObjectId(travelerId) })).toBe(2);
   });
 
+  it('does not confirm a late payment for a room another traveler has taken since the hold ran out', async () => {
+    const provider = app.get(HotelBookingsService);
+    const hold = (cookie: string) =>
+      http().post('/api/hotel-bookings').set('Cookie', cookie).send(requestBody(roomIds.standard)).expect(201);
+    const first = await hold(travelerCookie);
+    await db
+      .collection('hotelBookings')
+      .updateOne({ _id: new Types.ObjectId(first.body.id) }, { $set: { holdExpiresAt: new Date(Date.now() - 1_000) } });
+    const second = await hold(otherTravelerCookie);
+
+    expect(await provider.markConfirmed(first.body.id, 'pi_late')).toBe(false);
+    expect(await provider.markConfirmed(second.body.id, 'pi_second')).toBe(true);
+    const late = await db.collection('hotelBookings').findOne({ _id: new Types.ObjectId(first.body.id) });
+    expect(late?.status).toBe(BookingStatus.EXPIRED);
+  });
+
+  it('still confirms a late payment when the rooms are free', async () => {
+    const provider = app.get(HotelBookingsService);
+    const held = await http().post('/api/hotel-bookings').set('Cookie', travelerCookie).send(requestBody(roomIds.standard)).expect(201);
+    await db
+      .collection('hotelBookings')
+      .updateOne({ _id: new Types.ObjectId(held.body.id) }, { $set: { holdExpiresAt: new Date(Date.now() - 1_000) } });
+
+    expect(await provider.markConfirmed(held.body.id, 'pi_late_free')).toBe(true);
+  });
+
   it('shows confirmation to its owner and hides bookings from other users', async () => {
     const response = await http()
       .post('/api/hotel-bookings')
