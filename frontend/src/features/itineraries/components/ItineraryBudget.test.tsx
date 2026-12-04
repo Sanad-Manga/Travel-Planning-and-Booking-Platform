@@ -17,6 +17,7 @@ let transport: Entry[];
 let writeError: (() => Response) | null;
 let tripError: (() => Response) | null;
 let summaryError: (() => Response) | null;
+let converted: { currency: string; totalCents: number; rateDate: string } | undefined;
 
 const trip = () => ({ ...tripWith(days), budgets, transportCosts: transport });
 
@@ -28,6 +29,7 @@ function summary() {
   return {
     itineraryId: 'a1',
     platformCurrency: 'USD',
+    convertedTotal: converted,
     totals: codes.map((currency) => {
       const own = costs.filter((cost) => cost.currency === currency);
       return {
@@ -48,6 +50,7 @@ beforeEach(() => {
   budgets = [{ id: 'b1', itineraryId: 'a1', dayId: 'd1', category: 'FOOD', amountCents: 2500, currency: 'USD' }];
   transport = [{ id: 't1', itineraryId: 'a1', dayId: 'd2', mode: 'FLIGHT', fromCityId: 'cairo', toCityId: 'dubai', amountCents: 18000, currency: 'EGP' }];
   writeError = tripError = summaryError = null;
+  converted = undefined;
   toast.success.mockReset();
   toast.error.mockReset();
   fetchMock.mockReset();
@@ -132,6 +135,25 @@ describe('ItineraryBudget: what is shown (ITN-14, ITN-16)', () => {
     const byDay = within(usd).getByRole('table', { name: 'USD by day' });
     expect(within(byDay).getByRole('row', { name: /Day 2.*\$0\.00/ })).toBeInTheDocument();
     expect(await section('Total in EGP')).toHaveTextContent(/Total: EGP\s180\.00/);
+  });
+
+  it("shows the total converted into the traveller's currency, with the rate date (ITN-18)", async () => {
+    converted = { currency: 'EUR', totalCents: 5210, rateDate: '2026-12-03' };
+    mount();
+    const total = await section('Converted total');
+    expect(within(total).getByRole('heading', { name: 'Converted total in EUR' })).toBeInTheDocument();
+    expect(within(total).getByText('Total: €52.10')).toBeInTheDocument();
+    expect(within(total).getByText('Exchange rate date: 03 Dec 2026')).toBeInTheDocument();
+    expect(await section('Total in EGP')).toHaveTextContent(/Total: EGP\s180\.00/);
+  });
+
+  it('shows no converted total or rate date when every cost is already in that currency (ITN-18)', async () => {
+    transport = [];
+    converted = { currency: 'USD', totalCents: 2500, rateDate: '2026-12-04' };
+    mount();
+    await section('Total in USD');
+    expect(screen.queryByRole('region', { name: 'Converted total' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Exchange rate date/)).not.toBeInTheDocument();
   });
 
   it('shows empty states when nothing has a cost yet', async () => {

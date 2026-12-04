@@ -11,12 +11,22 @@ export function BudgetTotals({ summary }: { summary: BudgetSummary }) {
   if (summary.totals.length === 0) {
     return <EmptyState title="No costs yet" description="Add a budget entry or a transport cost to see the totals." />;
   }
+  // ITN-18: with every cost already in that currency nothing was converted, and `rateDate` would only be today.
+  const converted = summary.totals.some((total) => total.currency !== summary.convertedTotal?.currency) ? summary.convertedTotal : undefined;
   return (
     <>
       <p className="field-hint">
         Totals include activity costs and bookings linked to a day.
         {summary.totals.length > 1 ? ' Amounts in different currencies are totalled separately.' : ''}
       </p>
+      {converted ? (
+        <section className="budget-block" aria-label="Converted total">
+          <Card title={`Converted total in ${converted.currency}`}>
+            <p className="budget-total">Total: {formatMoney(converted.totalCents, converted.currency)}</p>
+            <p className="field-hint">Exchange rate date: {formatCalendarDate(converted.rateDate)}</p>
+          </Card>
+        </section>
+      ) : null}
       {summary.totals.map(({ currency, totalCents, byCategory, byDay }) => (
         <section key={currency} className="budget-block" aria-label={`Total in ${currency}`}>
           <Card title={`Total in ${currency}`}>
