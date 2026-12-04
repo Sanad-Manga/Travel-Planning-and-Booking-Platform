@@ -481,7 +481,7 @@ describe('edit flight (FLT-05) over HTTP (e2e)', () => {
       const twice = await notificationsOf(confirmedTwice);
       expect(twice).toHaveLength(1);
       expect(twice[0]).toMatchObject({
-        link: `/flight-bookings/${firstBooking.toString()}`,
+        link: `/bookings/flights/${firstBooking.toString()}`,
       });
       expect(twice[0].message).toContain('2090-12-01T16:00:00+02:00');
       expect(await notificationsOf(confirmedOnce)).toHaveLength(1);
@@ -506,7 +506,7 @@ describe('edit flight (FLT-05) over HTTP (e2e)', () => {
       const notes = await notificationsOf(roundTripper);
       expect(notes).toHaveLength(1);
       expect(notes[0]).toMatchObject({
-        link: `/flight-bookings/${firstBooking.toString()}`,
+        link: `/bookings/flights/${firstBooking.toString()}`,
       });
       expect(await notificationsOf(pending)).toHaveLength(0);
     });

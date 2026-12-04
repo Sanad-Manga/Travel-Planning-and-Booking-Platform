@@ -79,7 +79,7 @@ export class HotelBookingCancellationService {
       message: booking.bookingReference
         ? `Your hotel reservation ${booking.bookingReference} has been cancelled.`
         : 'Your hotel reservation has been cancelled.',
-      link: `/hotel-bookings/${booking._id.toString()}`,
+      link: `/bookings/hotels/${booking._id.toString()}`,
     });
   }
 
