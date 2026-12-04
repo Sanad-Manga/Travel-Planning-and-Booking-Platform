@@ -6241,6 +6241,11 @@ Prompt:
 Cap unpaid holds at 3 per user, block paying a flight booking that has no passengers, count hotel check-in and the cancellation cutoff in the hotel's local time, and let the password-reset rate limit see each visitor's address behind a proxy.
 How the output was used:
 Used the change after reading it. Checked with the backend unit and end-to-end tests; the proxy setting was not tried on a real host.
+Related Requirement: FLT-24, HTL-12, ADM-04, ACC-13 (audit of develop, should-fix)
+Prompt:
+Fix the small audit findings: round-trip wording on one-way cancel, "1 days", developer text on the home page, example pages in production, raw values on the hotel reservation page, doubled currency, confusing validation messages.
+How the output was used:
+Used the change after reading it. Checked with the frontend and backend tests, lint and build.
 Related Requirement: ACC-04, FLT-29 (audit of develop, should-fix)
 Prompt:
 Fix the audit findings: admin and create-provider actions send an idle user to login, two tabs renewing at once log one out, the roster CSV link fails after the session expires, and roster seat counts miss cabins not on the current page.
