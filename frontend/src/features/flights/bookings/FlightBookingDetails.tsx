@@ -264,6 +264,7 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
           <FlightBookingCancellationPanel
             id={id}
             bookingStatus={status ?? showingBooking.status}
+            refundDueCents={'refundDueCents' in showingBooking ? showingBooking.refundDueCents : undefined}
             onCancelled={onCancelled}
             onCancellationPendingRefund={onCancellationPendingRefund}
           />

@@ -34,6 +34,12 @@ export interface PaymentActivity {
     bookingId: string,
     now: Date,
   ): Promise<PrepareExpiryResult>;
+
+  /**
+   * Called after a PAID result with what happened to the booking: confirmed, or refused (it can no
+   * longer be confirmed, so the money must go back). The webhook may never get another chance to do it.
+   */
+  settlePaid?(paymentRef: string, confirmed: boolean): Promise<void>;
 }
 
 /** DI token for PaymentActivity (an interface has no runtime value to inject by). */
