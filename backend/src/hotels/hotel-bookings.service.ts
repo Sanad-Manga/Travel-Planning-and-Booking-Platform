@@ -283,13 +283,41 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
     return applied;
   }
 
-  /** Idempotent payment confirmation, also used by BookingLifecycle's late-paid expiry path. */
+  /**
+   * Idempotent payment confirmation, also used by BookingLifecycle's late-paid expiry path. A payment that arrives after
+   * the hold ran out confirms only if every room is still free; otherwise the reservation expires and the answer is false,
+   * which makes Payments refund the money.
+   */
   async markConfirmed(id: string, paymentRef: string): Promise<boolean> {
     if (!Types.ObjectId.isValid(id)) return false;
 
     let outcome: { kind: 'CONFIRMED_NOW' | 'ALREADY' | 'REFUSED'; booking?: HotelBookingLean } = { kind: 'REFUSED' };
     await this.connection.transaction(async (session) => {
       outcome = { kind: 'REFUSED' };
+      const now = new Date();
+      const lapsed = await this.bookings
+        .findOne({ _id: new Types.ObjectId(id), status: BookingStatus.PENDING_PAYMENT, holdExpiresAt: { $lte: now } })
+        .select('rooms.roomId checkIn checkOut')
+        .session(session)
+        .lean<Pick<HotelBookingLean, 'rooms' | 'checkIn' | 'checkOut'>>()
+        .exec();
+      if (lapsed) {
+        const roomIds = lapsed.rooms.map((room) => room.roomId);
+        // Same lock as a new hold, so nobody can take a room between this check and the confirmation.
+        await this.serializeRoomUpdates(roomIds, session);
+        // This reservation's own hold has lapsed, so only other reservations can count here.
+        const taken = await this.reservedRoomIds(roomIds, lapsed.checkIn, lapsed.checkOut, now, session);
+        if (taken.size > 0) {
+          await this.bookings
+            .updateOne(
+              { _id: new Types.ObjectId(id), status: BookingStatus.PENDING_PAYMENT },
+              { $set: { status: BookingStatus.EXPIRED }, $unset: { holdExpiresAt: '' } },
+              { session },
+            )
+            .exec();
+          return;
+        }
+      }
       const before = await this.bookings
         .findOneAndUpdate(
           { _id: new Types.ObjectId(id), status: BookingStatus.PENDING_PAYMENT },

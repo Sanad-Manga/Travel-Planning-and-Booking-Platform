@@ -145,6 +145,19 @@ describe('airline baggage policy (FLT-08) over HTTP (e2e)', () => {
     });
   });
 
+  it('reads the stored policies back, for that airline moderator only', async () => {
+    const read = (cookie: string) => http().get(`/api/airlines/${airlineA.id}/policies`).set('Cookie', cookie);
+    expect((await read(modOfA).expect(200)).body.baggagePolicy).toBeNull();
+
+    await put(airlineA.id, modOfA, valid()).expect(200);
+    const res = await read(modOfA).expect(200);
+    expect(res.body.baggagePolicy).toMatchObject({ extraBagPriceCents: 3000, maxExtraBags: 2 });
+    expect(res.body.cancellationTiers).toEqual([]);
+
+    await read(modOfB).expect(403);
+    await read(user).expect(403);
+  });
+
   it('accepts a max of 0 (no extra bags offered)', async () => {
     const res = await put(airlineA.id, modOfA, {
       extraBagPriceCents: 3000,

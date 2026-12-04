@@ -25,6 +25,7 @@ import {
 } from './dto/airline-response.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
 import { Airline, AirlineLean, BaggagePolicy } from './schemas/airline.schema';
+import { AirlinePoliciesResponseDto } from './dto/airline-policies.dto';
 
 const MONGO_DUPLICATE_KEY = 11000;
 
@@ -114,6 +115,15 @@ export class AirlinesService {
     } catch (error) {
       throw this.translateDuplicateCode(error);
     }
+  }
+
+  /** FLT-08 / FLT-09: the stored policies, for the moderator of that airline only. */
+  async getPoliciesForModerator(user: AuthenticatedUser, id: string): Promise<AirlinePoliciesResponseDto> {
+    if (user.role !== Role.AIRLINE_MODERATOR || user.airlineId !== id) {
+      throw new ForbiddenException('You can only view your own airline policies');
+    }
+    const [baggagePolicy, cancellationTiers] = await Promise.all([this.getBaggagePolicy(id), this.getCancellationTiers(id)]);
+    return { baggagePolicy, cancellationTiers };
   }
 
   /**
