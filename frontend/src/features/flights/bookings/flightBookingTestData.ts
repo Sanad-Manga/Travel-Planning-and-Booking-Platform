@@ -1,5 +1,6 @@
 import type {
   FlightBookingDetails,
+  FlightBookingCancellation,
   FlightBookingListItem,
   FlightBookingsPage,
 } from '@/api/flightBookings';
@@ -72,6 +73,38 @@ export const flightBookingSummary: FlightBookingDetails = {
   holdExpiresAt: null,
   bookingReference: flightBookingListItem.bookingReference,
   refund: null,
+};
+
+export const flightBookingCancellationPreview: FlightBookingCancellation = {
+  id: 'booking-1',
+  status: 'CONFIRMED',
+  cancelled: false,
+  bookingReference: flightBookingListItem.bookingReference,
+  currency: 'USD',
+  totalCents: 48000,
+  outboundFlightId: 'flight-1',
+  outboundAirlineId: 'airline-1',
+  outboundDepartureAt: bookingFlight.departureAt,
+  daysBefore: 12.5,
+  refundAmountCents: 24000,
+  refundPercent: 50,
+  appliedTier: { daysBeforeThreshold: 7, refundPercent: 50 },
+  refund: null,
+};
+
+export const flightBookingCancellationResult: FlightBookingCancellation = {
+  ...flightBookingCancellationPreview,
+  status: 'CANCELLED',
+  cancelled: true,
+  refund: {
+    id: 'refund-1',
+    bookingType: 'FLIGHT',
+    bookingId: 'booking-1',
+    status: 'PENDING',
+    amountCents: 24000,
+    currency: 'USD',
+    createdAt: '2026-12-01T10:00:00.000Z',
+  },
 };
 
 export function flightBookingsPage(items: FlightBookingListItem[] = [flightBookingListItem]): FlightBookingsPage {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   findFlightBookingInPages,
+  type FlightBookingCancellation,
   flightBookingETicketPath,
   flightBookingKey,
   listFlightBookings,
@@ -21,6 +22,7 @@ import { ApiError } from '@/lib/api';
 import { toFriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
 import { FlightBookingItinerary } from './FlightBookingItinerary';
+import { FlightBookingCancellation as FlightBookingCancellationPanel } from './FlightBookingCancellation';
 import styles from './flight-bookings.module.css';
 
 type ClosedBookingLookup = { status: 'idle' | 'loading' | 'missing' } |
@@ -46,6 +48,8 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
   const [closedLookup, setClosedLookup] = useState<ClosedBookingLookup>({ status: 'idle' });
   const [lookupAttempt, setLookupAttempt] = useState(0);
   const [expiredHold, setExpiredHold] = useState<string | null>(null);
+  const [cancellationStatus, setCancellationStatus] = useState<'CANCELLED' | null>(null);
+  const [cancellationResult, setCancellationResult] = useState<FlightBookingCancellation | null>(null);
   const detail = useApi<FlightBookingSummary>(
     initialClosed ? null : flightBookingKey(id),
     {
@@ -93,7 +97,31 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
     Number.isFinite(Date.parse(holdExpiresAt)) &&
     expiredHold !== holdExpiresAt,
   );
-  const refund = showingBooking && 'refund' in showingBooking ? showingBooking.refund : undefined;
+  const status = cancellationStatus ?? showingBooking?.status;
+  const refund = cancellationResult
+    ? cancellationResult.refund
+    : showingBooking && 'refund' in showingBooking
+      ? showingBooking.refund
+      : undefined;
+
+  function onCancelled(result: FlightBookingCancellation) {
+    setCancellationStatus(result.status === 'CANCELLED' ? 'CANCELLED' : null);
+    setCancellationResult(result);
+    void detail.mutate(
+      (current) => current
+        ? { ...current, status: result.status, holdExpiresAt: null, refund: result.refund ?? null }
+        : current,
+      { revalidate: false },
+    );
+  }
+
+  function onCancellationPendingRefund() {
+    setCancellationStatus('CANCELLED');
+    void detail.mutate(
+      (current) => current ? { ...current, status: 'CANCELLED', holdExpiresAt: null } : current,
+      { revalidate: false },
+    );
+  }
 
   return (
     <>
@@ -157,13 +185,13 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
           <section className={`card ${styles.bookingCard}`} aria-labelledby="booking-status-title">
             <div className={styles.bookingHeader}>
               <h2 id="booking-status-title">Booking status</h2>
-              <StatusBadge status={showingBooking.status} />
+              <StatusBadge status={status ?? showingBooking.status} />
             </div>
             <p>
-              Reference: <strong>{showingBooking.bookingReference ?? (showingBooking.status === 'PENDING_PAYMENT' ? 'Available after payment' : 'Not available')}</strong>
+              Reference: <strong>{showingBooking.bookingReference ?? (status === 'PENDING_PAYMENT' ? 'Available after payment' : 'Not available')}</strong>
             </p>
 
-            {showingBooking.status === 'PENDING_PAYMENT' ? (
+            {status === 'PENDING_PAYMENT' ? (
               hasOpenHold ? (
                 <Alert variant="info" title="Payment is awaiting confirmation">
                   <p>
@@ -198,7 +226,7 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
               )
             ) : null}
 
-            {showingBooking.status === 'CONFIRMED' ? (
+            {status === 'CONFIRMED' ? (
               <Alert variant="success" title="Your flight booking is confirmed">
                 {showingBooking.bookingReference
                   ? `Your booking reference is ${showingBooking.bookingReference}.`
@@ -206,25 +234,25 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
               </Alert>
             ) : null}
 
-            {showingBooking.status === 'EXPIRED' ? (
+            {status === 'EXPIRED' ? (
               <Alert variant="warning" title="Payment window expired">
                 The booking was not paid before the hold expired. Its held seats have been released.
               </Alert>
             ) : null}
 
-            {showingBooking.status === 'CANCELLED' ? (
+            {status === 'CANCELLED' ? (
               <Alert variant="warning" title="This booking was cancelled">
                 The booking is cancelled and is no longer active.
               </Alert>
             ) : null}
 
-            {showingBooking.status === 'COMPLETED' ? (
+            {status === 'COMPLETED' ? (
               <Alert variant="info" title="This trip is complete">
                 The flight booking has been completed.
               </Alert>
             ) : null}
 
-            {showingBooking.status === 'CONFIRMED' && showingBooking.bookingReference ? (
+            {status === 'CONFIRMED' && showingBooking.bookingReference ? (
               <div className={styles.actions}>
                 <a className="btn btn-primary" href={flightBookingETicketPath(id)} download>
                   Download e-ticket (PDF)
@@ -232,6 +260,13 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
               </div>
             ) : null}
           </section>
+
+          <FlightBookingCancellationPanel
+            id={id}
+            bookingStatus={status ?? showingBooking.status}
+            onCancelled={onCancelled}
+            onCancellationPendingRefund={onCancellationPendingRefund}
+          />
 
           <section className={`card ${styles.bookingCard}`} aria-labelledby="itinerary-title">
             <h2 id="itinerary-title">Itinerary</h2>
