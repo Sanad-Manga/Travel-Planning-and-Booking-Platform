@@ -1120,6 +1120,23 @@ export interface paths {
         patch: operations["AirlinesController_update"];
         trace?: never;
     };
+    "/api/airlines/{id}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read my airline baggage and cancellation policies (moderator of that airline only) - FLT-08, FLT-09 */
+        get: operations["AirlinesController_getPolicies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/airlines/{id}/baggage-policy": {
         parameters: {
             query?: never;
@@ -3945,6 +3962,24 @@ export interface components {
             /** @example 2026-11-04T10:00:00.000Z */
             updatedAt: string;
         };
+        AirlineCancellationTierDto: {
+            /**
+             * @description Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.
+             * @example 7
+             */
+            daysBeforeThreshold: number;
+            /**
+             * @description Share of the booking total that is refunded, 0-100.
+             * @example 50
+             */
+            refundPercent: number;
+        };
+        AirlinePoliciesResponseDto: {
+            /** @description null while no baggage policy was ever saved */
+            baggagePolicy: components["schemas"]["BaggagePolicyResponseDto"] | null;
+            /** @description Largest threshold first; [] = no refunds */
+            cancellationTiers: components["schemas"]["AirlineCancellationTierDto"][];
+        };
         UpdateAirlineDto: {
             /** @example EgyptAir */
             name?: string;
@@ -3965,18 +4000,6 @@ export interface components {
              * @example 2
              */
             maxExtraBags: number;
-        };
-        AirlineCancellationTierDto: {
-            /**
-             * @description Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.
-             * @example 7
-             */
-            daysBeforeThreshold: number;
-            /**
-             * @description Share of the booking total that is refunded, 0-100.
-             * @example 50
-             */
-            refundPercent: number;
         };
         SetCancellationPolicyDto: {
             /**
@@ -10177,6 +10200,63 @@ export interface operations {
             };
             /** @description Another airline already uses this code */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AirlinesController_getPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AirlinePoliciesResponseDto"];
+                };
+            };
+            /** @description id is not a valid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Caller is not a moderator of this airline */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description No such airline */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

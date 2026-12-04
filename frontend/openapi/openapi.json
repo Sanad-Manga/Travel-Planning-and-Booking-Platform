@@ -6247,6 +6247,83 @@
         ]
       }
     },
+    "/api/airlines/{id}/policies": {
+      "get": {
+        "operationId": "AirlinesController_getPolicies",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "674a1b2c3d4e5f6a7b8c9d0e",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AirlinePoliciesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not a valid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller is not a moderator of this airline",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such airline",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Read my airline baggage and cancellation policies (moderator of that airline only) - FLT-08, FLT-09",
+        "tags": [
+          "airlines"
+        ]
+      }
+    },
     "/api/airlines/{id}/baggage-policy": {
       "put": {
         "description": "Replaces the whole policy. A max of 0 is allowed (no extra bags offered). Each extra bag has the same maximum weight as the free-baggage allowance of the passenger cabin.",
@@ -17175,6 +17252,55 @@
           "updatedAt"
         ]
       },
+      "AirlineCancellationTierDto": {
+        "type": "object",
+        "properties": {
+          "daysBeforeThreshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 365,
+            "description": "Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.",
+            "example": 7
+          },
+          "refundPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Share of the booking total that is refunded, 0-100.",
+            "example": 50
+          }
+        },
+        "required": [
+          "daysBeforeThreshold",
+          "refundPercent"
+        ]
+      },
+      "AirlinePoliciesResponseDto": {
+        "type": "object",
+        "properties": {
+          "baggagePolicy": {
+            "nullable": true,
+            "description": "null while no baggage policy was ever saved",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BaggagePolicyResponseDto"
+              }
+            ]
+          },
+          "cancellationTiers": {
+            "description": "Largest threshold first; [] = no refunds",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AirlineCancellationTierDto"
+            }
+          }
+        },
+        "required": [
+          "baggagePolicy",
+          "cancellationTiers"
+        ]
+      },
       "UpdateAirlineDto": {
         "type": "object",
         "properties": {
@@ -17212,29 +17338,6 @@
         "required": [
           "extraBagPriceCents",
           "maxExtraBags"
-        ]
-      },
-      "AirlineCancellationTierDto": {
-        "type": "object",
-        "properties": {
-          "daysBeforeThreshold": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 365,
-            "description": "Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.",
-            "example": 7
-          },
-          "refundPercent": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100,
-            "description": "Share of the booking total that is refunded, 0-100.",
-            "example": 50
-          }
-        },
-        "required": [
-          "daysBeforeThreshold",
-          "refundPercent"
         ]
       },
       "SetCancellationPolicyDto": {
