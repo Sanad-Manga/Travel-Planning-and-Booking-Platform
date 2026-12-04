@@ -126,7 +126,7 @@ export class ModeratorAccountsService {
         subject: 'Your moderator account was created',
         text:
           `Hi ${dto.name},\n\n` +
-          `An administrator created a ${link.kind === 'airline' ? 'airline' : 'hotel'} moderator account for you.\n\n` +
+          `An administrator created ${link.kind === 'airline' ? 'an airline' : 'a hotel'} moderator account for you.\n\n` +
           `Email: ${dto.email}\n` +
           `Temporary password: ${dto.temporaryPassword}\n\n` +
           'Log in and set a new password within 24 hours; the temporary one expires after that.',
