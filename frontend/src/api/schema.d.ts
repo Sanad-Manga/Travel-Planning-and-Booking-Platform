@@ -6121,7 +6121,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Not awaiting payment, hold expired, policies not accepted, a payment is already in flight, or that booking type is not supported yet */
+            /** @description Not awaiting payment, hold expired, policies not accepted, a payment is in flight that cannot be resumed (Stripe is processing it, it succeeded, the amount changed or Stripe cannot be asked), or that booking type is not supported yet */
             409: {
                 headers: {
                     [name: string]: unknown;

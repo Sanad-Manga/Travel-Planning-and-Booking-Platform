@@ -43,7 +43,7 @@ export class PaymentsController {
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'The booking is unknown or belongs to another traveler' })
   @ApiConflictResponse({
     type: ErrorResponseDto,
-    description: 'Not awaiting payment, hold expired, policies not accepted, a payment is already in flight, or that booking type is not supported yet',
+    description: 'Not awaiting payment, hold expired, policies not accepted, a payment is in flight that cannot be resumed (Stripe is processing it, it succeeded, the amount changed or Stripe cannot be asked), or that booking type is not supported yet',
   })
   @ApiServiceUnavailableResponse({ type: ErrorResponseDto, description: 'The payment provider is temporarily unavailable' })
   create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreatePaymentDto): Promise<PaymentResponseDto> {

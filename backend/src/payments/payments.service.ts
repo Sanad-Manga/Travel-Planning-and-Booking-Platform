@@ -249,7 +249,6 @@ export class PaymentsService {
     await this.payments.updateOne({ stripePaymentIntentId: intent.id, status: { $in: allowedFrom } }, { $set: { status } }).exec();
   }
 
-  /** Cheap fast-fail for the common case; NOT the real guarantee (see savePayment). */
   /**
    * A reloaded checkout has lost the client secret. If Stripe still waits for the customer on the
    * same amount, hand the SAME intent back; anything else in flight stays a 409.
@@ -275,6 +274,7 @@ export class PaymentsService {
     }
   }
 
+  /** Cheap fast-fail for the common case; NOT the real guarantee (see savePayment). */
   private async assertNoPaymentInFlight(bookingType: BookingType, bookingId: string): Promise<void> {
     const inFlight = await this.payments
       .exists({
