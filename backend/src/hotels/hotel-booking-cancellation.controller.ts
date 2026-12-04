@@ -28,7 +28,7 @@ export class HotelBookingCancellationController {
     summary: 'Refund preview before cancelling a hotel reservation (HTL-21)',
     description:
       'Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, ' +
-      'counted from now to the check-in moment (UTC, the check-in date at the hotel check-in time). Nothing is changed. ' +
+      'counted from now to the check-in moment (the check-in date at the hotel check-in time, in the hotel city’s time zone). Nothing is changed. ' +
       'Only a CONFIRMED reservation before check-in can be cancelled.',
   })
   @ApiOkResponse({ type: HotelCancellationPreviewDto })
