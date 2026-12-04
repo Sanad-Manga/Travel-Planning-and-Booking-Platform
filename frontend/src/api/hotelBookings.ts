@@ -17,6 +17,9 @@ export function hotelBookingCancellationPreviewKey(id: string): string {
   return `${hotelBookingDetailsKey(id)}/cancel-preview`;
 }
 
-export function cancelHotelBooking(id: string): Promise<HotelCancellationResult> {
-  return api<HotelCancellationResult>(`${hotelBookingDetailsKey(id)}/cancel`, { method: 'POST' });
+export function cancelHotelBooking(id: string, expectedRefundAmountCents?: number): Promise<HotelCancellationResult> {
+  return api<HotelCancellationResult>(`${hotelBookingDetailsKey(id)}/cancel`, {
+    method: 'POST',
+    ...(expectedRefundAmountCents === undefined ? {} : { body: { expectedRefundAmountCents } }),
+  });
 }
