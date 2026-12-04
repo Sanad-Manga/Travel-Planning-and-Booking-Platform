@@ -117,7 +117,7 @@ export class FlightBookingProvider implements BookingProvider, UpcomingBookingsC
         _id: new Types.ObjectId(id),
         userId: new Types.ObjectId(userId),
       })
-      .select('totalCents currency status holdExpiresAt flightId segments')
+      .select('totalCents currency status holdExpiresAt flightId segments passengers')
       .lean<
         Pick<
           FlightBookingLean,
@@ -127,6 +127,7 @@ export class FlightBookingProvider implements BookingProvider, UpcomingBookingsC
           | 'holdExpiresAt'
           | 'flightId'
           | 'segments'
+          | 'passengers'
         >
       >()
       .exec();
@@ -134,6 +135,9 @@ export class FlightBookingProvider implements BookingProvider, UpcomingBookingsC
     // Only a hold that is still waiting for payment can be blocked: a CONFIRMED booking on a flight
     // that has since left must stay readable (summary, itinerary link).
     if (booking.status === BookingStatus.PENDING_PAYMENT) {
+      if (!booking.passengers?.length) {
+        throw new ConflictException('This booking has no passenger details, so it cannot be paid');
+      }
       await this.assertFlightsStillOpen(booking);
     }
     return {

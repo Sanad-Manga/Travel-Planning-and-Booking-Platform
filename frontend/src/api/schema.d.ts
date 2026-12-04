@@ -881,7 +881,7 @@ export interface paths {
         };
         /**
          * Refund preview before cancelling a hotel reservation (HTL-21)
-         * @description Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, counted from now to the check-in moment (UTC, the check-in date at the hotel check-in time). Nothing is changed. Only a CONFIRMED reservation before check-in can be cancelled.
+         * @description Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, counted from now to the check-in moment (the check-in date at the hotel check-in time, in the hotel city’s time zone). Nothing is changed. Only a CONFIRMED reservation before check-in can be cancelled.
          */
         get: operations["HotelBookingCancellationController_preview"];
         put?: never;
@@ -3578,7 +3578,7 @@ export interface components {
             /** @example 2027-03-10 */
             checkIn: string;
             /**
-             * @description The moment the stay starts (UTC): the check-in date at the hotel check-in time, or 00:00 when the hotel set none. Cancelling is only possible before it.
+             * @description The moment the stay starts, as a UTC timestamp: the check-in date at the hotel check-in time (00:00 when the hotel set none) in the hotel city’s time zone. Cancelling is only possible before it.
              * @example 2027-03-10T15:00:00.000Z
              */
             checkInAt: string;
@@ -6161,7 +6161,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Not awaiting payment, hold expired, policies not accepted, a payment is already in flight, or that booking type is not supported yet */
+            /** @description Not awaiting payment, hold expired, policies not accepted, a payment is in flight that cannot be resumed (Stripe is processing it, it succeeded, the amount changed or Stripe cannot be asked), or that booking type is not supported yet */
             409: {
                 headers: {
                     [name: string]: unknown;
