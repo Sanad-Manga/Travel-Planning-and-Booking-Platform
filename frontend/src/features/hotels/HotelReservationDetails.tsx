@@ -186,6 +186,7 @@ export function HotelReservationDetails({
       <HotelReservationCancellation
         id={id}
         bookingStatus={booking.status}
+        refundDueCents={booking.refundDueCents}
         onCancelled={onCancelled}
         onCancellationPendingRefund={onCancellationPendingRefund}
       />

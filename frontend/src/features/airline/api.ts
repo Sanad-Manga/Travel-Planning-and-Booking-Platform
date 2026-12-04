@@ -63,6 +63,9 @@ export function cancelFlight(id: string): Promise<FlightCancellation> {
 export type BaggagePolicy = Schema<'BaggagePolicyResponseDto'>;
 export type CancellationPolicy = Schema<'CancellationPolicyResponseDto'>;
 
+export const airlinePoliciesKey = (airlineId: string) => `/api/airlines/${encodeURIComponent(airlineId)}/policies`;
+export type AirlinePolicies = ResponseOf<'/api/airlines/{id}/policies', 'get'>;
+
 /** FLT-08: replaces the airline's extra-baggage policy (price of one extra bag in cents, and how many a passenger may add). */
 export function setBaggagePolicy(airlineId: string, body: BodyOf<'/api/airlines/{id}/baggage-policy', 'put'>): Promise<BaggagePolicy> {
   return api<BaggagePolicy>(`/api/airlines/${airlineId}/baggage-policy`, { method: 'PUT', body });

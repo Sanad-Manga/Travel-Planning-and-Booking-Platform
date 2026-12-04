@@ -20,6 +20,7 @@ import {
 } from '../common';
 import { AirlinesService } from './airlines.service';
 import { AirlineIdParamDto } from './dto/airline-id-param.dto';
+import { AirlinePoliciesResponseDto } from './dto/airline-policies.dto';
 import { AirlineResponseDto } from './dto/airline-response.dto';
 import {
   CancellationPolicyResponseDto,
@@ -76,6 +77,17 @@ export class AirlinesController {
   })
   getById(@Param() params: AirlineIdParamDto) {
     return this.airlines.getById(params.id);
+  }
+
+  @Get(':id/policies')
+  @Roles(Role.AIRLINE_MODERATOR)
+  @ApiOperation({ summary: 'Read my airline baggage and cancellation policies (moderator of that airline only) - FLT-08, FLT-09' })
+  @ApiOkResponse({ type: AirlinePoliciesResponseDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'id is not a valid id' })
+  @ApiForbiddenResponse({ type: ErrorResponseDto, description: 'Caller is not a moderator of this airline' })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'No such airline' })
+  getPolicies(@CurrentUser() user: AuthenticatedUser, @Param() params: AirlineIdParamDto) {
+    return this.airlines.getPoliciesForModerator(user, params.id);
   }
 
   @Patch(':id')

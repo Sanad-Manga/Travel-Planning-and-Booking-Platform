@@ -1,7 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { BookingType, PAYMENT_PAUSE_MAX_MINUTES, PaymentStatus } from '../common';
+import { RefundsService } from '../refunds';
 import { PaymentActivity, PrepareExpiryResult } from './payment-activity';
 import { Payment } from './schemas/payment.schema';
 import { STRIPE_GATEWAY, StripeGateway } from './stripe-gateway';
@@ -23,6 +24,7 @@ export class StripePaymentActivity implements PaymentActivity {
   constructor(
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
     @Inject(STRIPE_GATEWAY) private readonly stripe: StripeGateway,
+    private readonly refunds: RefundsService,
   ) {}
 
   async prepareExpiry(type: BookingType, bookingId: string, now: Date): Promise<PrepareExpiryResult> {
@@ -62,12 +64,33 @@ export class StripePaymentActivity implements PaymentActivity {
       return 'SKIP';
     }
     if (latest.status === 'succeeded') {
-      inFlight.status = PaymentStatus.SUCCEEDED;
-      await inFlight.save();
+      // Left in flight until the booking's outcome is known (settlePaid), so the webhook can still act.
       return { outcome: 'PAID', paymentRef: inFlight.stripePaymentIntentId };
     }
     inFlight.status = PaymentStatus.CANCELLED;
     await inFlight.save();
     return 'EXPIRE';
+  }
+
+  async settlePaid(paymentRef: string, confirmed: boolean): Promise<void> {
+    const payment = await this.payments.findOne({ stripePaymentIntentId: paymentRef }).exec();
+    if (!payment || payment.status === PaymentStatus.SUCCEEDED) return; // the webhook already handled it
+    const previous = payment.status;
+    payment.status = PaymentStatus.SUCCEEDED; // RefundsService.issue needs a SUCCEEDED payment
+    await payment.save();
+    if (confirmed) return;
+    try {
+      await this.refunds.issue({
+        bookingType: payment.bookingType,
+        bookingId: payment.bookingId.toString(),
+        amountCents: payment.amountCents,
+        reason: 'Payment succeeded for a booking that had already expired',
+      });
+    } catch (error) {
+      if (error instanceof ConflictException) return; // already refunded
+      payment.status = previous; // so Stripe's webhook retry tries the refund again
+      await payment.save();
+      throw error;
+    }
   }
 }
