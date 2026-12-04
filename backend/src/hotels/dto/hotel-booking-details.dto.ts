@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { RefundStatus } from '../../common';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { BookingStatus, RefundStatus } from '../../common';
 import { RefundSummary } from '../../refunds';
 import { groupOf, HotelBookingGroup } from '../hotel-booking-groups';
 import { HotelBookingLean } from '../schemas/hotel-booking.schema';
@@ -89,6 +89,13 @@ export class HotelBookingDetailsDto extends HotelBookingResponseDto {
   })
   refund: HotelBookingRefundDto | null;
 
+  @ApiPropertyOptional({
+    example: 12750,
+    description:
+      'Present only on a cancelled reservation whose recorded refund has not been issued: send the cancel request again to issue it.',
+  })
+  refundDueCents?: number;
+
   @ApiProperty({
     example: '2026-11-15T18:00:00.000Z',
     description: 'HTL-20: when the reservation was created.',
@@ -117,6 +124,9 @@ export class HotelBookingDetailsDto extends HotelBookingResponseDto {
       refund: refund
         ? { status: refund.status, amountCents: refund.amountCents }
         : null,
+      ...(booking.status === BookingStatus.CANCELLED && !refund && (booking.cancellationRefundCents ?? 0) > 0
+        ? { refundDueCents: booking.cancellationRefundCents }
+        : {}),
       createdAt: booking.createdAt.toISOString(),
     };
   }

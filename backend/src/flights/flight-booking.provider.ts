@@ -257,7 +257,7 @@ export class FlightBookingProvider implements BookingProvider, UpcomingBookingsC
         title: 'Flight booking confirmed',
         message:
           'Your payment was received and your flight booking is confirmed.',
-        link: `/flight-bookings/${id}`,
+        link: `/bookings/flights/${id}`,
       });
     }
     return outcome.kind !== 'REFUSED';

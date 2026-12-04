@@ -9,6 +9,13 @@ import type { NextConfig } from 'next';
 const backendUrl = process.env.BACKEND_URL ?? 'http://localhost:3001';
 
 const nextConfig: NextConfig = {
+  // Notifications stored before the links were corrected still point at these addresses.
+  async redirects() {
+    return [
+      { source: '/flight-bookings/:id', destination: '/bookings/flights/:id', permanent: false },
+      { source: '/hotel-bookings/:id', destination: '/bookings/hotels/:id', permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       { source: '/api/:path*', destination: `${backendUrl}/api/:path*` },

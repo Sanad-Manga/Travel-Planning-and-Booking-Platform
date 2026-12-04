@@ -318,7 +318,7 @@ export class FlightEditService {
         type: NotificationType.FLIGHT_SCHEDULE_CHANGED,
         title: `Flight ${flight.flightNumber} schedule changed`,
         message: `Flight ${flight.flightNumber} now departs ${departure} (local time at ${flight.departureAirport}) and arrives ${arrival} (local time at ${flight.arrivalAirport}).`,
-        link: `/flight-bookings/${bookingId.toString()}`,
+        link: `/bookings/flights/${bookingId.toString()}`,
       });
     }
   }

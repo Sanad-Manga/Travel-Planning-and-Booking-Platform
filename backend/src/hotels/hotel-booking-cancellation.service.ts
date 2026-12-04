@@ -48,11 +48,17 @@ export class HotelBookingCancellationService {
    * fails, the reservation stays CANCELLED (its rooms are free) and the answer is 503; cancelling again completes the
    * refund with the recorded amount, whatever the tier would be by then.
    */
-  async cancel(user: AuthenticatedUser, id: string, now: Date = new Date()): Promise<HotelCancellationResultDto> {
+  async cancel(user: AuthenticatedUser, id: string, expectedRefundCents?: number, now: Date = new Date()): Promise<HotelCancellationResultDto> {
     const booking = await this.loadOwned(user, id);
     if (booking.status === BookingStatus.CANCELLED) return this.completeRefund(booking);
 
     const plan = await this.plan(booking, now);
+    if (expectedRefundCents !== undefined && expectedRefundCents !== plan.refundCents) {
+      throw new ConflictException({
+        message: `The refund amount is now ${plan.refundCents} cents; preview again and confirm the new amount`,
+        details: [{ field: 'expectedRefundAmountCents', message: 'expectedRefundAmountCents does not match the current refund' }],
+      });
+    }
 
     // Only while the reservation is still CONFIRMED: if another request got there first, nothing is recorded or refunded.
     const recorded = await this.bookings
@@ -83,7 +89,7 @@ export class HotelBookingCancellationService {
       message: booking.bookingReference
         ? `Your hotel reservation ${booking.bookingReference} has been cancelled.`
         : 'Your hotel reservation has been cancelled.',
-      link: `/hotel-bookings/${booking._id.toString()}`,
+      link: `/bookings/hotels/${booking._id.toString()}`,
     });
   }
 
