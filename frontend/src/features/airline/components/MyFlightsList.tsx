@@ -122,6 +122,15 @@ function FlightCard({ flight }: { flight: MyFlight }) {
           <dd><time dateTime={flight.arrivalAt}>{formatInZone(flight.arrivalAt, flight.arrivalTimeZone, { showZone: true })}</time></dd>
         </div>
       </dl>
+      <div className={styles.flightActions}>
+        <Link
+          className="btn btn-sm"
+          href={`/airline/flights/${encodeURIComponent(flight.id)}/bookings`}
+          aria-label={`View bookings and passengers for flight ${flight.flightNumber}`}
+        >
+          Bookings and passengers
+        </Link>
+      </div>
     </article>
   );
 }
