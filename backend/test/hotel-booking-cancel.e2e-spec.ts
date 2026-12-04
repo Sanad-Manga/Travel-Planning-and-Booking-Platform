@@ -277,7 +277,7 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
         await db.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/hotel-bookings/${id.toHexString()}`,
+          link: `/bookings/hotels/${id.toHexString()}`,
         }),
       ).toBe(1);
       expect(
@@ -295,7 +295,7 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
           expect.objectContaining({
             type: 'BOOKING_CANCELLED',
             title: 'Hotel reservation cancelled',
-            link: `/hotel-bookings/${id.toHexString()}`,
+            link: `/bookings/hotels/${id.toHexString()}`,
           }),
         ]),
       );
@@ -322,7 +322,7 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
         await db.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/hotel-bookings/${id.toHexString()}`,
+          link: `/bookings/hotels/${id.toHexString()}`,
         }),
       ).toBe(1);
     });
@@ -384,6 +384,42 @@ describe('cancel a whole hotel reservation with a tier-based refund (HTL-21) ove
   });
 
   describe('a refund that failed is completed by cancelling again', () => {
+    it('answers 400 for a bad expectedRefundAmountCents', async () => {
+      const id = await paidReservation(20);
+      const response = await http()
+        .post(`/api/hotel-bookings/${id.toString()}/cancel`)
+        .set('Cookie', travelerCookie)
+        .send({ expectedRefundAmountCents: -1.5 })
+        .expect(400);
+      expect(response.body.details[0].field).toBe('expectedRefundAmountCents');
+    });
+
+    it('refuses to cancel when the amount shown is no longer the refund, and changes nothing', async () => {
+      const id = await paidReservation(20);
+
+      await http()
+        .post(`/api/hotel-bookings/${id.toString()}/cancel`)
+        .set('Cookie', travelerCookie)
+        .send({ expectedRefundAmountCents: TOTAL_CENTS - 1 })
+        .expect(409);
+
+      expect(await statusOf(id)).toBe(BookingStatus.CONFIRMED);
+      expect(await refundRows()).toHaveLength(0);
+    });
+
+    it('reports the refund still owed on the reservation until it is issued', async () => {
+      const id = await paidReservation(20);
+      jest.spyOn(stripe, 'createRefund').mockRejectedValueOnce(new Error('Stripe is down'));
+      const cancel = () => http().post(`/api/hotel-bookings/${id.toString()}/cancel`).set('Cookie', travelerCookie);
+      const details = () => http().get(`/api/hotel-bookings/${id.toString()}`).set('Cookie', travelerCookie).expect(200);
+
+      await cancel().expect(503);
+      expect((await details()).body.refundDueCents).toBe(TOTAL_CENTS);
+
+      await cancel().expect(200);
+      expect((await details()).body.refundDueCents).toBeUndefined();
+    });
+
     const cancel = (cookie = travelerCookie, id: Types.ObjectId) => http().post(`/api/hotel-bookings/${id}/cancel`).set('Cookie', cookie);
     /** A reservation that was cancelled (status CANCELLED) with the refund amount its cancellation worked out, but no refund yet. */
     const cancelledWithoutRefund = (inDays: number, storedCents: number | null, cancelledDaysAgo = 1) =>

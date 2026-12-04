@@ -3442,6 +3442,11 @@ export interface components {
             /** @description HTL-20: the refund of a cancelled reservation (PAY-03, read through RefundsService.getLatestForBooking). null while no refund is recorded. */
             refund: components["schemas"]["HotelBookingRefundDto"] | null;
             /**
+             * @description Present only on a cancelled reservation whose recorded refund has not been issued: send the cancel request again to issue it.
+             * @example 12750
+             */
+            refundDueCents?: number;
+            /**
              * @description HTL-20: when the reservation was created.
              * @example 2026-11-15T18:00:00.000Z
              */
@@ -3599,6 +3604,13 @@ export interface components {
              * @example 12750
              */
             nonRefundableCents: number;
+        };
+        CancelHotelBookingDto: {
+            /**
+             * @description The refund the preview showed. When sent and the refund is no longer that amount, nothing is cancelled and the answer is 409.
+             * @example 12750
+             */
+            expectedRefundAmountCents?: number;
         };
         HotelCancellationRefundDto: {
             /** @example 6730a1f2c3d4e5f607182960 */
@@ -4546,6 +4558,11 @@ export interface components {
              * @example 2026-11-18T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Present only on a cancelled booking whose recorded refund has not been issued: confirm the cancel request again with this amount to issue it.
+             * @example 45000
+             */
+            refundDueCents?: number;
         };
         SeatSelectionDto: {
             flightId: string;
@@ -8982,7 +8999,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelHotelBookingDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

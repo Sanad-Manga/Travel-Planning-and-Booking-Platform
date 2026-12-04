@@ -4562,6 +4562,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelHotelBookingDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -16173,6 +16183,11 @@
               }
             ]
           },
+          "refundDueCents": {
+            "type": "number",
+            "example": 12750,
+            "description": "Present only on a cancelled reservation whose recorded refund has not been issued: send the cancel request again to issue it."
+          },
           "createdAt": {
             "type": "string",
             "example": "2026-11-15T18:00:00.000Z",
@@ -16510,6 +16525,17 @@
           "refundCents",
           "nonRefundableCents"
         ]
+      },
+      "CancelHotelBookingDto": {
+        "type": "object",
+        "properties": {
+          "expectedRefundAmountCents": {
+            "type": "number",
+            "minimum": 0,
+            "example": 12750,
+            "description": "The refund the preview showed. When sent and the refund is no longer that amount, nothing is cancelled and the answer is 409."
+          }
+        }
       },
       "HotelCancellationRefundDto": {
         "type": "object",
@@ -18387,6 +18413,11 @@
             "type": "string",
             "example": "2026-11-18T10:00:00.000Z",
             "description": "When the booking was created; list rows are ordered by this, newest first"
+          },
+          "refundDueCents": {
+            "type": "number",
+            "example": 45000,
+            "description": "Present only on a cancelled booking whose recorded refund has not been issued: confirm the cancel request again with this amount to issue it."
           }
         },
         "required": [
