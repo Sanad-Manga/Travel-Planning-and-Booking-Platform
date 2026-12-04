@@ -6232,3 +6232,12 @@ Prompt:
 Implement the airline moderator flight bookings and passenger list at `/airline/flights/[id]/bookings` using the existing generated `GET /flights/:id/bookings` and `GET /flights/:id/passengers/export` contracts. Show bookings with reference, confirmed/cancelled status, cabin, seat count, passenger names/types, and seats remaining per cabin; include CSV download, pagination, empty/loading/error states, and a clear link from My flights. Use owner-protected API behavior, test edge cases, check the page at phone width, update AI_PROMPTS.txt, commit each logical change, push the branch, and provide a detailed PR description.
 How the output was used:
 Implemented the typed flight-roster API helper, server-loaded `/airline/flights/[id]/bookings` route with client fallback, booking/passenger cards, seats-remaining summary, pagination, empty/loading/error states, and a same-origin CSV download link that uses the backend attachment response. Added a “Bookings and passengers” link to each flight card in My flights. Focused FLT-29 suites passed (17 tests); full frontend validation passed: 1,312 tests across 157 files, lint, typecheck, and production build. Visually checked the list at 375px using temporary sample API data covering confirmed, cancelled, and completed bookings; there was no page-level horizontal overflow. The backend was unavailable for this visual check.
+
+Date: 2026-12-04
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-24, HTL-12, ADM-04, ACC-13 (audit of develop, should-fix)
+Prompt:
+Fix the small audit findings: round-trip wording on one-way cancel, "1 days", developer text on the home page, example pages in production, raw values on the hotel reservation page, doubled currency, confusing validation messages.
+How the output was used:
+Used the change after reading it. Checked with the frontend and backend tests, lint and build.

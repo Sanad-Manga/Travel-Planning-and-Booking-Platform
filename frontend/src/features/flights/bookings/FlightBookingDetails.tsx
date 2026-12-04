@@ -262,6 +262,7 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
           <FlightBookingCancellationPanel
             id={id}
             bookingStatus={status ?? showingBooking.status}
+            roundTrip={showingBooking.segments.length > 1}
             onCancelled={onCancelled}
             onCancellationPendingRefund={onCancellationPendingRefund}
           />

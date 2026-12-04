@@ -27,7 +27,7 @@ function cancellationReason(preview: FlightBookingCancellationResponse): string 
   if (!preview.appliedTier) {
     return `No airline cancellation tier applies ${days} before departure, so this booking has no refund.`;
   }
-  return `The airline’s tier for departures at least ${preview.appliedTier.daysBeforeThreshold} days away applies ${preview.refundPercent}% refund. Departure is in ${days}.`;
+  return `The airline’s tier for departures at least ${daysBeforeDeparture(preview.appliedTier.daysBeforeThreshold)} away applies ${preview.refundPercent}% refund. Departure is in ${days}.`;
 }
 
 function refundFailure(): FriendlyError {
@@ -43,11 +43,13 @@ function refundFailure(): FriendlyError {
 export function FlightBookingCancellation({
   id,
   bookingStatus,
+  roundTrip = false,
   onCancelled,
   onCancellationPendingRefund,
 }: {
   id: string;
   bookingStatus: FlightBookingCancellationResponse['status'];
+  roundTrip?: boolean;
   onCancelled: (result: FlightBookingCancellationResponse) => void;
   onCancellationPendingRefund: () => void;
 }) {
@@ -129,7 +131,7 @@ export function FlightBookingCancellation({
           {cancellationReason(previewData)} You will receive{' '}
           {formatMoney(previewedAmount, previewData.currency)} and{' '}
           {formatMoney(previewData.totalCents - previewedAmount, previewData.currency)} will not be refunded.
-          Cancelling a round trip cancels both flights. This cannot be undone.
+          {roundTrip ? 'Cancelling a round trip cancels both flights. ' : ''}This cannot be undone.
         </p>
       ),
       confirmLabel: 'Cancel flight booking',
