@@ -2364,7 +2364,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         await connection.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/flight-bookings/${bookingId}`,
+          link: `/bookings/flights/${bookingId}`,
         }),
       ).toBe(1);
       expect(
@@ -2385,7 +2385,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
           expect.objectContaining({
             type: 'BOOKING_CANCELLED',
             title: 'Flight booking cancelled',
-            link: `/flight-bookings/${bookingId}`,
+            link: `/bookings/flights/${bookingId}`,
           }),
         ]),
       );
@@ -2399,7 +2399,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         await connection.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/flight-bookings/${bookingId}`,
+          link: `/bookings/flights/${bookingId}`,
         }),
       ).toBe(1);
     });
@@ -2631,7 +2631,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         await connection.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/flight-bookings/${bookingId}`,
+          link: `/bookings/flights/${bookingId}`,
         }),
       ).toBe(1);
     });

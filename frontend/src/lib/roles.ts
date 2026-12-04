@@ -38,7 +38,7 @@ const TRAVEL: NavLink[] = [
 ];
 
 const ROLE_LINKS: Record<Role, NavLink[]> = {
-  USER: [HOME, ...TRAVEL, BLOG, { label: 'My bookings', href: '/bookings/flights' }],
+  USER: [HOME, ...TRAVEL, BLOG, { label: 'My bookings', href: '/bookings' }],
   ADMIN: [HOME, BLOG, { label: 'Admin', href: '/admin' }],
   AIRLINE_MODERATOR: [HOME, BLOG, { label: 'Airline', href: '/airline' }],
   HOTEL_MODERATOR: [HOME, BLOG, { label: 'Hotel', href: '/hotel' }],
