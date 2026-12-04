@@ -6243,3 +6243,19 @@ How the output was used:
 Added app/hotel/policies/page.tsx, which loads the moderator's hotel server-side, and HotelPoliciesClient with two cards: HotelCheckTimesForm (react-hook-form and zod, the same time rule as the backend) and HotelCancellationTiersForm (TierEditor with event "check-in", plus a confirmation before saving an empty list). Each form sends only its own fields, so saving one never changes the other. Added updateHotelPolicies to api/hotels.ts. Removed the old "policies" placeholder from the [section] route. Times and tiers come from the existing profile data, and the cache is updated after each save.
 Verification: scoped vitest passed (12 tests across 3 files, including the new policy tests and the hotel page and navigation tests); npx tsc --noEmit clean; npm run lint clean. Not verified in this entry: a production build run locally, and a browser check against the real backend at 375 px and 320 px in light and dark. Both are listed in the PR.
 
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: HTL-21, FLT-26 (audit of develop, items 1 and 6)
+Prompt:
+Fix the audit findings: a failed refund cannot be retried after a page reload (flight and hotel), and hotel cancel does not send the previewed refund amount.
+How the output was used:
+Used the change after reading it: both reads report refundDueCents, the cancellation panels start in the retry state, and hotel cancel refuses with 409 when the amount changed. Checked with unit, end-to-end and frontend tests; Stripe itself was not exercised.
+
+Date: 2026-12-04
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: HTL-21 (review of PR 279)
+Prompt:
+Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
+How the output was used:
+Used the change after reading it. Checked with the hotel cancel tests.
