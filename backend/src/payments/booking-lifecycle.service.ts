@@ -113,7 +113,15 @@ export class BookingLifecycle {
         await this.transition(type, bookingId, BookingStatus.EXPIRED);
         return 'expired';
       }
-      await this.confirmPaid(type, bookingId, result.paymentRef);
+      try {
+        await this.confirmPaid(type, bookingId, result.paymentRef);
+      } catch (error) {
+        if (error instanceof ConflictException || error instanceof NotFoundException) {
+          await this.paymentActivity.settlePaid?.(result.paymentRef, false);
+        }
+        throw error;
+      }
+      await this.paymentActivity.settlePaid?.(result.paymentRef, true);
       return 'confirmed';
     } catch (error) {
       // Already moved or gone by the time we tried to write: nothing left to do here.
