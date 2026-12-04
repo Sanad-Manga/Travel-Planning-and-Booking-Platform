@@ -22,7 +22,7 @@ export function BudgetTotals({ summary, onRetry }: { summary: BudgetSummary; onR
       </p>
       {summary.convertedUnavailable ? (
         <div className="budget-block">
-          <Alert variant="warning" hint="The totals below are in the original currencies. Try again in a few minutes." onRetry={onRetry}>
+          <Alert variant="warning" hint="The totals below are in the original currencies. Try again later." onRetry={onRetry}>
             {summary.convertedUnavailableReason ?? 'A converted total is not available right now.'}
           </Alert>
         </div>
