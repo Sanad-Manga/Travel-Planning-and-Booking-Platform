@@ -998,7 +998,7 @@ export class FlightBookingsService {
       message: booking.bookingReference
         ? `Your flight booking ${booking.bookingReference} has been cancelled.`
         : 'Your flight booking has been cancelled.',
-      link: `/flight-bookings/${booking._id.toString()}`,
+      link: `/bookings/flights/${booking._id.toString()}`,
     });
   }
 

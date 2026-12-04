@@ -9,7 +9,7 @@ import { describeTier } from '@/lib/cancellationTiers';
 import { setCancellationPolicy, type CancellationPolicy } from '../api';
 
 /** FLT-09: the refund tiers: "cancel N or more days before departure, get P% back". Saving replaces the whole list. */
-export function CancellationPolicyPanel({ airlineId }: { airlineId: string }) {
+export function CancellationPolicyPanel({ airlineId, current }: { airlineId: string; current?: { daysBeforeThreshold: number; refundPercent: number }[] }) {
   const toast = useToast();
   const confirm = useConfirm();
   const [saved, setSaved] = useState<CancellationPolicy | null>(null);
@@ -36,7 +36,7 @@ export function CancellationPolicyPanel({ airlineId }: { airlineId: string }) {
           {saved.cancellationTiers.length === 0 ? 'Passengers get no refund when they cancel.' : saved.cancellationTiers.map((tier) => describeTier(tier, 'departure')).join(' ')}
         </Alert>
       ) : null}
-      <TierEditor tiers={saved?.cancellationTiers ?? []} event="departure" onSave={save} />
+      <TierEditor tiers={saved?.cancellationTiers ?? current ?? []} event="departure" onSave={save} />
     </>
   );
 }
