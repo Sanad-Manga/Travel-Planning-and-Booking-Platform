@@ -23,14 +23,14 @@ it.each([
   expect(http).toHaveBeenCalledExactlyOnceWith(path, expect.objectContaining({ method, body: undefined, credentials: 'include' }));
 });
 
-it('propagates a reset failure and redirects a lost session without refreshing or replaying', async () => {
+it('propagates a reset failure and redirects only after one failed session renewal', async () => {
   const redirect = vi.fn();
   setUnauthorizedHandler(redirect);
   const http = vi.fn().mockResolvedValue(Response.json({}, { status: 401 }));
   vi.stubGlobal('fetch', http);
   await expect(resetAccountPassword('target')).rejects.toMatchObject({ status: 401 });
   expect(redirect).toHaveBeenCalledOnce();
-  expect(http).toHaveBeenCalledTimes(1);
+  expect(http).toHaveBeenCalledTimes(2);
 });
 
 const base = { name: 'Synthetic Moderator', email: 'moderator@example.test', temporaryPassword: 'Synthetic9Pass' };
@@ -50,14 +50,14 @@ it.each([
   }));
 });
 
-it('propagates a 401 and uses the unauthorized handler without a refresh or replay', async () => {
+it('propagates a 401 and redirects only after one failed session renewal', async () => {
   const redirect = vi.fn();
   setUnauthorizedHandler(redirect);
   const fetchMock = vi.fn().mockResolvedValue(Response.json({}, { status: 401 }));
   vi.stubGlobal('fetch', fetchMock);
   await expect(createModerator({ ...base, role: 'AIRLINE_MODERATOR', airlineId: id })).rejects.toMatchObject({ status: 401 });
   expect(redirect).toHaveBeenCalledOnce();
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
 it.each([
@@ -72,12 +72,12 @@ it.each([
   expect(http).toHaveBeenCalledExactlyOnceWith(url, expect.objectContaining({ method: 'PATCH', body: undefined, credentials: 'include' }));
 });
 
-it('redirects a provider status 401 without replaying the mutation', async () => {
+it('redirects a provider status 401 after one failed session renewal', async () => {
   const redirect = vi.fn();
   setUnauthorizedHandler(redirect);
   const http = vi.fn().mockResolvedValue(Response.json({}, { status: 401 }));
   vi.stubGlobal('fetch', http);
   await expect(deactivateProvider('hotel', id)).rejects.toMatchObject({ status: 401 });
   expect(redirect).toHaveBeenCalledOnce();
-  expect(http).toHaveBeenCalledTimes(1);
+  expect(http).toHaveBeenCalledTimes(2);
 });
