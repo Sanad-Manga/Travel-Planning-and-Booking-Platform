@@ -1753,7 +1753,7 @@ export interface paths {
         };
         /**
          * Total budget of my itinerary by category and by day, per currency: budget entries, activity costs and intercity transport - ITN-14/ITN-18
-         * @description Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18).
+         * @description Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18). Without a usable rate it answers the totals with convertedUnavailable instead of convertedTotal.
          */
         get: operations["ItineraryItemsController_budgetSummary"];
         put?: never;
@@ -5165,6 +5165,16 @@ export interface components {
             totals: components["schemas"]["BudgetCurrencyTotalDto"][];
             /** @description ITN-18: the grand total converted into the requested (or caller's preferred) currency. */
             convertedTotal?: components["schemas"]["ConvertedBudgetTotalDto"];
+            /**
+             * @description ITN-18: present (true) when there is no usable exchange rate, so `convertedTotal` is left out. The totals per currency are still complete.
+             * @example true
+             */
+            convertedUnavailable?: boolean;
+            /**
+             * @description ITN-18: why there is no converted total. Sent with `convertedUnavailable`.
+             * @example Exchange rates for a total in EUR are not available right now.
+             */
+            convertedUnavailableReason?: string;
         };
         ClonedFromDto: {
             /**

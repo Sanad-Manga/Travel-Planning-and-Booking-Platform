@@ -6233,6 +6233,16 @@ Implement the airline moderator flight bookings and passenger list at `/airline/
 How the output was used:
 Implemented the typed flight-roster API helper, server-loaded `/airline/flights/[id]/bookings` route with client fallback, booking/passenger cards, seats-remaining summary, pagination, empty/loading/error states, and a same-origin CSV download link that uses the backend attachment response. Added a “Bookings and passengers” link to each flight card in My flights. Focused FLT-29 suites passed (17 tests); full frontend validation passed: 1,312 tests across 157 files, lint, typecheck, and production build. Visually checked the list at 375px using temporary sample API data covering confirmed, cancelled, and completed bookings; there was no page-level horizontal overflow. The backend was unavailable for this visual check.
 
+================================================
+Date: 2026-12-04
+Student: Abdelrahman ElGabarty
+Tool: Claude (Claude Code, Sonnet 5.5)
+Related Requirement: ITN-18 (SCRUM-184)
+Prompt:
+Build SCRUM-184 (ITN-18) in the frontend: show the itinerary budget converted to the user's currency with the rate date, and fall back to original amounts with a note when rates are unavailable. Stop and report if the backend response cannot carry this. Follow-up (approved after the gap was reported): make a narrow backend change so a conversion failure no longer fails the whole budget summary. Later rules: run tests serially, one heavy process at a time, on a machine with limited memory.
+How the output was used:
+Added a "Converted total" card with the exchange rate date to the budget tab, hidden when every cost is already in the target currency. In BudgetsService.summary, caught only ServiceUnavailableException around the conversion and answered the totals with convertedUnavailable and convertedUnavailableReason (added to the DTO and, by hand, to the frontend schema.d.ts). The tab shows that reason as a warning with a Try again button above the original-currency totals. fx.service.ts was not changed.
+Verification: budgets.service.spec.ts and the fx specs passed serially (41 tests); ItineraryBudget.test.tsx passed (32 tests) and the itinerary frontend folders passed (142 tests) before the fallback was added. Frontend and backend typecheck passed, lint passed on the changed files, backend build passed; frontend build passed before the fallback was added. One browser pass against the built backend on an in-memory MongoDB with seeded rates: converted total at 375px light, fallback note at 320px dark, Try again back to the converted total at 320px light, no horizontal overflow. A read-only subagent review found no critical or important bugs; its retry-hint wording point was fixed. Full test suites were left to CI. The real FX API was not called.
 Date: 2026-12-04
 Student: Ahmed Sanad
 Tool: Claude Code (Sonnet 5.5)
