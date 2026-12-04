@@ -21,6 +21,12 @@
   column-gap: var(--space-3);
 }
 
+.title {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
 .meta {
   margin: 0 0 var(--space-2);
   color: var(--muted);

@@ -79,6 +79,13 @@ describe('HotelsTab (ITN-25)', () => {
     expect(searches()[0]).toBe('/api/itineraries/a1/hotels?fromDayNumber=1&guests=2&rooms=1&page=1&limit=10');
   });
 
+  it('links each hotel to its page with the dates of the stay, so it can be booked', async () => {
+    query = 'group=1&guests=2&rooms=1';
+    mount();
+    const card = await screen.findByRole('article', { name: 'Nile View' });
+    expect(within(card).getByRole('link', { name: 'Nile View' })).toHaveAttribute('href', '/hotels/h1?checkIn=2026-12-20&checkOut=2026-12-22');
+  });
+
   it('says when no hotel is free', async () => {
     query = 'group=1&guests=2&rooms=1';
     hotels = () => json(page([]));

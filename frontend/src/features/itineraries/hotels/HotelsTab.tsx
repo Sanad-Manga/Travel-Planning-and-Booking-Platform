@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import type { HotelSearchItem } from '@/api/hotels';
+import { withQuery } from '@/api/types';
 import { useApi } from '@/api/useApi';
 import { usePaginated } from '@/api/usePaginated';
 import { Alert } from '@/components/Alert';
@@ -84,12 +85,14 @@ function StayForm({ groups, cityName, initialGroup, initialParty, onSearch }: St
   );
 }
 
-function HotelCard({ hotel }: { hotel: HotelSearchItem }) {
+function HotelCard({ hotel, stay }: { hotel: HotelSearchItem; stay: { checkIn: string; checkOut: string } }) {
   const titleId = `itinerary-hotel-${hotel.id}`;
   return (
     <article className="card" aria-labelledby={titleId}>
       <h3 id={titleId} className="card-title">
-        {hotel.name}
+        <Link className={styles.title} href={withQuery(`/hotels/${encodeURIComponent(hotel.id)}`, stay)}>
+          {hotel.name}
+        </Link>
       </h3>
       <p className={styles.meta}>
         {hotel.cityName}, {hotel.countryName} · {hotel.starRating} out of 5 stars
@@ -102,7 +105,13 @@ function HotelCard({ hotel }: { hotel: HotelSearchItem }) {
   );
 }
 
-function HotelList({ id, search }: { id: string; search: { fromDayNumber: number; guests: number; rooms: number } }) {
+interface HotelListProps {
+  id: string;
+  search: { fromDayNumber: number; guests: number; rooms: number };
+  stay: { checkIn: string; checkOut: string };
+}
+
+function HotelList({ id, search, stay }: HotelListProps) {
   const list = usePaginated<HotelSearchItem>(`${itineraryPath(id)}/hotels`, search);
 
   if (list.error) {
@@ -125,7 +134,7 @@ function HotelList({ id, search }: { id: string; search: { fromDayNumber: number
       </p>
       <div className="grid-cards">
         {list.items.map((hotel) => (
-          <HotelCard key={hotel.id} hotel={hotel} />
+          <HotelCard key={hotel.id} hotel={hotel} stay={stay} />
         ))}
       </div>
       {list.data.totalPages > 1 ? <Pagination {...list.data} onPageChange={list.setPage} /> : null}
@@ -157,11 +166,12 @@ function HotelsForTrip({ id, trip }: { id: string; trip: Itinerary }) {
         </Alert>
       );
     }
+    const { checkIn, checkOut } = stayOf(chosen);
     return (
       <section aria-labelledby="stay-results">
         <h2 id="stay-results">Hotels for {groupName(chosen, cityName(chosen.cityId))}</h2>
         <p className={styles.stay}>{stayText(chosen)}</p>
-        <HotelList id={id} search={applied.search} />
+        <HotelList id={id} search={applied.search} stay={{ checkIn, checkOut }} />
       </section>
     );
   }
