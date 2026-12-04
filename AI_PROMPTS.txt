@@ -6236,6 +6236,11 @@ Implemented the typed flight-roster API helper, server-loaded `/airline/flights/
 Date: 2026-12-04
 Student: Ahmed Sanad
 Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (audit of develop, should-fix: dependency advisories)
+Prompt:
+Upgrade the production dependencies that npm audit rates as vulnerable (multer, mongoose) and retest everything.
+How the output was used:
+Used the upgrade. Checked with npm audit, build, lint, unit and end-to-end tests.
 Related Requirement: PAY-01 (audit of develop, should-fix)
 Prompt:
 Fix: reloading the checkout page after starting a payment leaves the booking unpayable until the hold ends.
