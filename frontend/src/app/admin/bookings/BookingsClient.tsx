@@ -37,7 +37,7 @@ const columns: TableColumn<AdminBooking>[] = [
     <span><span className="field-hint">{booking.type === 'FLIGHT' ? 'Departure' : 'Check-in'}: </span><BookingDate value={booking.startDate} hotel={booking.type === 'HOTEL'} /></span>
     <span><span className="field-hint">{booking.type === 'FLIGHT' ? 'Arrival' : 'Check-out'}: </span><BookingDate value={booking.endDate} hotel={booking.type === 'HOTEL'} /></span>
   </div> },
-  { id: 'amount', header: 'Amount', cell: (booking) => <span>{formatMoney(booking.totalCents, booking.currency)} <span className="field-hint">{booking.currency}</span></span> },
+  { id: 'amount', header: 'Amount', cell: (booking) => <span>{formatMoney(booking.totalCents, booking.currency)}</span> },
   { id: 'status', header: 'Status', cell: (booking) => <StatusBadge status={booking.status} /> },
 ];
 

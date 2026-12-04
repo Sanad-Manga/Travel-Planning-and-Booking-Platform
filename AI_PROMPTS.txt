@@ -6236,6 +6236,11 @@ Implemented the typed flight-roster API helper, server-loaded `/airline/flights/
 Date: 2026-12-04
 Student: Ahmed Sanad
 Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-24, HTL-12, ADM-04, ACC-13 (audit of develop, should-fix)
+Prompt:
+Fix the small audit findings: round-trip wording on one-way cancel, "1 days", developer text on the home page, example pages in production, raw values on the hotel reservation page, doubled currency, confusing validation messages.
+How the output was used:
+Used the change after reading it. Checked with the frontend and backend tests, lint and build.
 Related Requirement: ACC-04, FLT-29 (audit of develop, should-fix)
 Prompt:
 Fix the audit findings: admin and create-provider actions send an idle user to login, two tabs renewing at once log one out, the roster CSV link fails after the session expires, and roster seat counts miss cabins not on the current page.
