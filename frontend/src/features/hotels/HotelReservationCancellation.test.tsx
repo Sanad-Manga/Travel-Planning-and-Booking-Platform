@@ -54,14 +54,15 @@ const cancellation: HotelCancellationResult = {
   },
 };
 
-function mount(onCancelled = vi.fn(), onCancellationPendingRefund = vi.fn()) {
+function mount(onCancelled = vi.fn(), onCancellationPendingRefund = vi.fn(), refundDueCents?: number) {
   const user = userEvent.setup();
   render(
     <SWRConfig value={{ ...swrDefaults, provider: () => new Map(), dedupingInterval: 0 }}>
       <ConfirmProvider>
         <HotelReservationCancellation
           id="reservation-1"
-          bookingStatus="CONFIRMED"
+          bookingStatus={refundDueCents ? 'CANCELLED' : 'CONFIRMED'}
+          refundDueCents={refundDueCents}
           onCancelled={onCancelled}
           onCancellationPendingRefund={onCancellationPendingRefund}
         />
@@ -103,7 +104,7 @@ describe('HotelReservationCancellation (HTL-21)', () => {
     expect(onCancelled).toHaveBeenCalledWith(cancellation);
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/hotel-bookings/reservation-1/cancel',
-      expect.objectContaining({ method: 'POST' }),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ expectedRefundAmountCents: 12750 }) }),
     );
   });
 
@@ -155,6 +156,14 @@ describe('HotelReservationCancellation (HTL-21)', () => {
     expect(cancelAttempts).toBe(2);
   });
 
+  it('still offers the refund retry after a reload', async () => {
+    const { user } = mount(vi.fn(), vi.fn(), 12750);
+
+    await user.click(screen.getByRole('button', { name: 'Retry refund' }));
+
+    expect(await screen.findByText('Reservation cancelled')).toBeInTheDocument();
+  });
+
   it('shows an ineligible cancellation error without offering confirmation', async () => {
     fetchMock.mockImplementation((input: RequestInfo | URL) => {
       const url = String(input);
@@ -170,4 +179,23 @@ describe('HotelReservationCancellation (HTL-21)', () => {
     expect(await screen.findByText('Check-in has started')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel reservation' })).not.toBeInTheDocument();
   });
+});
+
+it('shows the new amount, not the server text, when the refund changed before confirming', async () => {
+  let current = preview;
+  fetchMock.mockImplementation((input: RequestInfo | URL) => {
+    if (String(input).endsWith('/cancel-preview')) return Promise.resolve(Response.json(current));
+    current = { ...preview, refundCents: 0, nonRefundableCents: preview.totalCents };
+    return Promise.resolve(
+      Response.json({ statusCode: 409, message: 'The refund amount is now 0 cents; preview again' }, { status: 409 }),
+    );
+  });
+  const { user, onCancelled } = mount();
+
+  await user.click(await screen.findByRole('button', { name: 'Cancel reservation' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancel reservation' }));
+
+  expect(await screen.findByText('Refund amount updated')).toBeInTheDocument();
+  expect(screen.queryByText(/refund amount is now/)).not.toBeInTheDocument();
+  expect(onCancelled).not.toHaveBeenCalled();
 });

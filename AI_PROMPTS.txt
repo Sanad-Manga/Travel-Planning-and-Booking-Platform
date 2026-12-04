@@ -6241,6 +6241,11 @@ Prompt:
 Fix the audit finding: a hotel room whose hold expired can be held by someone else while a late payment still confirms the first booking.
 How the output was used:
 Used the change after reading it: a late payment confirms only if every room is still free, otherwise the reservation expires and the existing payment path refunds it. Checked with end-to-end tests; Stripe itself was not exercised.
+Related Requirement: HTL-21, FLT-26 (audit of develop, items 1 and 6)
+Prompt:
+Fix the audit findings: a failed refund cannot be retried after a page reload (flight and hotel), and hotel cancel does not send the previewed refund amount.
+How the output was used:
+Used the change after reading it: both reads report refundDueCents, the cancellation panels start in the retry state, and hotel cancel refuses with 409 when the amount changed. Checked with unit, end-to-end and frontend tests; Stripe itself was not exercised.
 
 Date: 2026-12-04
 Student: Ahmed Sanad
@@ -6250,3 +6255,8 @@ Prompt:
 Review comment: when the expiry sweep finds the payment succeeded but the booking is refused, the money is never refunded.
 How the output was used:
 Used the change after reading it. Checked with unit and end-to-end tests with a faked Stripe; not tried against real Stripe.
+Related Requirement: HTL-21 (review of PR 279)
+Prompt:
+Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
+How the output was used:
+Used the change after reading it. Checked with the hotel cancel tests.
