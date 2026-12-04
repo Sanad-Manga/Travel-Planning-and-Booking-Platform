@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -133,6 +134,7 @@ export class BudgetsService {
    *
    * ITN-18: also attaches `convertedTotal`, the grand total converted into `currency` (validated if given) or
    * the caller's preferred currency (ACC-09) otherwise, falling back to the platform currency as a last resort.
+   * When there is no usable exchange rate, the totals are still answered, flagged `convertedUnavailable`.
    */
   async summary(
     user: AuthenticatedUser,
@@ -154,7 +156,14 @@ export class BudgetsService {
       currency ??
       (await this.users.findById(user.userId))?.preferredCurrency ??
       PLATFORM_CURRENCY;
-    summary.convertedTotal = await this.convertGrandTotal(summary, target);
+    try {
+      summary.convertedTotal = await this.convertGrandTotal(summary, target);
+    } catch (error) {
+      // No usable exchange rate: only the converted total is lost, the totals per currency still stand.
+      if (!(error instanceof ServiceUnavailableException)) throw error;
+      summary.convertedUnavailable = true;
+      summary.convertedUnavailableReason = `Exchange rates for a total in ${target} are not available right now.`;
+    }
     return summary;
   }
 
