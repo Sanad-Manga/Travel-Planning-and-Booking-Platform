@@ -6370,3 +6370,11 @@ Prompt:
 Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
 How the output was used:
 Used the change after reading it. Checked with the hotel cancel tests.
+Student: Yassin Yahya
+Tool: Claude Code (Claude Sonnet 5.5)
+Related Requirement: BLG-12 (SCRUM-197)
+Prompt:
+I also want you to tell me how many tickets I have left overall and how far we are along the project in terms of percentage and what's left for us as a whole in the as an entire team and whats left for me. And then I also want you to make sure we're on the most recent version of GitHub and we're in the most updated version of the project in terms of Jira and GitHub. Then I want you to implement all non-blocked and allowed tickets.
+How the output was used:
+SCRUM-197 was the one ticket allowed and unblocked (the bonus tickets wait until the mandatory ones are merged). Tests written first and watched fail. Added /authors/[id], a statically generated page (revalidate 60, no cookies) showing the author's name, join date, published posts and public itineraries from GET /api/authors/:id, with one pager for both lists and a not-found page for unknown or deactivated authors. The blog module's post list and public fetch helper are reused unchanged. The public itinerary page of the explore feature now links to its author's page.
+Verification: lint, typecheck and build pass. Checked in a browser on the production build against the real backend on a throwaway in-memory database (not Atlas): the page with posts and a public trip, page 2, the 404 page, the cached status codes, the link from a public trip, 375 px with no horizontal scroll and no control under 44 px, and dark mode. Not checked in the browser: the error state with Try again and a deactivated account.

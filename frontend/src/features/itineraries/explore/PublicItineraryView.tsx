@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
@@ -105,6 +106,11 @@ export function PublicItineraryView({ trip, names }: { trip: PublicItinerary; na
         description={`By ${trip.author.name} · ${countries} · starts ${formatCalendarDate(trip.startDate)} · ${formatDayCount(trip.days.length)}`}
         action={<CloneButton id={trip.id} />}
       />
+      <p>
+        <Link className={styles.title} href={`/authors/${trip.author.id}`}>
+          More from {trip.author.name}
+        </Link>
+      </p>
       {trip.clonedFrom ? <p className={styles.meta}>Based on a trip by {trip.clonedFrom.authorName}.</p> : null}
       <p className="field-hint">A clone copies the days, activities and budget. Photos are not copied.</p>
 
