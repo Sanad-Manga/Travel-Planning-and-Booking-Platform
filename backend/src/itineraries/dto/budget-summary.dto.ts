@@ -114,6 +114,20 @@ export class BudgetSummaryDto {
       "ITN-18: the grand total converted into the requested (or caller's preferred) currency.",
   })
   convertedTotal?: ConvertedBudgetTotalDto;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'ITN-18: present (true) when there is no usable exchange rate, so `convertedTotal` is left out. The totals per currency are still complete.',
+  })
+  convertedUnavailable?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Exchange rates for a total in EUR are not available right now.',
+    description:
+      'ITN-18: why there is no converted total. Sent with `convertedUnavailable`.',
+  })
+  convertedUnavailableReason?: string;
 }
 
 /** A linked booking's cost on one day (ITN-27): counted under ACCOMMODATION (hotel) or INTERCITY_TRANSPORT (flight). */

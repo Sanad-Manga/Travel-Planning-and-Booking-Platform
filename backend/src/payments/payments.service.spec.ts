@@ -76,8 +76,13 @@ class FakePaymentModel {
     return { lean: () => ({ exec: async () => (row ? { ...row } : null) }) };
   }
 
-  findOne(filter: { stripePaymentIntentId: string }) {
-    const row = this.rows.find((r) => r.stripePaymentIntentId === filter.stripePaymentIntentId) ?? null;
+  findOne(filter: { stripePaymentIntentId?: string; bookingId?: Types.ObjectId; status?: PaymentStatus }) {
+    const row =
+      this.rows.find((r) =>
+        filter.stripePaymentIntentId
+          ? r.stripePaymentIntentId === filter.stripePaymentIntentId
+          : r.bookingId.equals(filter.bookingId!) && r.status === filter.status,
+      ) ?? null;
     if (!row) return { exec: async () => null };
     return {
       exec: async () => ({
@@ -188,9 +193,18 @@ describe('PaymentsService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('rejects with 409 when a payment is already in flight for the booking', async () => {
+    it('hands back the same unfinished payment when checkout is reloaded', async () => {
+      acceptPolicies();
+      const first = await service.create(user(OWNER_ID), { bookingType: BookingType.FLIGHT, bookingId: BOOKING_ID });
+      const again = await service.create(user(OWNER_ID), { bookingType: BookingType.FLIGHT, bookingId: BOOKING_ID });
+      expect(again).toMatchObject({ id: first.id, clientSecret: first.clientSecret });
+      expect(stripe.intents.size).toBe(1);
+    });
+
+    it('rejects with 409 when Stripe is already processing the payment in flight', async () => {
       acceptPolicies();
       await service.create(user(OWNER_ID), { bookingType: BookingType.FLIGHT, bookingId: BOOKING_ID });
+      stripe.setStatus([...stripe.intents.keys()][0], 'processing');
       await expect(
         service.create(user(OWNER_ID), { bookingType: BookingType.FLIGHT, bookingId: BOOKING_ID }),
       ).rejects.toBeInstanceOf(ConflictException);

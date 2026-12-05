@@ -12,6 +12,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Connection, Model, PipelineStage, Types } from 'mongoose';
 import {
+  assertHoldAllowed,
   AuthenticatedUser,
   BookingStatus,
   BookingType,
@@ -418,6 +419,16 @@ export class FlightBookingsService {
       flightDocs.map((flight) => [flight._id.toString(), flight]),
     );
 
+    // A cancellation records what it owes; with no refund on record that amount can still be retried.
+    const refundDue = new Map<string, number>();
+    for (const row of rows) {
+      const owed = row.cancellationRefundCents ?? 0;
+      if (row.status !== BookingStatus.CANCELLED || owed <= 0) continue;
+      if (!(await this.refunds.getLatestForBooking(BookingType.FLIGHT, row._id.toString()))) {
+        refundDue.set(row._id.toString(), owed);
+      }
+    }
+
     const items = rows.map((row) => {
       const segments: FlightBookingSummarySegmentDto[] =
         getFlightBookingSegments(row).map((segment) => {
@@ -436,7 +447,11 @@ export class FlightBookingsService {
           'The flight booking has no outbound segment',
         );
       }
-      return toFlightBookingListRow(row, segments, outbound.flight);
+      const due = refundDue.get(row._id.toString());
+      return {
+        ...toFlightBookingListRow(row, segments, outbound.flight),
+        ...(due ? { refundDueCents: due } : {}),
+      };
     });
 
     return toPaginated(items, total, page, limit);
@@ -984,7 +999,7 @@ export class FlightBookingsService {
       message: booking.bookingReference
         ? `Your flight booking ${booking.bookingReference} has been cancelled.`
         : 'Your flight booking has been cancelled.',
-      link: `/flight-bookings/${booking._id.toString()}`,
+      link: `/bookings/flights/${booking._id.toString()}`,
     });
   }
 
@@ -1436,6 +1451,7 @@ export class FlightBookingsService {
     // Both legs and their seat counters commit together; any failed hold aborts the transaction.
     let booking: FlightBookingLean | undefined;
     await this.connection.transaction(async (session) => {
+      await assertHoldAllowed(this.connection, user.userId, now, session);
       const segments: FlightBookingSegment[] = [];
       let totalCents = 0;
       for (const [index, requested] of requestedSegments.entries()) {
