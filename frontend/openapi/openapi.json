@@ -16098,6 +16098,37 @@
           "amountCents"
         ]
       },
+      "HotelBookingReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6730a1f2c3d4e5f607182970",
+            "description": "Use as :id in PATCH and DELETE /api/reviews/:id."
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4
+          },
+          "comment": {
+            "type": "string",
+            "example": "Lovely view of the Nile.",
+            "description": "Empty string when the traveller wrote no text."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2027-03-14T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "rating",
+          "comment",
+          "createdAt"
+        ]
+      },
       "HotelBookingDetailsDto": {
         "type": "object",
         "properties": {
@@ -16202,6 +16233,16 @@
             "type": "string",
             "example": "2026-11-15T18:00:00.000Z",
             "description": "HTL-20: when the reservation was created."
+          },
+          "review": {
+            "nullable": true,
+            "description": "HTL-23: the traveller's review of this reservation (also when a moderator hid it), or null when there is none. Only a COMPLETED reservation can have one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HotelBookingReviewDto"
+              }
+            ]
           }
         },
         "required": [
@@ -16220,7 +16261,8 @@
           "guests",
           "group",
           "refund",
-          "createdAt"
+          "createdAt",
+          "review"
         ]
       },
       "HotelBookingRoomDto": {

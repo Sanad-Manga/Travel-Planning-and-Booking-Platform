@@ -6370,3 +6370,17 @@ Prompt:
 Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
 How the output was used:
 Used the change after reading it. Checked with the hotel cancel tests.
+
+================================================
+Date: 2026-12-05
+Student: Yusuf Eser
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: HTL-23 (SCRUM-175, M2: write, edit and delete a hotel review)
+
+Prompt:
+Frontend: on the reservation details page (SCRUM-173), after a completed stay the traveller can write a review (1-5 stars, optional text up to 1000 characters), edit it or delete it. Acceptance: form only for completed stays; rating and text validated; edit and delete with confirmation. When the assistant found that GET /api/hotel-bookings/:id did not include the stay's review, so a saved review could not be shown or edited after a reload, the owner of that backend code (Hussein Elrefaey) agreed that I add it.
+
+How the output was used:
+Backend: added `review` ({ id, rating, comment, createdAt } or null) to HotelBookingDetailsDto, read in HotelBookingsService.getDetailsForUser with one findOne on the unique bookingId (the author also sees a review a moderator hid), Swagger documented; a new e2e test in hotel-bookings.e2e-spec.ts follows the field through create, edit, hide and delete and checks another traveller gets 404; the strict details test in my-hotel-bookings.e2e-spec.ts now expects review: null. Regenerated openapi.json and schema.d.ts (only the new DTO and field). Frontend: api/hotelReviews.ts (create, update, delete, reviewOfBooking); features/hotels/review with reviewFormRules.ts (rating 1-5 required, text max 1000; a blank text is left out on create and sent empty on edit so it can be cleared), ReviewForm (star radio buttons, character counter, backend field errors), HotelStayReview (form, then the saved review with Edit and Delete; delete asks for confirmation; a 409 on create says the stay was already reviewed); one line in HotelReservationDetails shows it only when the reservation is COMPLETED; the existing details test fixture gained review: null. A file named reviewForm.ts clashed with ReviewForm.tsx on Windows and was renamed reviewFormRules.ts.
+Verification: backend typecheck clean; e2e hotel-bookings, my-hotel-bookings, hotel-reviews and pagination 465/465. Frontend typecheck and lint clean; 16 new tests (rules, form, edit, delete with and without confirming, 409, the section only on completed stays and the saved review after reload); full suite 1434/1437: the other 3 failures are in files this branch does not change (two api.test.ts download tests fail on this machine because jsdom's Blob has no text() on Node 26, and TierEditor timed out under load and passes 12/12 on its own). Not checked: the page in a browser against the real backend, because a completed stay needs a past paid reservation.
+================================================

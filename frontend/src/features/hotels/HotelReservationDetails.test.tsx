@@ -50,6 +50,7 @@ const confirmed: HotelBookingDetails = {
   group: 'UPCOMING',
   refund: null,
   createdAt: '2027-03-01T10:00:00.000Z',
+  review: null,
 };
 
 function mount(initialBooking = confirmed) {

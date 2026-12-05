@@ -17,7 +17,9 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { toFriendlyError } from '@/lib/apiError';
 import { formatInZone } from '@/lib/formatInZone';
 import { formatMoney } from '@/lib/formatMoney';
+import { reviewOfBooking } from '@/api/hotelReviews';
 import { HotelReservationCancellation } from './HotelReservationCancellation';
+import { HotelStayReview } from './review/HotelStayReview';
 import styles from './hotel-reservations.module.css';
 
 function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
@@ -268,6 +270,10 @@ export function HotelReservationDetails({
             </div>
           ) : null}
         </section>
+
+        {booking.status === 'COMPLETED' ? (
+          <HotelStayReview bookingId={id} initialReview={reviewOfBooking(booking)} onChanged={() => void detail.mutate()} />
+        ) : null}
 
         <div className={styles.detailLinks}>
           <Link href="/bookings/hotels">Back to hotel reservations</Link>

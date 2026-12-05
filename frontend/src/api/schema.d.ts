@@ -3401,6 +3401,22 @@ export interface components {
              */
             amountCents: number;
         };
+        HotelBookingReviewDto: {
+            /**
+             * @description Use as :id in PATCH and DELETE /api/reviews/:id.
+             * @example 6730a1f2c3d4e5f607182970
+             */
+            id: string;
+            /** @example 4 */
+            rating: number;
+            /**
+             * @description Empty string when the traveller wrote no text.
+             * @example Lovely view of the Nile.
+             */
+            comment: string;
+            /** @example 2027-03-14T10:00:00.000Z */
+            createdAt: string;
+        };
         HotelBookingDetailsDto: {
             /** @example 6730a1f2c3d4e5f607182950 */
             id: string;
@@ -3451,6 +3467,8 @@ export interface components {
              * @example 2026-11-15T18:00:00.000Z
              */
             createdAt: string;
+            /** @description HTL-23: the traveller's review of this reservation (also when a moderator hid it), or null when there is none. Only a COMPLETED reservation can have one. */
+            review: components["schemas"]["HotelBookingReviewDto"] | null;
         };
         HotelBookingRoomDto: {
             /**
