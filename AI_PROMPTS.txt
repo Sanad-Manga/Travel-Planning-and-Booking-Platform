@@ -6370,3 +6370,21 @@ Prompt:
 Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
 How the output was used:
 Used the change after reading it. Checked with the hotel cancel tests.
+
+Date: 2026-12-05
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (deployment, SCRUM-214)
+Prompt:
+Do what is left on the deployment tickets that does not need hosting accounts or secrets.
+How the output was used:
+Added the email settings to the deployment steps after a local rehearsal of the production builds showed emails are not sent without them. Nothing was deployed.
+
+Date: 2026-12-05
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (deployment, SCRUM-214, review of PR 298)
+Prompt:
+Review comment: Railway blocks outbound SMTP below the Pro plan; say so in the README.
+How the output was used:
+Added the sentence after reading Railway's outbound networking page. Not tried on Railway.
