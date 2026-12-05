@@ -1,0 +1,36 @@
+/* BLG-12: the public author page. Theme tokens only; the post cards keep their own styles. */
+.lists {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.trips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  overflow-wrap: anywhere;
+}
+
+/* The shared post cards' title and tag links get a full touch target here. */
+.posts article a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.line {
+  margin: 0 0 var(--space-1);
+}
+
+.meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}

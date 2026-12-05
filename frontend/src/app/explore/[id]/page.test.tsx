@@ -112,6 +112,11 @@ describe('/explore/[id] (ITN-21)', () => {
     expect(screen.getByRole('button', { name: 'Clone to my itineraries' })).toBeInTheDocument();
   });
 
+  it("links to the author's public page (BLG-12)", async () => {
+    await render();
+    expect(screen.getByRole('link', { name: 'More from Alice Author' })).toHaveAttribute('href', '/authors/u2');
+  });
+
   it('says when there are no costs yet', async () => {
     publicAnswer = () => json({ ...trip, budget: { ...trip.budget, totals: [] } });
     await render();
