@@ -45,6 +45,7 @@ import { HotelsService } from './hotels.service';
 import { RoomReservations } from './room-reservations';
 import { Hotel } from './schemas/hotel.schema';
 import { HotelBooking, HotelBookingLean } from './schemas/hotel-booking.schema';
+import { HotelReview } from './schemas/hotel-review.schema';
 import { Room } from './schemas/room.schema';
 
 type SelectedRoom = Room & { _id: Types.ObjectId; __v?: number };
@@ -64,6 +65,7 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
     @InjectModel(HotelBooking.name) private readonly bookings: Model<HotelBooking>,
     @InjectModel(Hotel.name) private readonly hotels: Model<Hotel>,
     @InjectModel(Room.name) private readonly rooms: Model<Room>,
+    @InjectModel(HotelReview.name) private readonly reviews: Model<HotelReview>,
     @InjectConnection() private readonly connection: Connection,
     private readonly bookingProviders: BookingProviderRegistry,
     private readonly upcomingBookings: UpcomingBookingsRegistry,
@@ -383,12 +385,17 @@ export class HotelBookingsService implements RoomReservations, BookingProvider, 
     const booking = await this.loadOwnedFresh(id, userId, now);
     if (!booking) return null;
 
-    const [hotels, refund] = await Promise.all([
+    const [hotels, refund, review] = await Promise.all([
       this.hotelsOf([booking.hotelId]),
       // PAY-03: the refund recorded for this reservation, null if none. Read through its service, never its collection.
       this.refunds.getLatestForBooking(BookingType.HOTEL, id),
+      // HTL-23: the owner's review of this stay (at most one per booking: unique index on bookingId), hidden ones included.
+      this.reviews
+        .findOne({ bookingId: booking._id }, { rating: 1, comment: 1, createdAt: 1 })
+        .lean<{ _id: { toString(): string }; rating: number; comment?: string; createdAt?: Date }>()
+        .exec(),
     ]);
-    return HotelBookingDetailsDto.of(booking, hotels.get(booking.hotelId.toString()), refund, now);
+    return HotelBookingDetailsDto.of(booking, hotels.get(booking.hotelId.toString()), refund, now, review);
   }
 
   /** The reservation of this owner, after a lapsed hold is expired and a finished stay is completed; null if it is not theirs. */
