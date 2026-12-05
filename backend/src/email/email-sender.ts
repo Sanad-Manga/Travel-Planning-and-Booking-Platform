@@ -9,8 +9,8 @@ export interface EmailInput {
 }
 
 /**
- * The one outbound call to an SMTP server. Owned by Payments (GEN-01-B). Never decides what to
- * send or to whom — that's EmailService's callers' job; this only talks to SMTP and throws on
+ * The one outbound call to a mail server or email API. Owned by Payments (GEN-01-B). Never decides what to
+ * send or to whom — that's EmailService's callers' job; this only talks to the mail service and throws on
  * failure (bad credentials, network error, missing config).
  */
 export interface EmailSender {
@@ -20,13 +20,17 @@ export interface EmailSender {
 /** DI token for EmailSender (an interface has no runtime value to inject by). */
 export const EMAIL_SENDER = Symbol('EMAIL_SENDER');
 
+const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+const BREVO_TIMEOUT_MS = 10_000;
+
 /**
  * Real implementation, using `nodemailer` (already a dependency, unused until now — same situation
  * `stripe` was in for PAY-01). Builds its transporter **lazily** (first `send()` call, never the
  * constructor): several e2e specs boot modules that transitively pull in `EmailModule` without ever
  * configuring SMTP, and must keep working as long as they never actually send an email.
  *
- * If `SMTP_HOST` is configured, mail goes through that real server. If not — the expected case in
+ * If `BREVO_API_KEY` is configured, mail goes through Brevo's HTTPS API (for hosts that block SMTP).
+ * Otherwise, if `SMTP_HOST` is configured, mail goes through that real server. If not — the expected case in
  * local development, per the ticket's "in development a test inbox is used" — a free Ethereal test
  * account is created on first use and cached for the life of the process; nothing needs to be
  * registered or configured by hand. Only the preview URL for each sent message is logged, never
@@ -71,7 +75,21 @@ export class SmtpEmailSender implements EmailSender {
     return this.transporter;
   }
 
+  private async sendWithBrevo(apiKey: string, { to, subject, text, html }: EmailInput): Promise<void> {
+    const from = process.env.EMAIL_FROM;
+    if (!from) throw new Error('EMAIL_FROM is not configured — Brevo needs a verified sender address');
+    const response = await fetch(BREVO_URL, {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'content-type': 'application/json' },
+      body: JSON.stringify({ sender: { email: from }, to: [{ email: to }], subject, textContent: text, htmlContent: html }),
+      signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`Brevo refused the email (HTTP ${response.status})`);
+  }
+
   async send(input: EmailInput): Promise<void> {
+    const apiKey = process.env.BREVO_API_KEY;
+    if (apiKey) return this.sendWithBrevo(apiKey, input);
     const transporter = await this.getTransporter();
     const info = await transporter.sendMail({ from: this.from, ...input });
     const previewUrl = nodemailer.getTestMessageUrl(info);

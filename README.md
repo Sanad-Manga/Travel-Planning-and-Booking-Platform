@@ -48,6 +48,7 @@ The app refuses to start if `MONGODB_URI` is missing or still the placeholder.
 | `FX_API_KEY`, `PLATFORM_CURRENCY` | Currency conversion for itineraries (a free FXRatesAPI key is enough) |
 | `HOLD_MINUTES` | How long a booking hold lasts (default 10) |
 | `AUTO_VERIFY_EMAIL` | Optional, **dev/demo only**, default off. Only the exact value `true` makes new accounts start with a verified email (no verification email is sent), so demo users can book without an inbox. A warning is logged at startup when on. Never use in production |
+| `BREVO_API_KEY`, `EMAIL_FROM` | Optional. Send email through Brevo's HTTPS API instead of SMTP; `EMAIL_FROM` is a sender verified in Brevo |
 | `SMTP_*` | Optional. Without them a throwaway test inbox is used and each email's preview link is printed in the backend log |
 
 
@@ -72,7 +73,7 @@ The frontend runs on Vercel. The API runs on a separate host that keeps one Node
 - Add a volume mounted at `/data` and set `UPLOAD_STORAGE_ROOT=/data/uploads`.
 - Generate a public domain under the service's networking settings; that is `<api-host>`.
 - The seed scripts read `backend/.env`, so run `npm run seed` and `npm run seed:admin` from a local checkout pointed at the same database.
-- Environment variables: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `NODE_ENV=production`, `FRONTEND_URL` (the Vercel URL), `STRIPE_SECRET_KEY` (test key), `STRIPE_WEBHOOK_SECRET`, `UPLOAD_STORAGE_ROOT` (a folder on the persistent disk), `TRUST_PROXY_HOPS` (number of proxies in front of the API, so the password-reset limit counts each visitor separately), and as needed `FX_API_KEY`, `PLATFORM_CURRENCY`, `HOLD_MINUTES`, `SMTP_*`.
+- Environment variables: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `NODE_ENV=production`, `FRONTEND_URL` (the Vercel URL), `STRIPE_SECRET_KEY` (test key), `STRIPE_WEBHOOK_SECRET`, `UPLOAD_STORAGE_ROOT` (a folder on the persistent disk), `BREVO_API_KEY` and `EMAIL_FROM` (email, see below), `TRUST_PROXY_HOPS` (number of proxies in front of the API, so the password-reset limit counts each visitor separately), and as needed `FX_API_KEY`, `PLATFORM_CURRENCY`, `HOLD_MINUTES`, `SMTP_*`.
 - Leave `COOKIE_SECURE` unset. Set `PORT` only if the host does not set it.
 - Atlas Network Access must allow the host.
 - In the Stripe dashboard (test mode) add the webhook `https://<api-host>/api/payments/webhook` and copy its signing secret into `STRIPE_WEBHOOK_SECRET`.

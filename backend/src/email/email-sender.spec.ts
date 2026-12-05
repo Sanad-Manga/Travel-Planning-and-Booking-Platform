@@ -30,6 +30,8 @@ describe('SmtpEmailSender', () => {
     delete process.env.SMTP_USER;
     delete process.env.SMTP_PASSWORD;
     delete process.env.SMTP_FROM;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.EMAIL_FROM;
     createTransport.mockReturnValue({ sendMail });
     sendMail.mockResolvedValue({ messageId: 'abc' });
     logLog = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
@@ -86,6 +88,48 @@ describe('SmtpEmailSender', () => {
       'SMTP_HOST is not configured in production',
     );
     expect(createTestAccount).not.toHaveBeenCalled();
+  });
+
+  describe('with BREVO_API_KEY', () => {
+    let fetchMock: jest.SpyInstance;
+    const email = { to: 'user@example.com', subject: 'Hi', text: 'Hello' };
+
+    beforeEach(() => {
+      process.env.BREVO_API_KEY = 'test-key';
+      process.env.EMAIL_FROM = 'team@example.com';
+      process.env.SMTP_HOST = 'smtp.example.com';
+      fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 201 }));
+    });
+
+    afterEach(() => fetchMock.mockRestore());
+
+    it('sends over the HTTPS API and never opens SMTP', async () => {
+      await new SmtpEmailSender().send(email);
+
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+      expect(init.headers).toMatchObject({ 'api-key': 'test-key' });
+      expect(JSON.parse(init.body as string)).toEqual({
+        sender: { email: 'team@example.com' },
+        to: [{ email: 'user@example.com' }],
+        subject: 'Hi',
+        textContent: 'Hello',
+      });
+      expect(createTransport).not.toHaveBeenCalled();
+    });
+
+    it('fails when Brevo refuses, without putting the key in the message', async () => {
+      fetchMock.mockResolvedValue(new Response('{}', { status: 401 }));
+
+      await expect(new SmtpEmailSender().send(email)).rejects.toThrow(/^Brevo refused the email \(HTTP 401\)$/);
+    });
+
+    it('fails without a sender address', async () => {
+      delete process.env.EMAIL_FROM;
+
+      await expect(new SmtpEmailSender().send(email)).rejects.toThrow('EMAIL_FROM is not configured');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
   });
 
   it('logs a preview URL for a sent test-inbox email, never credentials', async () => {
