@@ -466,7 +466,7 @@ export class HotelReviewsService {
   }
 
   /**
-   * HTL-26: the hotel moderator of the reviewed hotel replies to (or edits) the reply on a review.
+   * HTL-26: the hotel moderator of the reviewed hotel replies once to a review.
    * Wrong hotel is 403, not 404 (docs/contracts.md section on ownership: the review is already public,
    * so there is nothing to hide about its existence - only the write is restricted).
    */
@@ -486,14 +486,24 @@ export class HotelReviewsService {
     }
 
     const updated = await this.reviews
-      .findByIdAndUpdate(
-        reviewId,
+      .findOneAndUpdate(
+        {
+          _id: reviewId,
+          hotelId: current.hotelId,
+          $or: [{ reply: { $exists: false } }, { reply: null }],
+        },
         { $set: { reply: dto.reply, repliedAt: new Date() } },
         { new: true, runValidators: true },
       )
       .lean<HotelReviewLean>()
       .exec();
-    if (!updated) throw new NotFoundException('Review not found');
+    if (!updated) {
+      const stillExists = await this.reviews
+        .exists({ _id: reviewId, hotelId: current.hotelId })
+        .exec();
+      if (!stillExists) throw new NotFoundException('Review not found');
+      throw new ConflictException('This review has already been replied to');
+    }
 
     return this.toItem(updated, await this.authorName(updated.authorId.toString()));
   }

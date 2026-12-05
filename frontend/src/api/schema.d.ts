@@ -947,7 +947,7 @@ export interface paths {
         put?: never;
         /**
          * Reply to a review of your hotel (HTL-26)
-         * @description Only the moderator of the reviewed hotel can reply. Sending a reply again replaces the previous one.
+         * @description Only the moderator of the reviewed hotel can reply, and each review accepts one reply only.
          */
         post: operations["HotelReviewsController_reply"];
         delete?: never;
@@ -3657,7 +3657,7 @@ export interface components {
         };
         ReplyToHotelReviewDto: {
             /**
-             * @description Leading and trailing whitespace is removed. Replaces any previous reply.
+             * @description Leading and trailing whitespace is removed. A review can receive one reply only.
              * @example Thank you for staying with us! We hope to welcome you again soon.
              */
             reply: string;
@@ -9286,6 +9286,15 @@ export interface operations {
             };
             /** @description Review not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description This review already has a reply */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

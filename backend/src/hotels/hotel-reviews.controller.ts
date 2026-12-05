@@ -11,6 +11,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
+  ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -98,12 +99,16 @@ export class HotelReviewsController {
   @ApiOperation({
     summary: 'Reply to a review of your hotel (HTL-26)',
     description:
-      'Only the moderator of the reviewed hotel can reply. Sending a reply again replaces the previous one.',
+      'Only the moderator of the reviewed hotel can reply, and each review accepts one reply only.',
   })
   @ApiOkResponse({ type: HotelReviewItemDto })
   @ApiBadRequestResponse({
     type: ErrorResponseDto,
     description: 'Reply is empty or too long',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: 'This review already has a reply',
   })
   @ApiForbiddenResponse({
     type: ErrorResponseDto,
