@@ -27,7 +27,7 @@ function Leg({ title, page, passengers }: { title: string; page: FlightSearchPag
         <ul className="flight-list">
           {page.items.map((flight) => (
             <li key={flight.id}>
-              <FlightResultCard flight={flight} passengers={passengers} />
+              <FlightResultCard flight={flight} passengers={passengers} detailsHref={`/flights/${encodeURIComponent(flight.id)}?passengers=${passengers}`} />
             </li>
           ))}
         </ul>

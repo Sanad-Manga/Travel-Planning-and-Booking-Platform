@@ -24,3 +24,10 @@
 .leg {
   min-width: 0;
 }
+
+/* The shared flight card's link is one line high; here it gets a full touch target. */
+.leg :global(.flight-details-link) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}

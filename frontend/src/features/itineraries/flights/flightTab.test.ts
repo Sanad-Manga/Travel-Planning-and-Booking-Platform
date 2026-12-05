@@ -20,6 +20,12 @@ describe('the flight search of an itinerary (ITN-26)', () => {
     expect(validateFlightTab({ ...valid, returnDate: '' })).toEqual({ returnDate: 'Choose a real date.' });
   });
 
+  it('allows at most as many passengers as one booking holds', () => {
+    expect(validateFlightTab({ ...valid, passengers: '9' })).toEqual({});
+    expect(validateFlightTab({ ...valid, passengers: '10' })).toEqual({ passengers: 'A booking can hold at most 9 passengers.' });
+    expect(parseFlightTab(new URLSearchParams('departureAirport=LHR&passengers=20'), trip).search).toBeNull();
+  });
+
   it('ignores the return date on a one-way search and leaves it out of the address', () => {
     const oneWay = { ...valid, tripType: 'ONE_WAY' as const, returnDate: '2000-01-01' };
     expect(validateFlightTab(oneWay)).toEqual({});

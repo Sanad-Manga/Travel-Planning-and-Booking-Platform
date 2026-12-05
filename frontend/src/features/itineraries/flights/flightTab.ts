@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CABIN_CLASSES, isRealDate } from '@/features/flights/searchParams';
+import { CABIN_CLASSES, isRealDate, MAX_PASSENGERS } from '@/features/flights/searchParams';
 
 export interface FlightTabValues {
   departureAirport: string;
@@ -35,7 +35,8 @@ const date = z.string().refine(isRealDate, 'Choose a real date.');
 const schema = z.object({
   departureAirport: z.string().regex(/^[A-Z]{3}$/, 'Choose the airport you fly from.'),
   departureDate: date,
-  passengers: z.string().refine((value) => /^\d+$/.test(value.trim()) && Number(value) >= 1 && Number.isSafeInteger(Number(value)), 'Enter a whole number of 1 or more.'),
+  passengers: z.string().refine((value) => /^\d+$/.test(value.trim()) && Number(value) >= 1 && Number.isSafeInteger(Number(value)), 'Enter a whole number of 1 or more.')
+    .refine((value) => !(Number(value) > MAX_PASSENGERS), `A booking can hold at most ${MAX_PASSENGERS} passengers.`),
 });
 
 /** The client-side checks. The backend validates every search again. */

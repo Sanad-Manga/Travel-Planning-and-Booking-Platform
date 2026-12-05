@@ -171,6 +171,13 @@ describe('FlightsTab (ITN-26)', () => {
     expect(within(tabs).getAllByRole('link').map((link) => link.textContent)).toEqual(['Days', 'Hotels', 'Flights', 'Budget']);
   });
 
+  it('links each flight to its details page with the party size, so it can be booked', async () => {
+    query = searched;
+    mount();
+    expect(await screen.findByRole('link', { name: 'View details of Demo Air flight DA1' })).toHaveAttribute('href', '/flights/1?passengers=2');
+    expect(screen.getByRole('link', { name: 'View details of Demo Air flight DA2' })).toHaveAttribute('href', '/flights/2?passengers=2');
+  });
+
   it('says not found for a trip that is not mine', async () => {
     mountWithProviders(<FlightsTab id="other" />);
     expect(await screen.findByText('We couldn’t find that itinerary.')).toBeInTheDocument();
