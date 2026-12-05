@@ -1,5 +1,6 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import {
+  ApiBody,
   ApiConflictResponse,
   ApiCookieAuth,
   ApiForbiddenResponse,
@@ -11,7 +12,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthenticatedUser, CurrentUser, ErrorResponseDto, Role, Roles } from '../common';
-import { HotelCancellationPreviewDto, HotelCancellationResultDto } from './dto/hotel-cancellation.dto';
+import { CancelHotelBookingDto, HotelCancellationPreviewDto, HotelCancellationResultDto } from './dto/hotel-cancellation.dto';
 import { HotelBookingCancellationService } from './hotel-booking-cancellation.service';
 
 /** HTL-21: cancel a whole hotel reservation with a tier-based refund (owner only). */
@@ -28,7 +29,7 @@ export class HotelBookingCancellationController {
     summary: 'Refund preview before cancelling a hotel reservation (HTL-21)',
     description:
       'Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, ' +
-      'counted from now to the check-in moment (UTC, the check-in date at the hotel check-in time). Nothing is changed. ' +
+      'counted from now to the check-in moment (the check-in date at the hotel check-in time, in the hotel city’s time zone). Nothing is changed. ' +
       'Only a CONFIRMED reservation before check-in can be cancelled.',
   })
   @ApiOkResponse({ type: HotelCancellationPreviewDto })
@@ -50,6 +51,7 @@ export class HotelBookingCancellationController {
       'created through the payments refund service; when no tier applies nothing is refunded and `refund` is null. ' +
       'If the refund cannot be issued (for example Stripe is down) the reservation stays CANCELLED, its rooms stay released and the answer is 503: send the same request again to complete the refund with the amount worked out at the first cancel.',
   })
+  @ApiBody({ type: CancelHotelBookingDto, required: false })
   @ApiOkResponse({ type: HotelCancellationResultDto })
   @ApiForbiddenResponse({ type: ErrorResponseDto, description: 'Only a registered traveler can cancel a hotel reservation' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: "No such reservation of yours (someone else's reservation answers 404 too)" })
@@ -58,7 +60,11 @@ export class HotelBookingCancellationController {
     type: ErrorResponseDto,
     description: 'The reservation is cancelled but its refund could not be issued yet (the payment provider is unavailable). Send the cancel request again to complete the refund.',
   })
-  cancel(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string): Promise<HotelCancellationResultDto> {
-    return this.cancellation.cancel(user, id);
+  cancel(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: CancelHotelBookingDto,
+  ): Promise<HotelCancellationResultDto> {
+    return this.cancellation.cancel(user, id, dto?.expectedRefundAmountCents);
   }
 }

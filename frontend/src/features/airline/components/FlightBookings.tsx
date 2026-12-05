@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useApi } from '@/api/useApi';
 import { Alert } from '@/components/Alert';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -11,8 +11,11 @@ import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusBadge } from '@/components/StatusBadge';
 import { CABIN_LABELS } from '@/features/flights/searchParams';
-import { toFriendlyError } from '@/lib/apiError';
+import { apiFile } from '@/lib/api';
+import { toFriendlyError, type FriendlyError } from '@/lib/apiError';
 import {
+  cabinsKey,
+  type CabinPage,
   flightPassengerExportPath,
   flightRosterKey,
   type FlightRosterBooking,
@@ -41,6 +44,31 @@ export function FlightBookings({ flightId, page, initialData }: {
   const { data, error, isLoading, mutate } = request;
   const friendly = error ? toFriendlyError(error) : null;
 
+  const cabins = useApi<CabinPage>(cabinsKey(flightId));
+  const seatsRemaining = cabins.data?.items?.length
+    ? cabins.data.items.map((cabin) => ({ cabinClass: cabin.cabinClass, seatsRemaining: cabin.availableSeats }))
+    : cabinSeatsRemaining(data?.items ?? []);
+  const [exportError, setExportError] = useState<FriendlyError | null>(null);
+
+  // A plain link cannot renew an expired session, so the file is fetched and then saved.
+  async function downloadCsv(event: MouseEvent) {
+    event.preventDefault();
+    setExportError(null);
+    try {
+      const { blob, filename } = await apiFile(flightPassengerExportPath(flightId));
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename ?? 'passengers.csv';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+    } catch (failure) {
+      setExportError(toFriendlyError(failure));
+    }
+  }
+
   useEffect(() => {
     if (!data) return;
     const lastPage = Math.max(1, data.totalPages);
@@ -62,12 +90,19 @@ export function FlightBookings({ flightId, page, initialData }: {
             className="btn btn-primary"
             href={flightPassengerExportPath(flightId)}
             download
+            onClick={(event) => void downloadCsv(event)}
             aria-label="Download passenger list as CSV"
           >
             Download passenger CSV
           </a>
         }
       />
+
+      {exportError ? (
+        <Alert variant="error" title="We couldn’t download the passenger list" hint={exportError.hint}>
+          {exportError.message}
+        </Alert>
+      ) : null}
 
       {!data && isLoading ? (
         <div aria-busy="true" aria-label="Flight bookings">
@@ -111,7 +146,7 @@ export function FlightBookings({ flightId, page, initialData }: {
           <section className={`card ${styles.rosterAvailability}`} aria-labelledby="seats-remaining-title">
             <h2 id="seats-remaining-title">Seats remaining by cabin</h2>
             <dl className={styles.rosterCabins}>
-              {cabinSeatsRemaining(data.items).map(({ cabinClass, seatsRemaining }) => (
+              {seatsRemaining.map(({ cabinClass, seatsRemaining }) => (
                 <div key={cabinClass}>
                   <dt>{CABIN_LABELS[cabinClass]}</dt>
                   <dd>{seatsRemaining}</dd>

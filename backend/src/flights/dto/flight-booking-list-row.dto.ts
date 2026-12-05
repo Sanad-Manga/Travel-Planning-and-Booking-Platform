@@ -80,6 +80,13 @@ export class FlightBookingListRowDto {
     description: 'When the booking was created; list rows are ordered by this, newest first',
   })
   createdAt: string;
+
+  @ApiPropertyOptional({
+    example: 45000,
+    description:
+      'Present only on a cancelled booking whose recorded refund has not been issued: confirm the cancel request again with this amount to issue it.',
+  })
+  refundDueCents?: number;
 }
 
 /**

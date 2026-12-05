@@ -1,6 +1,18 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsInt, IsOptional, Min } from 'class-validator';
 import { BookingType, RefundStatus } from '../../common';
 import { HotelBookingResponseDto } from './hotel-booking-response.dto';
+
+export class CancelHotelBookingDto {
+  @ApiPropertyOptional({
+    example: 12750,
+    description: 'The refund the preview showed. When sent and the refund is no longer that amount, nothing is cancelled and the answer is 409.',
+  })
+  @IsOptional()
+  @IsInt({ message: 'expectedRefundAmountCents must be a whole number of cents' })
+  @Min(0, { message: 'expectedRefundAmountCents must be 0 or more' })
+  expectedRefundAmountCents?: number;
+}
 
 /** HTL-21: what cancelling a reservation would refund right now. Nothing is changed by asking. */
 export class HotelCancellationPreviewDto {
@@ -12,7 +24,7 @@ export class HotelCancellationPreviewDto {
 
   @ApiProperty({
     example: '2027-03-10T15:00:00.000Z',
-    description: 'The moment the stay starts (UTC): the check-in date at the hotel check-in time, or 00:00 when the hotel set none. Cancelling is only possible before it.',
+    description: 'The moment the stay starts, as a UTC timestamp: the check-in date at the hotel check-in time (00:00 when the hotel set none) in the hotel city’s time zone. Cancelling is only possible before it.',
   })
   checkInAt: string;
 
