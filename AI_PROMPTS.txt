@@ -6379,3 +6379,17 @@ Prompt:
 Use an email API.
 How the output was used:
 Added sending through Brevo's HTTPS API when BREVO_API_KEY is set. Checked with unit tests that fake the network; not tried against real Brevo.
+Related Requirement: GEN (deployment, SCRUM-214)
+Prompt:
+Do what is left on the deployment tickets that does not need hosting accounts or secrets.
+How the output was used:
+Added the email settings to the deployment steps after a local rehearsal of the production builds showed emails are not sent without them. Nothing was deployed.
+
+Date: 2026-12-05
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (deployment, SCRUM-214, review of PR 298)
+Prompt:
+Review comment: Railway blocks outbound SMTP below the Pro plan; say so in the README.
+How the output was used:
+Added the sentence after reading Railway's outbound networking page. Not tried on Railway.
