@@ -5,7 +5,6 @@ import { PageHeader } from '@/components/PageHeader';
 const sections: Record<string, { title: string; description: string }> = {
   rooms: { title: 'Rooms', description: 'Manage your hotel rooms and their prices.' },
   status: { title: 'Availability', description: 'Review and update room availability.' },
-  policies: { title: 'Policies', description: 'Set check-in, check-out and cancellation policies.' },
   reservations: { title: 'Reservations', description: 'Review and manage guest reservations.' },
 };
 

@@ -6,6 +6,7 @@ import { useToast } from '@/components/ToastProvider';
 import { ApiError } from '@/lib/api';
 import { toFriendlyError } from '@/lib/apiError';
 import { deleteItinerary, updateItinerary, type Visibility } from './api';
+import { refreshPublicPage } from './explore/refreshPublicPage';
 
 interface Target {
   id: string;
@@ -13,6 +14,9 @@ interface Target {
   visibility: Visibility;
   isHidden?: boolean;
 }
+
+/** The change is saved even if this fails; the cached page then expires by itself within a minute. */
+const dropPublicPage = (id: string) => refreshPublicPage(id).catch(() => undefined);
 
 /**
  * The two actions the list and the edit page share: share or unshare (ITN-20) and delete (ITN-01).
@@ -46,6 +50,7 @@ export function useItineraryActions() {
     setBusyId(target.id);
     try {
       await updateItinerary(target.id, { visibility: next });
+      await dropPublicPage(target.id);
       await onDone();
       toast.success(next === 'PUBLIC' ? 'Your itinerary is now public.' : 'Your itinerary is now private.');
     } catch (error) {
@@ -67,6 +72,7 @@ export function useItineraryActions() {
         onConfirm: () => deleteItinerary(target.id),
       });
       if (!deleted) return;
+      await dropPublicPage(target.id);
       toast.success('Itinerary deleted.');
       await onDone();
     } catch (error) {

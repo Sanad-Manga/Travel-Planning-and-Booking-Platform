@@ -1,10 +1,11 @@
 import Link from 'next/link';
 
-export type ItinerarySection = 'days' | 'budget';
+export type ItinerarySection = 'days' | 'hotels' | 'budget';
 
-/** The tabs of one itinerary. Another tab (hotels, flights) is one more row in this list. */
+/** The tabs of one itinerary. Another tab (flights) is one more row in this list. */
 const SECTIONS: ReadonlyArray<{ id: ItinerarySection; label: string; suffix: string }> = [
   { id: 'days', label: 'Days', suffix: '' },
+  { id: 'hotels', label: 'Hotels', suffix: '/hotels' },
   { id: 'budget', label: 'Budget', suffix: '/budget' },
 ];
 

@@ -10100,7 +10100,7 @@
     },
     "/api/itineraries/{id}/budget-summary": {
       "get": {
-        "description": "Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18).",
+        "description": "Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18). Without a usable rate it answers the totals with convertedUnavailable instead of convertedTotal.",
         "operationId": "ItineraryItemsController_budgetSummary",
         "parameters": [
           {
@@ -19619,6 +19619,16 @@
                 "$ref": "#/components/schemas/ConvertedBudgetTotalDto"
               }
             ]
+          },
+          "convertedUnavailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "ITN-18: present (true) when there is no usable exchange rate, so `convertedTotal` is left out. The totals per currency are still complete."
+          },
+          "convertedUnavailableReason": {
+            "type": "string",
+            "example": "Exchange rates for a total in EUR are not available right now.",
+            "description": "ITN-18: why there is no converted total. Sent with `convertedUnavailable`."
           }
         },
         "required": [

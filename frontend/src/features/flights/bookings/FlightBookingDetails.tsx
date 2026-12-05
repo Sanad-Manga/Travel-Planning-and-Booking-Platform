@@ -22,6 +22,7 @@ import { toFriendlyError } from '@/lib/apiError';
 import { formatMoney } from '@/lib/formatMoney';
 import { FlightETicketDownload } from './FlightETicketDownload';
 import { FlightBookingItinerary } from './FlightBookingItinerary';
+import { FlightBookingSeatSelection } from './FlightBookingSeatSelection';
 import { FlightBookingCancellation as FlightBookingCancellationPanel } from './FlightBookingCancellation';
 import styles from './flight-bookings.module.css';
 
@@ -90,6 +91,7 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
       : showingBooking.segments.reduce((total, segment) => total + segment.baggageFeeCents, 0)
     : 0;
   const hasSummary = Boolean(showingBooking && isSummary(showingBooking));
+  const summaryForSeatSelection = showingBooking && isSummary(showingBooking) ? showingBooking : undefined;
   const holdExpiresAt = showingBooking && isSummary(showingBooking) ? showingBooking.holdExpiresAt : null;
   const hasOpenHold = Boolean(
     showingBooking?.status === 'PENDING_PAYMENT' &&
@@ -273,6 +275,21 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
             <FlightBookingItinerary segments={showingBooking.segments} currency={showingBooking.currency} />
           </section>
 
+          {status === 'CONFIRMED' && summaryForSeatSelection ? (
+            <FlightBookingSeatSelection
+              id={id}
+              segments={summaryForSeatSelection.segments}
+              passengers={summaryForSeatSelection.passengers}
+              seatSelections={summaryForSeatSelection.seatSelections ?? []}
+              onSelectionUpdated={(seatSelections) => {
+                void detail.mutate(
+                  (current) => current ? { ...current, seatSelections } : current,
+                  { revalidate: false },
+                );
+              }}
+            />
+          ) : null}
+
           <section className={`card ${styles.bookingCard}`} aria-labelledby="passengers-title">
             <h2 id="passengers-title">Passengers</h2>
             {showingBooking.passengers.length > 0 ? (
@@ -281,6 +298,18 @@ export function FlightBookingDetails({ id, initialBooking }: FlightBookingDetail
                   <li className={styles.passenger} key={`${passenger.fullName}:${index}`}>
                     <h3>{passenger.fullName}</h3>
                     <p>{passenger.passengerType.toLowerCase()}</p>
+                    {summaryForSeatSelection?.seatSelections
+                      ?.filter((selection) => selection.passengerIndex === index)
+                      .map((selection) => {
+                        const selectedSegment = summaryForSeatSelection.segments.find(
+                          (segment) => segment.flightId === selection.flightId,
+                        );
+                        return (
+                          <p className={styles.seatAssignment} key={selection.flightId}>
+                            Seat{selectedSegment ? ` on ${selectedSegment.flight.flightNumber}` : ''}: {selection.seat}
+                          </p>
+                        );
+                      })}
                     <p>
                       {passenger.extraBags.length
                         ? `${passenger.extraBags.length} extra ${passenger.extraBags.length === 1 ? 'bag' : 'bags'} (${passenger.extraBags.map((bag) => `${bag.weightKg} kg`).join(', ')})`

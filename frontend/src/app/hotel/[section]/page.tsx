@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { HotelSectionPlaceholder } from '@/features/hotels/moderator/HotelSectionPlaceholder';
 
-const sections = ['rooms', 'status', 'policies', 'reservations'];
+const sections = ['rooms', 'status', 'reservations'];
 
 export default async function HotelSectionPage({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
