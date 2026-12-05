@@ -6233,7 +6233,16 @@ Implement the airline moderator flight bookings and passenger list at `/airline/
 How the output was used:
 Implemented the typed flight-roster API helper, server-loaded `/airline/flights/[id]/bookings` route with client fallback, booking/passenger cards, seats-remaining summary, pagination, empty/loading/error states, and a same-origin CSV download link that uses the backend attachment response. Added a “Bookings and passengers” link to each flight card in My flights. Focused FLT-29 suites passed (17 tests); full frontend validation passed: 1,312 tests across 157 files, lint, typecheck, and production build. Visually checked the list at 375px using temporary sample API data covering confirmed, cancelled, and completed bookings; there was no page-level horizontal overflow. The backend was unavailable for this visual check.
 
-================================================
+Date: 2026-12-04
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Claude Haiku 5.5)
+Related Requirement: HTL-09, HTL-10 (SCRUM-207)
+Prompt:
+Build the hotel moderator policies page at /hotel/policies (SCRUM-207). A moderator edits the standard check-in and check-out times (HH:mm) and the cancellation tiers (unique whole-day thresholds >= 0, refund 0-100%), saved through PUT /hotels/:id/policies. Reuse the existing hotel moderator layout and TierEditor, match the backend validation, show backend field errors on the matching field, and use only the Harbor x Linen theme tokens. The backend contract already exists on develop and must not change.
+How the output was used:
+Added app/hotel/policies/page.tsx, which loads the moderator's hotel server-side, and HotelPoliciesClient with two cards: HotelCheckTimesForm (react-hook-form and zod, the same time rule as the backend) and HotelCancellationTiersForm (TierEditor with event "check-in", plus a confirmation before saving an empty list). Each form sends only its own fields, so saving one never changes the other. Added updateHotelPolicies to api/hotels.ts. Removed the old "policies" placeholder from the [section] route. Times and tiers come from the existing profile data, and the cache is updated after each save.
+Verification: scoped vitest passed (12 tests across 3 files, including the new policy tests and the hotel page and navigation tests); npx tsc --noEmit clean; npm run lint clean. Not verified in this entry: a production build run locally, and a browser check against the real backend at 375 px and 320 px in light and dark. Both are listed in the PR.
+
 Date: 2026-12-04
 Student: Abdelrahman ElGabarty
 Tool: Claude (Claude Code, Sonnet 5.5)
