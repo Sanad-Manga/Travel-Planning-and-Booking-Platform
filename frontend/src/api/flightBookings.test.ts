@@ -1,13 +1,48 @@
 import { describe, expect, it, vi } from 'vitest';
-import { findFlightBookingInPages, flightBookingETicketPath, flightBookingKey, flightBookingsListKey } from './flightBookings';
+import {
+  findFlightBookingInPages,
+  flightBookingETicketPath,
+  flightBookingKey,
+  flightBookingSeatMapKey,
+  flightBookingSeatSelectionKey,
+  flightBookingsListKey,
+  selectFlightBookingSeat,
+} from './flightBookings';
+
+const apiMock = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/api', () => ({ api: (...args: unknown[]) => apiMock(...args) }));
 
 describe('flight booking API helpers', () => {
-  it('builds list, detail and e-ticket paths with URL-safe ids and query values', () => {
+  it('builds flight booking paths with URL-safe ids and query values', () => {
     expect(flightBookingsListKey({ group: 'UPCOMING', page: 2, limit: 10 })).toBe(
       '/api/flight-bookings?group=UPCOMING&page=2&limit=10',
     );
     expect(flightBookingKey('booking/one')).toBe('/api/flight-bookings/booking%2Fone');
     expect(flightBookingETicketPath('booking/one')).toBe('/api/flight-bookings/booking%2Fone/e-ticket');
+    expect(flightBookingSeatMapKey('booking/one', { flightId: 'flight /one' })).toBe(
+      '/api/flight-bookings/booking%2Fone/seat-map?flightId=flight+%2Fone',
+    );
+    expect(flightBookingSeatSelectionKey('booking/one')).toBe('/api/flight-bookings/booking%2Fone/seat');
+  });
+
+  it('patches a seat selection using the generated request body', async () => {
+    apiMock.mockResolvedValueOnce({
+      bookingId: 'booking-1',
+      seatSelections: [{ flightId: 'flight-1', passengerIndex: 1, seat: '4B' }],
+    });
+
+    await expect(selectFlightBookingSeat('booking-1', {
+      seat: '4B',
+      passengerIndex: 1,
+      flightId: 'flight-1',
+    })).resolves.toEqual({
+      bookingId: 'booking-1',
+      seatSelections: [{ flightId: 'flight-1', passengerIndex: 1, seat: '4B' }],
+    });
+    expect(apiMock).toHaveBeenCalledWith('/api/flight-bookings/booking-1/seat', {
+      method: 'PATCH',
+      body: { seat: '4B', passengerIndex: 1, flightId: 'flight-1' },
+    });
   });
 
   it('searches only the pages reported by the paginated endpoint', async () => {

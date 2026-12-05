@@ -15,6 +15,18 @@ vi.mock('@/api/useApi', () => ({ useApi: (...args: unknown[]) => useApiMock(...a
 
 const mutate = vi.fn();
 
+function mockConfirmedBookingApi(booking: typeof flightBookingSummary) {
+  useApiMock.mockImplementation((key: unknown) => ({
+    data: typeof key === 'string' && key.includes('/seat-map')
+      ? { bookingId: booking.id, flightId: 'flight-1', cabinClass: 'ECONOMY', seats: [] }
+      : booking,
+    error: undefined,
+    isLoading: false,
+    isValidating: false,
+    mutate,
+  }));
+}
+
 beforeEach(() => {
   useApiMock.mockReset();
   mutate.mockReset();
@@ -54,13 +66,7 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
   });
 
   it('shows a confirmed reference and only then offers the e-ticket PDF', () => {
-    useApiMock.mockReturnValue({
-      data: flightBookingSummary,
-      error: undefined,
-      isLoading: false,
-      isValidating: false,
-      mutate,
-    });
+    mockConfirmedBookingApi(flightBookingSummary);
 
     render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={flightBookingSummary} /></ConfirmProvider>);
 
@@ -74,17 +80,23 @@ describe('FlightBookingDetails (FLT-23 / FLT-25)', () => {
 
   it('does not offer an e-ticket for a confirmed legacy booking without a reference', () => {
     const legacy = { ...flightBookingSummary, bookingReference: undefined };
-    useApiMock.mockReturnValue({
-      data: legacy,
-      error: undefined,
-      isLoading: false,
-      isValidating: false,
-      mutate,
-    });
+    mockConfirmedBookingApi(legacy);
 
     render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={legacy} /></ConfirmProvider>);
 
     expect(screen.queryByRole('button', { name: 'Download e-ticket (PDF)' })).not.toBeInTheDocument();
+  });
+
+  it('shows selected seats with the passenger and flight in booking details', () => {
+    const booked = {
+      ...flightBookingSummary,
+      seatSelections: [{ flightId: 'flight-1', passengerIndex: 0, seat: '1A' }],
+    };
+    mockConfirmedBookingApi(booked);
+
+    render(<ConfirmProvider><FlightBookingDetails id="booking-1" initialBooking={booked} /></ConfirmProvider>);
+
+    expect(screen.getByText('Seat on ZT100: 1A')).toBeInTheDocument();
   });
 
   it('shows expired list data without offering payment', () => {
