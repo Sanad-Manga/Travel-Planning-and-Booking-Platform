@@ -12,6 +12,7 @@ import {
   ExchangeRateProvider,
   FetchedRates,
 } from '../fx/exchange-rate-provider';
+import { FxService } from '../fx';
 import { User } from '../users/schemas/user.schema';
 import { UsersService } from '../users/users.service';
 import { ActivitiesService } from './activities.service';
@@ -28,8 +29,10 @@ import { TransportCostsService } from './transport-costs.service';
  */
 class FixedExchangeRateProvider implements ExchangeRateProvider {
   calls = 0;
+  down = false;
   async fetchLatest(base: string): Promise<FetchedRates> {
     this.calls++;
+    if (this.down) throw new Error('FXRatesAPI is down');
     return {
       base,
       rateDate: new Date().toISOString().slice(0, 10),
@@ -545,6 +548,80 @@ describe('BudgetsService (ITN-14) with an isolated MongoDB', () => {
         await expect(budgets.summary(owner, id, 'ZZZ')).rejects.toMatchObject({
           status: 400,
           response: { details: [{ field: 'currency' }] },
+        });
+      });
+
+      describe('when the conversion is not possible', () => {
+        const unavailable = (currency: string) => ({
+          convertedUnavailable: true,
+          convertedUnavailableReason: `Exchange rates for a total in ${currency} are not available right now.`,
+        });
+        const fx = () => moduleRef.get(FxService);
+        const connection = () =>
+          moduleRef.get<Connection>(getConnectionToken());
+
+        afterEach(async () => {
+          jest.restoreAllMocks();
+          fxProvider.down = false;
+          // The failure backoff lives in memory: do not let it leak into the next test.
+          fx()['lastFailureAt'].clear();
+          await connection()
+            .collection('currencies')
+            .deleteMany({ code: 'GBP' });
+        });
+
+        it('keeps the totals and flags it when the API is down and no rate was ever cached', async () => {
+          const { id } = await filled();
+          await connection().collection('exchangeRates').deleteMany({});
+          fxProvider.down = true;
+          const summary = await budgets.summary(owner, id, 'EUR');
+          expect(summary).toMatchObject(unavailable('EUR'));
+          expect(summary.convertedTotal).toBeUndefined();
+          expect(summary.totals.map((t) => t.totalCents)).toEqual([
+            15700, 25000,
+          ]);
+        });
+
+        it('does the same when the target currency is missing from the rates', async () => {
+          const { id } = await filled();
+          await connection()
+            .collection('currencies')
+            .insertOne({ code: 'GBP' });
+          const summary = await budgets.summary(owner, id, 'GBP');
+          expect(summary).toMatchObject(unavailable('GBP'));
+          expect(summary.convertedTotal).toBeUndefined();
+          expect(summary.totals).toHaveLength(2);
+        });
+
+        it('does the same when the currency of a cost is missing from the rates', async () => {
+          const { id, first } = await withTwoDays();
+          await connection()
+            .collection('currencies')
+            .insertOne({ code: 'GBP' });
+          await budgets.create(owner, id, first.id, {
+            ...food(100),
+            currency: 'GBP',
+          });
+          const summary = await budgets.summary(owner, id, 'USD');
+          expect(summary).toMatchObject(unavailable('USD'));
+          expect(summary.totals).toMatchObject([
+            { currency: 'GBP', totalCents: 100 },
+          ]);
+        });
+
+        it('lets any other conversion error through', async () => {
+          const { id } = await filled();
+          jest.spyOn(fx(), 'convert').mockRejectedValueOnce(new Error('boom'));
+          await expect(budgets.summary(owner, id, 'EUR')).rejects.toThrow(
+            'boom',
+          );
+        });
+
+        it('sets no flag when the conversion works', async () => {
+          const { id } = await filled();
+          const summary = await budgets.summary(owner, id, 'EUR');
+          expect(summary).not.toHaveProperty('convertedUnavailable');
+          expect(summary.convertedTotal).toBeDefined();
         });
       });
 
