@@ -4846,7 +4846,7 @@
     },
     "/api/reviews/{id}/reply": {
       "post": {
-        "description": "Only the moderator of the reviewed hotel can reply. Sending a reply again replaces the previous one.",
+        "description": "Only the moderator of the reviewed hotel can reply, and each review accepts one reply only.",
         "operationId": "HotelReviewsController_reply",
         "parameters": [
           {
@@ -4911,6 +4911,16 @@
           },
           "404": {
             "description": "Review not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This review already has a reply",
             "content": {
               "application/json": {
                 "schema": {
@@ -16641,7 +16651,7 @@
             "type": "string",
             "maxLength": 1000,
             "example": "Thank you for staying with us! We hope to welcome you again soon.",
-            "description": "Leading and trailing whitespace is removed. Replaces any previous reply."
+            "description": "Leading and trailing whitespace is removed. A review can receive one reply only."
           }
         },
         "required": [

@@ -31,6 +31,7 @@ export type HotelDetailsQuery = QueryOf<'/api/hotels/{id}'>;
 export type HotelReview = Schema<'HotelReviewItemDto'>;
 export type HotelReviewsQuery = QueryOf<'/api/hotels/{id}/reviews'>;
 export type HotelReviewsResponse = ResponseOf<'/api/hotels/{id}/reviews'>;
+export type ReplyToHotelReviewRequest = BodyOf<'/api/reviews/{id}/reply', 'post'>;
 export type AvailableHotelRoom = Schema<'FreeRoomItemDto'>;
 export type AvailableHotelRoomsQuery = QueryOf<'/api/hotels/{id}/rooms/available'>;
 export type AvailableHotelRooms = ResponseOf<'/api/hotels/{id}/rooms/available'>;
@@ -78,6 +79,16 @@ export function getHotelReviews(
   signal?: AbortSignal,
 ): Promise<HotelReviewsResponse> {
   return api<HotelReviewsResponse>(hotelReviewsKey(id, query), { signal });
+}
+
+export function replyToHotelReview(
+  reviewId: string,
+  body: ReplyToHotelReviewRequest,
+): Promise<HotelReview> {
+  return api<HotelReview>(`/api/reviews/${encodeURIComponent(reviewId)}/reply`, {
+    method: 'POST',
+    body,
+  });
 }
 
 export function listAvailableHotelRooms(
