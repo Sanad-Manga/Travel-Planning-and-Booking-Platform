@@ -59,6 +59,29 @@ export class HotelBookingRefundDto {
  * `GET /api/hotel-bookings/:id`: the HTL-17 reservation (every field, type and status code unchanged) plus what HTL-20 adds on top:
  * the hotel, the guests, the group (Upcoming / Past / Cancelled), the refund of a cancelled reservation and the creation time.
  */
+/** HTL-23: the traveller's own review of this reservation, so the reservation page can show, edit or delete it. */
+export class HotelBookingReviewDto {
+  @ApiProperty({ example: '6730a1f2c3d4e5f607182970', description: 'Use as :id in PATCH and DELETE /api/reviews/:id.' })
+  id: string;
+
+  @ApiProperty({ minimum: 1, maximum: 5, example: 4 })
+  rating: number;
+
+  @ApiProperty({ example: 'Lovely view of the Nile.', description: 'Empty string when the traveller wrote no text.' })
+  comment: string;
+
+  @ApiProperty({ example: '2027-03-14T10:00:00.000Z' })
+  createdAt: string;
+}
+
+/** The review fields the details read loads (HotelReviewsService owns writing them). */
+export interface ReviewOfBooking {
+  _id: { toString(): string };
+  rating: number;
+  comment?: string | null;
+  createdAt?: Date;
+}
+
 export class HotelBookingDetailsDto extends HotelBookingResponseDto {
   @ApiProperty({
     type: HotelBookingHotelDetailsDto,
@@ -102,12 +125,22 @@ export class HotelBookingDetailsDto extends HotelBookingResponseDto {
   })
   createdAt: string;
 
+  @ApiProperty({
+    type: HotelBookingReviewDto,
+    nullable: true,
+    description:
+      'HTL-23: the traveller\'s review of this reservation (also when a moderator hid it), or null when there is none. ' +
+      'Only a COMPLETED reservation can have one.',
+  })
+  review: HotelBookingReviewDto | null;
+
   /** `refund` is what PAY-03 recorded for this reservation (RefundsService.getLatestForBooking), or null. */
   static of(
     booking: HotelBookingLean,
     hotel: HotelOfBooking,
     refund: RefundSummary | null,
     now: Date,
+    review: ReviewOfBooking | null = null,
   ): HotelBookingDetailsDto {
     return {
       ...HotelBookingResponseDto.from(booking),
@@ -128,6 +161,14 @@ export class HotelBookingDetailsDto extends HotelBookingResponseDto {
         ? { refundDueCents: booking.cancellationRefundCents }
         : {}),
       createdAt: booking.createdAt.toISOString(),
+      review: review
+        ? {
+            id: review._id.toString(),
+            rating: review.rating,
+            comment: review.comment ?? '',
+            createdAt: (review.createdAt ?? new Date(0)).toISOString(),
+          }
+        : null,
     };
   }
 }

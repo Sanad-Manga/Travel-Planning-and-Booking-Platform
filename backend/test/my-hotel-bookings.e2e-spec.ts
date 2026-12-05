@@ -600,6 +600,7 @@ describe('my hotel reservations (HTL-20) over HTTP', () => {
         group: 'UPCOMING',
         refund: null,
         createdAt: expect.any(String),
+        review: null, // HTL-23: only a completed stay can have a review
       });
       expect(JSON.stringify(response.body)).not.toContain(
         'pi_secret_reference',

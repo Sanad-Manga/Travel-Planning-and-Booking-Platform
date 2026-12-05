@@ -828,6 +828,35 @@ describe('hotel bookings (HTL-16) over HTTP', () => {
     });
   });
 
+  it('returns the owner their review on the reservation details, through create, edit, hide and delete (HTL-23)', async () => {
+    const stay = await completedStayFixture(day(-1));
+    const details = () => http().get(`/api/hotel-bookings/${stay.toHexString()}`).set('Cookie', travelerCookie).expect(200);
+
+    expect((await details()).body).toMatchObject({ status: BookingStatus.COMPLETED, review: null });
+
+    const created = await http()
+      .post(`/api/hotel-bookings/${stay.toHexString()}/review`)
+      .set('Cookie', travelerCookie)
+      .send({ rating: 4, comment: ' Lovely view ' })
+      .expect(201);
+    expect((await details()).body.review).toEqual({
+      id: created.body.id, rating: 4, comment: 'Lovely view', createdAt: expect.any(String),
+    });
+
+    await http().patch(`/api/reviews/${created.body.id}`).set('Cookie', travelerCookie).send({ rating: 2, comment: '' }).expect(200);
+    expect((await details()).body.review).toMatchObject({ id: created.body.id, rating: 2, comment: '' });
+
+    // A review hidden by moderation is still the author's own: they keep seeing it on their reservation.
+    await db.collection('hotelReviews').updateOne({ _id: new Types.ObjectId(created.body.id as string) }, { $set: { isHidden: true } });
+    expect((await details()).body.review).toMatchObject({ id: created.body.id });
+
+    // Another traveller never gets the reservation, so never its review either.
+    await http().get(`/api/hotel-bookings/${stay.toHexString()}`).set('Cookie', otherTravelerCookie).expect(404);
+
+    await http().delete(`/api/reviews/${created.body.id}`).set('Cookie', travelerCookie).expect(204);
+    expect((await details()).body.review).toBeNull();
+  });
+
   it('shows deactivated review authors as Deleted user and excludes hidden reviews', async () => {
     const stay = await completedStayFixture(day(-1), 1, otherTravelerId);
     const review = await http()
