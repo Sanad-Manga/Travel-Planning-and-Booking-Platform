@@ -12,6 +12,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Connection, Model, PipelineStage, Types } from 'mongoose';
 import {
+  assertHoldAllowed,
   AuthenticatedUser,
   BookingStatus,
   BookingType,
@@ -998,7 +999,7 @@ export class FlightBookingsService {
       message: booking.bookingReference
         ? `Your flight booking ${booking.bookingReference} has been cancelled.`
         : 'Your flight booking has been cancelled.',
-      link: `/flight-bookings/${booking._id.toString()}`,
+      link: `/bookings/flights/${booking._id.toString()}`,
     });
   }
 
@@ -1450,6 +1451,7 @@ export class FlightBookingsService {
     // Both legs and their seat counters commit together; any failed hold aborts the transaction.
     let booking: FlightBookingLean | undefined;
     await this.connection.transaction(async (session) => {
+      await assertHoldAllowed(this.connection, user.userId, now, session);
       const segments: FlightBookingSegment[] = [];
       let totalCents = 0;
       for (const [index, requested] of requestedSegments.entries()) {

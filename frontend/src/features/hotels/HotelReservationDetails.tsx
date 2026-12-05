@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Spinner } from '@/components/Spinner';
 import { StatusBadge } from '@/components/StatusBadge';
 import { toFriendlyError } from '@/lib/apiError';
+import { formatInZone } from '@/lib/formatInZone';
 import { formatMoney } from '@/lib/formatMoney';
 import { HotelReservationCancellation } from './HotelReservationCancellation';
 import styles from './hotel-reservations.module.css';
@@ -202,11 +203,11 @@ export function HotelReservationDetails({
           <dl className={styles.summary}>
             <div>
               <dt>Check-in</dt>
-              <dd><time dateTime={booking.checkIn}>{booking.checkIn}</time></dd>
+              <dd><time dateTime={booking.checkIn}>{formatInZone(booking.checkIn, 'UTC', { dateOnly: true })}</time></dd>
             </div>
             <div>
               <dt>Check-out</dt>
-              <dd><time dateTime={booking.checkOut}>{booking.checkOut}</time></dd>
+              <dd><time dateTime={booking.checkOut}>{formatInZone(booking.checkOut, 'UTC', { dateOnly: true })}</time></dd>
             </div>
             <div>
               <dt>Length</dt>
@@ -220,7 +221,6 @@ export function HotelReservationDetails({
           <div>
             <h3>{booking.hotel.name}</h3>
             {booking.hotel.address ? <p>{booking.hotel.address}</p> : null}
-            {booking.hotel.cityId ? <p>{booking.hotel.cityId}</p> : null}
             {booking.hotel.checkInTime ? <p>Hotel check-in time: {booking.hotel.checkInTime}</p> : null}
             {booking.hotel.checkOutTime ? <p>Hotel check-out time: {booking.hotel.checkOutTime}</p> : null}
           </div>
@@ -258,7 +258,7 @@ export function HotelReservationDetails({
             </div>
             <div>
               <dt>Created</dt>
-              <dd><time dateTime={booking.createdAt}>{booking.createdAt}</time></dd>
+              <dd><time dateTime={booking.createdAt}>{formatInZone(booking.createdAt, 'UTC', { showZone: true })}</time></dd>
             </div>
           </dl>
           {booking.refund ? (
