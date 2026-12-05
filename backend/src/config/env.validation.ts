@@ -28,6 +28,9 @@ export interface EnvVars {
   SMTP_USER?: string;
   SMTP_PASSWORD?: string;
   SMTP_FROM?: string;
+  /** GEN-01-B: optional. When set, email goes through Brevo's HTTPS API instead of SMTP; EMAIL_FROM is the verified sender. */
+  BREVO_API_KEY?: string;
+  EMAIL_FROM?: string;
   /** ACC-02 (G12): dev/demo only, optional and not validated at boot. Only the exact value "true" auto-verifies new accounts. */
   AUTO_VERIFY_EMAIL?: string;
 }
