@@ -2183,3 +2183,17 @@ textarea.field-input {
   display: grid;
   gap: var(--space-4);
 }
+
+/* Favourite heart (BON-02): pressed is tinted, and the heart fills, so colour is not the only sign */
+.favourite-button[aria-pressed='true'] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+.favourite-button[aria-busy='true'] {
+  opacity: var(--disabled-opacity);
+  cursor: progress;
+}
+.favourite-unavailable p {
+  margin: 0;
+}
