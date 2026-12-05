@@ -6370,3 +6370,12 @@ Prompt:
 Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
 How the output was used:
 Used the change after reading it. Checked with the hotel cancel tests.
+
+Date: 2026-12-05
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: BON-02 (SCRUM-153)
+Prompt:
+Implement SCRUM-153: a favourites page and a reusable heart button for hotels and public itineraries, using the existing favourites API and the theme tokens.
+How the output was used:
+Used the change after reading it, with fixes from an AI review (temporary password, failed list load, background 401). Checked with frontend tests, lint, tsc, build, and in a browser against the real backend with an in-memory MongoDB; the heart was pressed on a temporary page that is not committed.

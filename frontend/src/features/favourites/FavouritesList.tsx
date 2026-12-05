@@ -33,9 +33,9 @@ const columns: TableColumn<Favourite>[] = [
       favourite.available ? (
         <Link href={`${KINDS[favourite.type].path}/${favourite.itemId}`}>{nameOf(favourite)}</Link>
       ) : (
-        <div>
+        <div className="favourite-unavailable">
           <p>{nameOf(favourite)}</p>
-          <p className="field-hint">It is no longer public or bookable. You can remove it from your list.</p>
+          <p className="field-hint">No longer available. You can remove it from your list.</p>
         </div>
       ),
   },
