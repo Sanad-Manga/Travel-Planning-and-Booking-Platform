@@ -155,4 +155,25 @@ describe('FlightBookingCancellation (FLT-26)', () => {
     expect(requestBody(2)).toEqual({ confirm: true, expectedRefundAmountCents: 24000 });
     expect(onCancelled).toHaveBeenCalledWith(flightBookingCancellationResult);
   });
+
+  it('still offers the refund retry after a reload, with the recorded amount', async () => {
+    fetchMock.mockImplementation(() => response(flightBookingCancellationResult));
+    const user = userEvent.setup();
+    render(
+      <ConfirmProvider>
+        <FlightBookingCancellationPanel
+          id="booking-1"
+          bookingStatus="CANCELLED"
+          refundDueCents={12750}
+          onCancelled={vi.fn()}
+          onCancellationPendingRefund={vi.fn()}
+        />
+      </ConfirmProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Retry refund' }));
+
+    expect(await screen.findByText('Flight booking cancelled')).toBeInTheDocument();
+    expect(requestBody(0)).toEqual({ confirm: true, expectedRefundAmountCents: 12750 });
+  });
 });

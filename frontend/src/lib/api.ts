@@ -113,7 +113,10 @@ let refreshing: Promise<boolean> | null = null;
 
 function refreshSession(): Promise<boolean> {
   if (!refreshing) {
-    refreshing = fetch('/api/auth/refresh', { method: 'POST', credentials: 'include', headers: { Accept: 'application/json' } })
+    const request = () => fetch('/api/auth/refresh', { method: 'POST', credentials: 'include', headers: { Accept: 'application/json' } });
+    // Tabs share the cookie, so they must take turns: a second tab then sends the already rotated token.
+    const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+    refreshing = (locks ? (locks.request('auth-refresh', request) as unknown as Promise<Response>) : request())
       .then((response) => response.ok)
       .catch(() => false)
       .finally(() => {

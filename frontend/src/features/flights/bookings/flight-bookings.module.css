@@ -118,6 +118,108 @@
   justify-self: start;
 }
 
+.seatFlights {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.seatFlight {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.seatFlightHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.seatFlightHeader h3 {
+  margin: 0;
+}
+
+.seatLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seatLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.seatLegendSwatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.seatGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, 28rem);
+}
+
+.seat {
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.seatFree {
+  background: var(--surface);
+  color: var(--text);
+}
+
+button.seatFree {
+  cursor: pointer;
+}
+
+.seatTaken {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+button.seatTaken {
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.seatYours {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success-text);
+}
+
+.seatSuccess {
+  margin: 0;
+  color: var(--success-text);
+}
+
+.seatAssignment {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
 .passenger {
   display: grid;
   gap: var(--space-2);

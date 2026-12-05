@@ -21,11 +21,18 @@ export type FlightBookingGroup = FlightBookingListItem['group'];
 export type FlightBookingDetails = ResponseOf<'/api/flight-bookings/{id}'>;
 export type FlightBookingCancellationBody = BodyOf<'/api/flight-bookings/{id}/cancel', 'post'>;
 export type FlightBookingCancellation = ResponseOf<'/api/flight-bookings/{id}/cancel', 'post'>;
+export type FlightBookingSeatMapQuery = QueryOf<'/api/flight-bookings/{id}/seat-map'>;
+export type FlightBookingSeatMap = ResponseOf<'/api/flight-bookings/{id}/seat-map'>;
+export type FlightBookingSeatSelectionBody = BodyOf<'/api/flight-bookings/{id}/seat', 'patch'>;
+export type FlightBookingSeatSelection = ResponseOf<'/api/flight-bookings/{id}/seat', 'patch'>;
 
 export const flightBookingsListKey = (query?: FlightBookingsQuery) => withQuery('/api/flight-bookings', query);
 export const flightBookingKey = (id: string) => `/api/flight-bookings/${encodeURIComponent(id)}`;
 export const flightBookingETicketPath = (id: string) => `${flightBookingKey(id)}/e-ticket`;
 export const flightBookingCancellationKey = (id: string) => `${flightBookingKey(id)}/cancel`;
+export const flightBookingSeatMapKey = (id: string, query: FlightBookingSeatMapQuery = {}) =>
+  withQuery(`${flightBookingKey(id)}/seat-map`, query);
+export const flightBookingSeatSelectionKey = (id: string) => `${flightBookingKey(id)}/seat`;
 
 export function listFlightBookings(query: FlightBookingsQuery = {}): Promise<FlightBookingsPage> {
   return api<FlightBookingsPage>(flightBookingsListKey(query));
@@ -46,6 +53,13 @@ export function cancelFlightBooking(
 ): Promise<FlightBookingCancellation> {
   const body: FlightBookingCancellationBody = { confirm: true, expectedRefundAmountCents };
   return api<FlightBookingCancellation>(flightBookingCancellationKey(id), { method: 'POST', body });
+}
+
+export function selectFlightBookingSeat(
+  id: string,
+  body: FlightBookingSeatSelectionBody,
+): Promise<FlightBookingSeatSelection> {
+  return api<FlightBookingSeatSelection>(flightBookingSeatSelectionKey(id), { method: 'PATCH', body });
 }
 
 /** Search a traveler's paginated list only when the direct detail endpoint says the booking is closed. */

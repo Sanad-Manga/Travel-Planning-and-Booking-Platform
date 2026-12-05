@@ -44,7 +44,13 @@ describe('role home pages (ACC-04)', () => {
     auth = { user: { id: 'u', role }, loading: false };
     render(<Page />);
     expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
-    expect(screen.getByText(/coming soon/i)).toBeInTheDocument();
+    // My bookings is a real page now: it links to both kinds of booking instead of saying "coming soon".
+    if (name === 'My bookings') {
+      expect(screen.getByRole('link', { name: 'View flight bookings' })).toHaveAttribute('href', '/bookings/flights');
+      expect(screen.getByRole('link', { name: 'View hotel reservations' })).toHaveAttribute('href', '/bookings/hotels');
+    } else {
+      expect(screen.getByText(/coming soon/i)).toBeInTheDocument();
+    }
   });
 
   it.each(pages)('%s hides the page from a guest', (name, Page) => {

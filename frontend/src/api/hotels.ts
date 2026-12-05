@@ -100,8 +100,16 @@ export function updateHotelProfile(id: string, profile: HotelProfileUpdate, sign
   return api<HotelProfileUpdateResponse>(hotelProfileKey(id), { method: 'PATCH', body: profile, signal });
 }
 
+export type HotelPoliciesUpdate = BodyOf<'/api/hotels/{id}/policies', 'put'>;
+export type HotelPolicies = ResponseOf<'/api/hotels/{id}/policies', 'put'>;
+
+/** HTL-09 / HTL-10: send any subset of the times and tiers; a field not sent keeps its stored value. */
+export function updateHotelPolicies(id: string, policies: HotelPoliciesUpdate, signal?: AbortSignal): Promise<HotelPolicies> {
+  return api<HotelPolicies>(`${hotelPath(id)}/policies`, { method: 'PUT', body: policies, signal });
+}
+
 export type CreateHotelBody = BodyOf<'/api/hotels', 'post'>;
 
 export function createHotel(body: CreateHotelBody): Promise<ResponseOf<'/api/hotels', 'post'>> {
-  return api('/api/hotels', { method: 'POST', body, retryOn401: false });
+  return api('/api/hotels', { method: 'POST', body });
 }

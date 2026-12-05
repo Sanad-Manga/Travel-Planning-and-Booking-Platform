@@ -6241,3 +6241,114 @@ How the output was used:
 Tests written first and watched fail. Added /explore (a static page with a client search by keyword, country, city and fewest or most days; the address holds the search; paginated, with loading, error with Retry and empty states) and /explore/[id] (ISR, revalidate 60, no cookies sent, page title, description and sharing data, a not-found page for private, hidden or unknown trips) showing the author, the original author of a clone, the days with activities and photos, and the budget per currency. Clone sends a guest to log in and back; a traveller gets a private copy and is taken to it; other roles are not offered it. My itinerary list now links to Explore. Known limits: a trip made private can still be served once from the cache to the next visitor after the minute has passed, and the shared header has no Explore link.
 Verification: npm run lint, typecheck, test and build run in frontend/; the build marks /explore/[id] as statically generated, and a production server answered MISS then HIT with s-maxage=60, and 404 for an unknown and a malformed id. Checked in a browser against the real backend on a throwaway in-memory database (not Atlas): keyword search, detail, guest sent to log in and back, clone (private, credited, activities copied), and at 375 px no horizontal scroll and no control under 44 px. Not checked in the browser: country and city filters, pagination and the error state (unit tests cover pagination, the error state and the filters sent to the backend).
 Re-check before the PR (2026-12-04): rebased on develop. Found that the cached /explore/[id] page could still show a trip after it was made private, against ITN-20 (private removes it at once); this replaces the first known limit above. Added a server action, test first, that drops that cached page when the owner changes visibility or deletes the trip. Lint, typecheck and build pass; 1359 of 1361 tests pass, and the 2 failures are in src/lib/api.test.ts (untouched, local Node 24; CI uses Node 22). Checked on a production build against the real backend on a throwaway in-memory database: country and city filters, pagination, empty and error states, a cached page answering 404 right after make private and after delete, and 375 px with no horizontal scroll.
+Student: Abdulrahman Mohamad
+Tool: Copilot SDK (VS Code)
+Related Requirement: FLT-28 (SCRUM-169)
+Prompt:
+Implement FLT-28 for SCRUM-169 after the mandatory tickets are merged: on confirmed traveler flight-booking details, show the seat map from GET /flight-bookings/:id/seat-map and allow choosing/changing a seat with PATCH /flight-bookings/:id/seat. Use generated API types, show free/taken/this-booking seats, let the traveler select an eligible passenger and flight leg, exclude infants, report backend errors such as a seat being taken, update the booking UI after success, cover loading/error/empty states, test and check phone width, update AI_PROMPTS.txt, commit and push.
+How the output was used:
+Added generated-type seat-map and PATCH helpers and a seat-selection panel on confirmed booking details. Each leg loads its own map; travelers can choose a passenger and free seat, move an existing selection, and see selected seats beside the passenger details. Taken and already-assigned seats are disabled; a stale selection race surfaces the backend conflict message and allows refreshing the map. Infants are excluded from seat selection. No backend changes.
+Verification: full frontend suite passed (1,329 tests across 160 files); npm run typecheck, npm run lint and npm run build passed. At a configured 375px viewport, a temporary local API mock verified selecting/changing a seat, the server's 409 taken-seat message, and no horizontal overflow (the browser reported 360px client and content widths). No live backend/Swagger call, real booking, or real seat claim was used.
+Date: 2026-12-04
+Student: Ziad Mohamed
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BON-01 (SCRUM-160)
+Prompt:
+Finish the whole sprint without waiting for merges: SCRUM-160, the admin analytics page at /admin/analytics using GET /admin/analytics, with period and provider filters, amounts through the money helper, and empty and error states. Tests first and small.
+How the output was used:
+Tests written first (default period is this UTC month to today; totals and per-provider rows with revenue per currency through formatMoney; a missing provider shows "Unknown provider"; a new period asks again; a backwards period shows an error and sends nothing; the provider filter narrows the table; empty and error states). Added app/admin/analytics (page with RequireRole, AnalyticsClient with useApi, DataTable, TextField and the existing bookingDateErrors check, a CSS module with theme tokens only) and turned the Analytics entry in the admin menu from "Coming soon" into a link. The endpoint returns every provider, so the provider filter works on the returned rows. One test first failed because Intl puts a no-break space after the currency code; the test now normalises it. The live check was skipped: the page needs an admin login and the only admin is the shared team account.
+Date: 2026-12-04
+Student: Ziad Mohamed
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ACC-12 (SCRUM-149)
+Prompt:
+Start SCRUM-149: a "Deactivate my account" section on /account. Confirmation dialog before DELETE /users/me, the blocked-by-upcoming-bookings error in plain words, and the user signed out after success. Only travellers should see it (GitHub issue #225). Tests first and small; check against the real backend at phone width.
+How the output was used:
+Tests written first (Cancel sends nothing; confirming sends { confirm: true }, shows a toast and goes home; a 409 shows the backend reason plus "Your account is still active." and keeps the session; admins and both moderator roles never see it). Added features/account/DeactivateAccount.tsx (shared confirm dialog with onConfirm, Alert for failures) as a third Card on /account for role USER only. The live check found a bug: clearing the user before leaving /account made RequireAuth send them to /login?returnTo=/account; the local session is now cleared when the section unmounts, after the move home, and a test covers it. Checked on the real backend at 375 px (light and dark) with throwaway accounts: the dialog, the deactivation, landing on / signed out, and login refused afterwards. Not checked live: the 409 case (needs an upcoming confirmed booking) and the hidden section for moderators; both covered by unit tests.
+
+Date: 2026-12-04
+Student: Abdelrahman ElGabarty
+Tool: Claude Code (Claude Haiku 5.5)
+Related Requirement: HTL-09, HTL-10 (SCRUM-207)
+Prompt:
+Build the hotel moderator policies page at /hotel/policies (SCRUM-207). A moderator edits the standard check-in and check-out times (HH:mm) and the cancellation tiers (unique whole-day thresholds >= 0, refund 0-100%), saved through PUT /hotels/:id/policies. Reuse the existing hotel moderator layout and TierEditor, match the backend validation, show backend field errors on the matching field, and use only the Harbor x Linen theme tokens. The backend contract already exists on develop and must not change.
+How the output was used:
+Added app/hotel/policies/page.tsx, which loads the moderator's hotel server-side, and HotelPoliciesClient with two cards: HotelCheckTimesForm (react-hook-form and zod, the same time rule as the backend) and HotelCancellationTiersForm (TierEditor with event "check-in", plus a confirmation before saving an empty list). Each form sends only its own fields, so saving one never changes the other. Added updateHotelPolicies to api/hotels.ts. Removed the old "policies" placeholder from the [section] route. Times and tiers come from the existing profile data, and the cache is updated after each save.
+Verification: scoped vitest passed (12 tests across 3 files, including the new policy tests and the hotel page and navigation tests); npx tsc --noEmit clean; npm run lint clean. Not verified in this entry: a production build run locally, and a browser check against the real backend at 375 px and 320 px in light and dark. Both are listed in the PR.
+
+Date: 2026-12-04
+Student: Abdelrahman ElGabarty
+Tool: Claude (Claude Code, Sonnet 5.5)
+Related Requirement: ITN-18 (SCRUM-184)
+Prompt:
+Build SCRUM-184 (ITN-18) in the frontend: show the itinerary budget converted to the user's currency with the rate date, and fall back to original amounts with a note when rates are unavailable. Stop and report if the backend response cannot carry this. Follow-up (approved after the gap was reported): make a narrow backend change so a conversion failure no longer fails the whole budget summary. Later rules: run tests serially, one heavy process at a time, on a machine with limited memory.
+How the output was used:
+Added a "Converted total" card with the exchange rate date to the budget tab, hidden when every cost is already in the target currency. In BudgetsService.summary, caught only ServiceUnavailableException around the conversion and answered the totals with convertedUnavailable and convertedUnavailableReason (added to the DTO and, by hand, to the frontend schema.d.ts). The tab shows that reason as a warning with a Try again button above the original-currency totals. fx.service.ts was not changed.
+Verification: budgets.service.spec.ts and the fx specs passed serially (41 tests); ItineraryBudget.test.tsx passed (32 tests) and the itinerary frontend folders passed (142 tests) before the fallback was added. Frontend and backend typecheck passed, lint passed on the changed files, backend build passed; frontend build passed before the fallback was added. One browser pass against the built backend on an in-memory MongoDB with seeded rates: converted total at 375px light, fallback note at 320px dark, Try again back to the converted total at 320px light, no horizontal overflow. A read-only subagent review found no critical or important bugs; its retry-hint wording point was fixed. Full test suites were left to CI. The real FX API was not called.
+Date: 2026-12-04
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: GEN (audit of develop, should-fix: dependency advisories)
+Prompt:
+Upgrade the production dependencies that npm audit rates as vulnerable (multer, mongoose) and retest everything.
+How the output was used:
+Used the upgrade. Checked with npm audit, build, lint, unit and end-to-end tests.
+Related Requirement: PAY-01 (audit of develop, should-fix)
+Prompt:
+Fix: reloading the checkout page after starting a payment leaves the booking unpayable until the hold ends.
+How the output was used:
+Used the change after reading it. Checked with unit tests using the fake Stripe gateway; not tried against real Stripe.
+Related Requirement: FLT-22, HTL-13, HTL-21, ACC-07 (audit of develop, should-fix)
+Prompt:
+Cap unpaid holds at 3 per user, block paying a flight booking that has no passengers, count hotel check-in and the cancellation cutoff in the hotel's local time, and let the password-reset rate limit see each visitor's address behind a proxy.
+How the output was used:
+Used the change after reading it. Checked with the backend unit and end-to-end tests; the proxy setting was not tried on a real host.
+Related Requirement: FLT-24, HTL-12, ADM-04, ACC-13 (audit of develop, should-fix)
+Prompt:
+Fix the small audit findings: round-trip wording on one-way cancel, "1 days", developer text on the home page, example pages in production, raw values on the hotel reservation page, doubled currency, confusing validation messages.
+How the output was used:
+Used the change after reading it. Checked with the frontend and backend tests, lint and build.
+Related Requirement: ACC-04, FLT-29 (audit of develop, should-fix)
+Prompt:
+Fix the audit findings: admin and create-provider actions send an idle user to login, two tabs renewing at once log one out, the roster CSV link fails after the session expires, and roster seat counts miss cabins not on the current page.
+How the output was used:
+Used the change after reading it. Checked with the frontend tests, lint and build; not tried in two real tabs.
+Related Requirement: FLT-08, FLT-09 (audit of develop, item 5)
+Prompt:
+Fix the audit finding: the airline policies page shows saved tiers and baggage as empty, so saving can wipe them.
+How the output was used:
+Used the change after reading it: a new moderator-only GET returns the stored policies and the forms start from them. Checked with unit, end-to-end and frontend tests.
+Related Requirement: GEN-01, ACC-04 (audit of develop, items 3 and 4)
+Prompt:
+Fix the audit findings: notification Open links give 404, hotel reservations cannot be reached from the menu and /bookings says flight bookings are coming soon.
+How the output was used:
+Used the change after reading it: new notifications link to the real pages, old ones are redirected, My bookings opens a page linking to both. Checked with unit, end-to-end and frontend tests.
+Related Requirement: HTL-16 (audit of develop, item 2)
+Prompt:
+Fix the audit finding: a hotel room whose hold expired can be held by someone else while a late payment still confirms the first booking.
+How the output was used:
+Used the change after reading it: a late payment confirms only if every room is still free, otherwise the reservation expires and the existing payment path refunds it. Checked with end-to-end tests; Stripe itself was not exercised.
+Related Requirement: HTL-21, FLT-26 (audit of develop, items 1 and 6)
+Prompt:
+Fix the audit findings: a failed refund cannot be retried after a page reload (flight and hotel), and hotel cancel does not send the previewed refund amount.
+How the output was used:
+Used the change after reading it: both reads report refundDueCents, the cancellation panels start in the retry state, and hotel cancel refuses with 409 when the amount changed. Checked with unit, end-to-end and frontend tests; Stripe itself was not exercised.
+
+Date: 2026-12-04
+Student: Ahmed Sanad
+Tool: Claude Code (Sonnet 5.5)
+Related Requirement: FLT-08, FLT-09 (review of PR 282)
+Prompt:
+Review comment: on a second visit the policy forms start from cached values, so saving can overwrite newer data.
+How the output was used:
+Used the change after reading it. Checked with a new test for the second visit.
+Related Requirement: HTL-16, PAY-01 (review of PR 280)
+Prompt:
+Review comment: when the expiry sweep finds the payment succeeded but the booking is refused, the money is never refunded.
+How the output was used:
+Used the change after reading it. Checked with unit and end-to-end tests with a faked Stripe; not tried against real Stripe.
+Related Requirement: HTL-21 (review of PR 279)
+Prompt:
+Review comments: the hotel cancel 409 shows the raw server text, and Swagger marks the optional cancel body as required.
+How the output was used:
+Used the change after reading it. Checked with the hotel cancel tests.

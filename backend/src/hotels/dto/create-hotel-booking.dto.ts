@@ -40,7 +40,7 @@ export class CreateHotelBookingDto {
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(HOTEL_SEARCH_MAX_ROOMS)
-  @ArrayUnique((room: HotelBookingRoomDto) => room.roomId)
+  @ArrayUnique((room: HotelBookingRoomDto) => room.roomId, { message: 'The same room is listed more than once' })
   @ValidateNested({ each: true })
   @Type(() => HotelBookingRoomDto)
   rooms: HotelBookingRoomDto[];
