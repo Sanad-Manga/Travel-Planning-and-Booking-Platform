@@ -73,7 +73,7 @@ The frontend runs on Vercel. The API runs on a separate host that keeps one Node
 - Generate a public domain under the service's networking settings; that is `<api-host>`.
 - The seed scripts read `backend/.env`, so run `npm run seed` and `npm run seed:admin` from a local checkout pointed at the same database.
 - Environment variables: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `NODE_ENV=production`, `FRONTEND_URL` (the Vercel URL), `STRIPE_SECRET_KEY` (test key), `STRIPE_WEBHOOK_SECRET`, `UPLOAD_STORAGE_ROOT` (a folder on the persistent disk), `TRUST_PROXY_HOPS` (number of proxies in front of the API, so the password-reset limit counts each visitor separately), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and as needed `FX_API_KEY`, `PLATFORM_CURRENCY`, `HOLD_MINUTES`.
-- Email needs a real SMTP account: with `NODE_ENV=production` and no `SMTP_HOST` no email is sent, so new travelers get no verification link (and cannot book) and moderators get no invitation.
+- Email needs a real SMTP account: with `NODE_ENV=production` and no `SMTP_HOST` no email is sent, so new travelers get no verification link (and cannot book) and moderators get no invitation. Railway allows outbound SMTP only on its Pro plan and above ([outbound networking](https://docs.railway.com/networking/outbound-networking)): on Free, Trial and Hobby the email is not delivered even with `SMTP_*` set. After upgrading, redeploy the service.
 - Leave `COOKIE_SECURE` unset. Set `PORT` only if the host does not set it.
 - Atlas Network Access must allow the host.
 - In the Stripe dashboard (test mode) add the webhook `https://<api-host>/api/payments/webhook` and copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
