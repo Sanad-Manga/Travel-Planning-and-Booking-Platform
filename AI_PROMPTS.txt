@@ -6235,6 +6235,14 @@ Implemented the typed flight-roster API helper, server-loaded `/airline/flights/
 Date: 2026-12-04
 Student: Ziad Mohamed
 Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: BON-01 (SCRUM-160)
+Prompt:
+Finish the whole sprint without waiting for merges: SCRUM-160, the admin analytics page at /admin/analytics using GET /admin/analytics, with period and provider filters, amounts through the money helper, and empty and error states. Tests first and small.
+How the output was used:
+Tests written first (default period is this UTC month to today; totals and per-provider rows with revenue per currency through formatMoney; a missing provider shows "Unknown provider"; a new period asks again; a backwards period shows an error and sends nothing; the provider filter narrows the table; empty and error states). Added app/admin/analytics (page with RequireRole, AnalyticsClient with useApi, DataTable, TextField and the existing bookingDateErrors check, a CSS module with theme tokens only) and turned the Analytics entry in the admin menu from "Coming soon" into a link. The endpoint returns every provider, so the provider filter works on the returned rows. One test first failed because Intl puts a no-break space after the currency code; the test now normalises it. The live check was skipped: the page needs an admin login and the only admin is the shared team account.
+Date: 2026-12-04
+Student: Ziad Mohamed
+Tool: Claude Code (Claude Opus 5.5)
 Related Requirement: ACC-12 (SCRUM-149)
 Prompt:
 Start SCRUM-149: a "Deactivate my account" section on /account. Confirmation dialog before DELETE /users/me, the blocked-by-upcoming-bookings error in plain words, and the user signed out after success. Only travellers should see it (GitHub issue #225). Tests first and small; check against the real backend at phone width.
