@@ -8,19 +8,19 @@ export type PasswordReset = ResponseOf<'/api/admin/users/{id}/reset-password', '
 
 export function suspendAccount(id: string) {
   return api<ResponseOf<'/api/admin/accounts/{id}/suspend', 'patch'>>(
-    `${adminAccountsPath}/${encodeURIComponent(id)}/suspend`, { method: 'PATCH', retryOn401: false },
+    `${adminAccountsPath}/${encodeURIComponent(id)}/suspend`, { method: 'PATCH' },
   );
 }
 
 export function reactivateAccount(id: string) {
   return api<ResponseOf<'/api/admin/accounts/{id}/reactivate', 'patch'>>(
-    `${adminAccountsPath}/${encodeURIComponent(id)}/reactivate`, { method: 'PATCH', retryOn401: false },
+    `${adminAccountsPath}/${encodeURIComponent(id)}/reactivate`, { method: 'PATCH' },
   );
 }
 
 export function resetAccountPassword(id: string) {
   return api<PasswordReset>(`/api/admin/users/${encodeURIComponent(id)}/reset-password`, {
-    method: 'POST', retryOn401: false,
+    method: 'POST',
   });
 }
 
@@ -31,7 +31,7 @@ export type CreateModeratorBody = BodyOf<'/api/admin/moderators', 'post'>;
 export type CreatedModerator = ResponseOf<'/api/admin/moderators', 'post'>;
 
 export function createModerator(body: CreateModeratorBody): Promise<CreatedModerator> {
-  return api('/api/admin/moderators', { method: 'POST', body, retryOn401: false });
+  return api('/api/admin/moderators', { method: 'POST', body });
 }
 
 export const adminBookingsPath = '/api/admin/bookings';
@@ -40,9 +40,9 @@ export type BookingFilters = Pick<QueryOf<typeof adminBookingsPath>, 'type' | 's
 export type ProviderType = ProviderQuery['type'];
 
 export function deactivateProvider(type: ProviderType, id: string): Promise<ResponseOf<'/api/admin/providers/{type}/{id}/deactivate', 'patch'>> {
-  return api(`${adminProvidersPath}/${type}/${encodeURIComponent(id)}/deactivate`, { method: 'PATCH', retryOn401: false });
+  return api(`${adminProvidersPath}/${type}/${encodeURIComponent(id)}/deactivate`, { method: 'PATCH' });
 }
 
 export function reactivateProvider(type: ProviderType, id: string): Promise<ResponseOf<'/api/admin/providers/{type}/{id}/reactivate', 'patch'>> {
-  return api(`${adminProvidersPath}/${type}/${encodeURIComponent(id)}/reactivate`, { method: 'PATCH', retryOn401: false });
+  return api(`${adminProvidersPath}/${type}/${encodeURIComponent(id)}/reactivate`, { method: 'PATCH' });
 }

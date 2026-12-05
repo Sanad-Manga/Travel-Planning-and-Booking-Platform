@@ -2,6 +2,10 @@ import { checkInInstant, daysUntil } from './hotel-cancellation.rules';
 
 describe('hotel cancellation rules (HTL-21)', () => {
   describe('checkInInstant', () => {
+    it("reads the check-in time in the hotel's zone", () => {
+      expect(checkInInstant('2027-03-10', '15:00', 'Africa/Cairo').toISOString()).toBe('2027-03-10T13:00:00.000Z');
+    });
+
     it("is the check-in date at the hotel's check-in time, in UTC", () => {
       expect(checkInInstant('2027-03-10', '15:30').toISOString()).toBe('2027-03-10T15:30:00.000Z');
     });

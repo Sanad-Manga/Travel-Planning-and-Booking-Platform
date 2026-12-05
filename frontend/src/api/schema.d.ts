@@ -881,7 +881,7 @@ export interface paths {
         };
         /**
          * Refund preview before cancelling a hotel reservation (HTL-21)
-         * @description Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, counted from now to the check-in moment (UTC, the check-in date at the hotel check-in time). Nothing is changed. Only a CONFIRMED reservation before check-in can be cancelled.
+         * @description Shows what cancelling the reservation would refund right now: the hotel cancellation tiers (HTL-10) applied to the full total, counted from now to the check-in moment (the check-in date at the hotel check-in time, in the hotel city’s time zone). Nothing is changed. Only a CONFIRMED reservation before check-in can be cancelled.
          */
         get: operations["HotelBookingCancellationController_preview"];
         put?: never;
@@ -1118,6 +1118,23 @@ export interface paths {
         head?: never;
         /** Edit my airline's name or code (airline moderator of that airline only) - FLT-01 */
         patch: operations["AirlinesController_update"];
+        trace?: never;
+    };
+    "/api/airlines/{id}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read my airline baggage and cancellation policies (moderator of that airline only) - FLT-08, FLT-09 */
+        get: operations["AirlinesController_getPolicies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/airlines/{id}/baggage-policy": {
@@ -1736,7 +1753,7 @@ export interface paths {
         };
         /**
          * Total budget of my itinerary by category and by day, per currency: budget entries, activity costs and intercity transport - ITN-14/ITN-18
-         * @description Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18).
+         * @description Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18). Without a usable rate it answers the totals with convertedUnavailable instead of convertedTotal.
          */
         get: operations["ItineraryItemsController_budgetSummary"];
         put?: never;
@@ -3561,7 +3578,7 @@ export interface components {
             /** @example 2027-03-10 */
             checkIn: string;
             /**
-             * @description The moment the stay starts (UTC): the check-in date at the hotel check-in time, or 00:00 when the hotel set none. Cancelling is only possible before it.
+             * @description The moment the stay starts, as a UTC timestamp: the check-in date at the hotel check-in time (00:00 when the hotel set none) in the hotel city’s time zone. Cancelling is only possible before it.
              * @example 2027-03-10T15:00:00.000Z
              */
             checkInAt: string;
@@ -3957,6 +3974,24 @@ export interface components {
             /** @example 2026-11-04T10:00:00.000Z */
             updatedAt: string;
         };
+        AirlineCancellationTierDto: {
+            /**
+             * @description Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.
+             * @example 7
+             */
+            daysBeforeThreshold: number;
+            /**
+             * @description Share of the booking total that is refunded, 0-100.
+             * @example 50
+             */
+            refundPercent: number;
+        };
+        AirlinePoliciesResponseDto: {
+            /** @description null while no baggage policy was ever saved */
+            baggagePolicy: components["schemas"]["BaggagePolicyResponseDto"] | null;
+            /** @description Largest threshold first; [] = no refunds */
+            cancellationTiers: components["schemas"]["AirlineCancellationTierDto"][];
+        };
         UpdateAirlineDto: {
             /** @example EgyptAir */
             name?: string;
@@ -3977,18 +4012,6 @@ export interface components {
              * @example 2
              */
             maxExtraBags: number;
-        };
-        AirlineCancellationTierDto: {
-            /**
-             * @description Cancelling at least this many whole days before departure earns this tier. 0 = up to the departure day. Unique within the airline.
-             * @example 7
-             */
-            daysBeforeThreshold: number;
-            /**
-             * @description Share of the booking total that is refunded, 0-100.
-             * @example 50
-             */
-            refundPercent: number;
         };
         SetCancellationPolicyDto: {
             /**
@@ -5142,6 +5165,16 @@ export interface components {
             totals: components["schemas"]["BudgetCurrencyTotalDto"][];
             /** @description ITN-18: the grand total converted into the requested (or caller's preferred) currency. */
             convertedTotal?: components["schemas"]["ConvertedBudgetTotalDto"];
+            /**
+             * @description ITN-18: present (true) when there is no usable exchange rate, so `convertedTotal` is left out. The totals per currency are still complete.
+             * @example true
+             */
+            convertedUnavailable?: boolean;
+            /**
+             * @description ITN-18: why there is no converted total. Sent with `convertedUnavailable`.
+             * @example Exchange rates for a total in EUR are not available right now.
+             */
+            convertedUnavailableReason?: string;
         };
         ClonedFromDto: {
             /**
@@ -6138,7 +6171,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Not awaiting payment, hold expired, policies not accepted, a payment is already in flight, or that booking type is not supported yet */
+            /** @description Not awaiting payment, hold expired, policies not accepted, a payment is in flight that cannot be resumed (Stripe is processing it, it succeeded, the amount changed or Stripe cannot be asked), or that booking type is not supported yet */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10198,6 +10231,63 @@ export interface operations {
             };
             /** @description Another airline already uses this code */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AirlinesController_getPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AirlinePoliciesResponseDto"];
+                };
+            };
+            /** @description id is not a valid id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Caller is not a moderator of this airline */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description No such airline */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

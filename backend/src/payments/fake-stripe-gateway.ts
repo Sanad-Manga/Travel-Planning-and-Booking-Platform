@@ -41,7 +41,8 @@ export class FakeStripeGateway implements StripeGateway {
   }
 
   async retrievePaymentIntent(id: string): Promise<RetrievedIntent> {
-    return { status: this.intents.get(id)?.status ?? 'canceled' };
+    const intent = this.intents.get(id);
+    return intent ? { status: intent.status, clientSecret: `${id}_secret` } : { status: 'canceled' };
   }
 
   /** Test helper: move a fake PaymentIntent to any Stripe status without a real API call. */

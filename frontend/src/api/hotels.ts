@@ -111,5 +111,5 @@ export function updateHotelPolicies(id: string, policies: HotelPoliciesUpdate, s
 export type CreateHotelBody = BodyOf<'/api/hotels', 'post'>;
 
 export function createHotel(body: CreateHotelBody): Promise<ResponseOf<'/api/hotels', 'post'>> {
-  return api('/api/hotels', { method: 'POST', body, retryOn401: false });
+  return api('/api/hotels', { method: 'POST', body });
 }
