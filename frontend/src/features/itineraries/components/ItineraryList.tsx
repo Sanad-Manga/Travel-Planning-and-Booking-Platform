@@ -71,11 +71,16 @@ export function ItineraryList() {
         title="My itineraries"
         description="Plan each trip day by day. Your most recently changed trip is first."
         action={
-          isEmpty ? undefined : (
-            <Link className="btn btn-primary" href="/itineraries/new">
-              New itinerary
+          <div className="row-actions">
+            {isEmpty ? null : (
+              <Link className="btn btn-primary" href="/itineraries/new">
+                New itinerary
+              </Link>
+            )}
+            <Link className="btn" href="/explore">
+              Explore public itineraries
             </Link>
-          )
+          </div>
         }
       />
       {isEmpty ? (
