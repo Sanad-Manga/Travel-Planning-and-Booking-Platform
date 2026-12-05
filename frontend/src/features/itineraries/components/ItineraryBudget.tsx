@@ -212,7 +212,7 @@ export function ItineraryBudget({ id }: { id: string }) {
               {summary ? 'Budget totals could not be refreshed, so they may be out of date.' : 'Budget totals could not be loaded.'}
             </Alert>
           ) : null}
-          <div className="budget-block">{summary ? <BudgetTotals summary={summary} /> : summaryError ? null : <Spinner label="Loading totals" />}</div>
+          <div className="budget-block">{summary ? <BudgetTotals summary={summary} onRetry={() => void reloadSummary()} /> : summaryError ? null : <Spinner label="Loading totals" />}</div>
 
           <section className="budget-block" aria-label="Budget entries">
             <h2 id={headingId('budget')} tabIndex={-1}>

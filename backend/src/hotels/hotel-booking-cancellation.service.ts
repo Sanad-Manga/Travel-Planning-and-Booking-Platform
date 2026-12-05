@@ -9,6 +9,8 @@ import { HotelBookingResponseDto } from './dto/hotel-booking-response.dto';
 import { HotelCancellationPreviewDto, HotelCancellationResultDto } from './dto/hotel-cancellation.dto';
 import { checkInInstant, daysUntil } from './hotel-cancellation.rules';
 import { HotelsService } from './hotels.service';
+import { ReferenceDataService } from '../reference-data/reference-data.service';
+import { Hotel } from './schemas/hotel.schema';
 import { HotelBooking, HotelBookingLean } from './schemas/hotel-booking.schema';
 
 /**
@@ -27,6 +29,8 @@ export class HotelBookingCancellationService {
     private readonly bookingLifecycle: BookingLifecycle,
     private readonly refunds: RefundsService,
     private readonly notifications: NotificationsService,
+    @InjectModel(Hotel.name) private readonly hotels: Model<Hotel>,
+    private readonly referenceData: ReferenceDataService,
   ) {}
 
   /** What cancelling would refund right now. Changes nothing. */
@@ -44,11 +48,17 @@ export class HotelBookingCancellationService {
    * fails, the reservation stays CANCELLED (its rooms are free) and the answer is 503; cancelling again completes the
    * refund with the recorded amount, whatever the tier would be by then.
    */
-  async cancel(user: AuthenticatedUser, id: string, now: Date = new Date()): Promise<HotelCancellationResultDto> {
+  async cancel(user: AuthenticatedUser, id: string, expectedRefundCents?: number, now: Date = new Date()): Promise<HotelCancellationResultDto> {
     const booking = await this.loadOwned(user, id);
     if (booking.status === BookingStatus.CANCELLED) return this.completeRefund(booking);
 
     const plan = await this.plan(booking, now);
+    if (expectedRefundCents !== undefined && expectedRefundCents !== plan.refundCents) {
+      throw new ConflictException({
+        message: `The refund amount is now ${plan.refundCents} cents; preview again and confirm the new amount`,
+        details: [{ field: 'expectedRefundAmountCents', message: 'expectedRefundAmountCents does not match the current refund' }],
+      });
+    }
 
     // Only while the reservation is still CONFIRMED: if another request got there first, nothing is recorded or refunded.
     const recorded = await this.bookings
@@ -79,7 +89,7 @@ export class HotelBookingCancellationService {
       message: booking.bookingReference
         ? `Your hotel reservation ${booking.bookingReference} has been cancelled.`
         : 'Your hotel reservation has been cancelled.',
-      link: `/hotel-bookings/${booking._id.toString()}`,
+      link: `/bookings/hotels/${booking._id.toString()}`,
     });
   }
 
@@ -145,13 +155,20 @@ export class HotelBookingCancellationService {
     return booking;
   }
 
+  /** A hotel has no zone of its own: use its city's airport. A city without one counts in UTC. */
+  private async timeZoneOf(hotelId: Types.ObjectId): Promise<string> {
+    const hotel = await this.hotels.findById(hotelId).select('cityId').lean<{ cityId: string }>().exec();
+    const airports = hotel ? await this.referenceData.listAirportsByCity(hotel.cityId) : [];
+    return airports[0]?.time_zone ?? 'UTC';
+  }
+
   private async plan(booking: HotelBookingLean, now: Date): Promise<HotelCancellationPreviewDto> {
     if (booking.status !== BookingStatus.CONFIRMED) {
       throw new ConflictException(`Only a CONFIRMED reservation can be cancelled; this one is ${booking.status}`);
     }
 
     const policies = await this.hotelsService.getPolicies(booking.hotelId.toString());
-    const startsAt = checkInInstant(booking.checkIn, policies.checkInTime);
+    const startsAt = checkInInstant(booking.checkIn, policies.checkInTime, await this.timeZoneOf(booking.hotelId));
     const daysBeforeCheckIn = daysUntil(startsAt, now);
     if (daysBeforeCheckIn <= 0) {
       throw new ConflictException('A reservation can only be cancelled before check-in; the check-in time has passed');

@@ -9,6 +9,7 @@ export interface CreatedIntent {
 
 export interface RetrievedIntent {
   status: string;
+  clientSecret?: string;
 }
 
 export interface CreatedRefund {
@@ -92,7 +93,7 @@ export class StripePaymentGateway implements StripeGateway {
 
   async retrievePaymentIntent(id: string): Promise<RetrievedIntent> {
     const intent = await this.getClient().paymentIntents.retrieve(id);
-    return { status: intent.status };
+    return { status: intent.status, clientSecret: intent.client_secret ?? undefined };
   }
 
   constructWebhookEvent(rawBody: Buffer, signature: string): Stripe.Event {

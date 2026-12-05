@@ -79,7 +79,7 @@ export class ItineraryItemsController {
     summary:
       'Total budget of my itinerary by category and by day, per currency: budget entries, activity costs and intercity transport - ITN-14/ITN-18',
     description:
-      "Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18).",
+      "Also returns convertedTotal, the grand total converted into ?currency= (or the caller's preferred currency) via daily cached exchange rates (ITN-18). Without a usable rate it answers the totals with convertedUnavailable instead of convertedTotal.",
   })
   @ApiOkResponse({ type: BudgetSummaryDto })
   @ApiBadRequest(

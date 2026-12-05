@@ -12,7 +12,7 @@ const destinations = [
   { label: 'Bookings', href: '/admin/bookings', available: true },
   { label: 'Reports', href: '/admin/reports', available: false },
   { label: 'Audit logs', href: '/admin/audit-logs', available: false },
-  { label: 'Analytics', href: '/admin/analytics', available: false },
+  { label: 'Analytics', href: '/admin/analytics', available: true },
 ];
 
 export function AdminNavigation() {

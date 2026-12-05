@@ -6,6 +6,8 @@ import { ItineraryList } from './ItineraryList';
 
 const toast = { success: vi.fn(), error: vi.fn() };
 vi.mock('@/components/ToastProvider', () => ({ useToast: () => toast }));
+const refreshPublicPage = vi.fn();
+vi.mock('../explore/refreshPublicPage', () => ({ refreshPublicPage: (id: string) => refreshPublicPage(id) }));
 
 const fetchMock = vi.fn();
 type Row = typeof egyptTrip;
@@ -17,6 +19,8 @@ beforeEach(() => {
   failWrites = false;
   toast.success.mockReset();
   toast.error.mockReset();
+  refreshPublicPage.mockReset();
+  refreshPublicPage.mockResolvedValue(undefined);
   fetchMock.mockReset();
   fetchMock.mockImplementation((url: string, init?: RequestInit) => {
     if (url.startsWith('/api/countries')) return Promise.resolve(json(countries));
@@ -132,5 +136,35 @@ describe('ItineraryList (ITN-03)', () => {
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Something went wrong on our side.')));
     expect(screen.getByRole('link', { name: 'Two weeks in Egypt' })).toBeInTheDocument();
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('drops the cached public page as soon as a trip changes visibility or is deleted (ITN-20)', async () => {
+    rows = [{ ...egyptTrip, visibility: 'PUBLIC' }];
+    mountWithProviders(<ItineraryList />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Make private: Two weeks in Egypt' }));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Your itinerary is now private.'));
+    expect(refreshPublicPage).toHaveBeenCalledWith('a1');
+
+    refreshPublicPage.mockClear();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete: Two weeks in Egypt' }));
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Delete itinerary' }));
+    await vi.waitFor(() => expect(refreshPublicPage).toHaveBeenCalledWith('a1'));
+  });
+
+  // The page also expires by itself after a minute, so the saved change is still reported as saved.
+  it('still reports the change when the cached page cannot be dropped', async () => {
+    rows = [{ ...egyptTrip, visibility: 'PUBLIC' }];
+    refreshPublicPage.mockRejectedValue(new Error('offline'));
+    mountWithProviders(<ItineraryList />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Make private: Two weeks in Egypt' }));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Your itinerary is now private.'));
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('links to the public itineraries, also when I have none (ITN-21)', async () => {
+    fetchMock.mockImplementation((url: string) => Promise.resolve(json(url.startsWith('/api/countries') ? countries : page([]))));
+    mountWithProviders(<ItineraryList />);
+    expect(await screen.findByText('No itineraries yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explore public itineraries' })).toHaveAttribute('href', '/explore');
   });
 });

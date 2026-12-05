@@ -574,6 +574,13 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
           confirmed.body.id,
           'pi_departed_confirmed',
         );
+        // A seats-only hold has nobody to put on a ticket, so it cannot be paid.
+        await expect(
+          bookingProvider.getPayable(pending.body.id, travelerId),
+        ).rejects.toThrow('no passenger details');
+        await connection
+          .collection('flightBookings')
+          .updateOne({ _id: new Types.ObjectId(pending.body.id as string) }, { $set: { passengers: [{ fullName: 'Test Traveler' }] } });
         await expect(
           bookingProvider.getPayable(pending.body.id, travelerId),
         ).resolves.toMatchObject({ status: 'PENDING_PAYMENT' });
@@ -639,9 +646,12 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         const flightId = await createFlight();
         await addCabin(flightId, 'ECONOMY', 5);
 
+        // Several travelers: one traveler may only keep 3 unpaid holds.
+        const travelers: string[] = [];
+        for (let i = 0; i < 7; i += 1) travelers.push(await loginAs(`crowd${i}@example.com`));
         const results = await Promise.all(
-          Array.from({ length: 20 }, () =>
-            http().post(HOLD).set('Cookie', traveler).send(body(flightId)),
+          Array.from({ length: 20 }, (_, i) =>
+            http().post(HOLD).set('Cookie', travelers[i % 7]).send(body(flightId)),
           ),
         );
 
@@ -658,6 +668,19 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
             .collection('flightBookings')
             .countDocuments({ status: 'PENDING_PAYMENT' }),
         ).toBe(5);
+      }, 90_000);
+
+      it('one traveler keeps at most 3 unpaid holds, even when asking in parallel', async () => {
+        const flightId = await createFlight();
+        await addCabin(flightId, 'ECONOMY', 20);
+        const results = await Promise.all(
+          Array.from({ length: 6 }, () =>
+            http().post(HOLD).set('Cookie', traveler).send(body(flightId)),
+          ),
+        );
+        expect(results.filter((r) => r.status === 201)).toHaveLength(3);
+        expect(results.filter((r) => r.status === 409)).toHaveLength(3);
+        await http().post(HOLD).set('Cookie', otherTraveler).send(body(flightId)).expect(201);
       }, 90_000);
 
       it('parallel holds of 2 seats for 5 seats: exactly 2 succeed', async () => {
@@ -2364,7 +2387,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         await connection.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/flight-bookings/${bookingId}`,
+          link: `/bookings/flights/${bookingId}`,
         }),
       ).toBe(1);
       expect(
@@ -2385,7 +2408,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
           expect.objectContaining({
             type: 'BOOKING_CANCELLED',
             title: 'Flight booking cancelled',
-            link: `/flight-bookings/${bookingId}`,
+            link: `/bookings/flights/${bookingId}`,
           }),
         ]),
       );
@@ -2399,7 +2422,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         await connection.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/flight-bookings/${bookingId}`,
+          link: `/bookings/flights/${bookingId}`,
         }),
       ).toBe(1);
     });
@@ -2631,7 +2654,7 @@ describe('flight seat hold (FLT-22) over HTTP (e2e)', () => {
         await connection.collection('notifications').countDocuments({
           userId: new Types.ObjectId(travelerId),
           type: 'BOOKING_CANCELLED',
-          link: `/flight-bookings/${bookingId}`,
+          link: `/bookings/flights/${bookingId}`,
         }),
       ).toBe(1);
     });
