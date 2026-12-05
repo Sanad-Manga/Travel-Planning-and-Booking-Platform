@@ -1,0 +1,33 @@
+/* ITN-26: the flights tab of an itinerary. Theme tokens only; the flight cards keep their own styles. */
+.layout {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.form {
+  max-width: 40rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  column-gap: var(--space-3);
+}
+
+.airport {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-6);
+}
+
+.leg {
+  min-width: 0;
+}
+
+/* The shared flight card's link is one line high; here it gets a full touch target. */
+.leg :global(.flight-details-link) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
